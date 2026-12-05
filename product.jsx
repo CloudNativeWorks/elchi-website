@@ -58,11 +58,12 @@ const VIDEOS_BY_PRODUCT = {
   'api-security': ['shield-waf', 'shield-api-keys', 'shield-jwt', 'shield-traffic', 'shield-positive', 'shield-dlp', 'shield-signed', 'shield-mtls-identity', 'shield-advanced'],
   'api-discovery': ['api-discovery', 'api-discovery-deep', 'access-logs', 'ai-analyzer', 'metrics', 'reports'],
   gslb: ['gslb', 'ha-pair', 'bgp-vip'],
+  'ai-gateway': [],
 };
 
 // One colour, one meaning: Core = lake, API Security (Shield) = coral,
-// API Discovery = flow (the request path), GSLB = moss.
-const TONE = { core: 'lake', 'api-security': 'coral', 'api-discovery': 'flow', gslb: 'moss' };
+// API Discovery = flow (the request path), GSLB = moss, AI Gateway = ochre.
+const TONE = { core: 'lake', 'api-security': 'coral', 'ai-gateway': 'ochre', 'api-discovery': 'flow', gslb: 'moss' };
 
 const noArrow = (s) => s.replace(/\s*→$/, '');
 

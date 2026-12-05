@@ -1,0 +1,9 @@
+{
+  "label": "AI Gateway",
+  "position": 4.5,
+  "collapsed": false,
+  "link": {
+    "type": "generated-index",
+    "description": "Elchi AI Gateway — one governed entry point for LLM providers and MCP tools on your edge: provider keys stay in the control plane, consumers get their own keys and quotas, sensitive data is flagged or blocked, and every request and tool call is measured."
+  }
+}

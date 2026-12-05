@@ -18,6 +18,7 @@ const PAGES = [
   ['architecture.html', ['architecture.jsx']],
   ['products/core.html', ['product.jsx', 'products-data.js']],
   ['products/api-security.html', ['product.jsx', 'products-data.js']],
+  ['products/ai-gateway.html', ['product.jsx', 'products-data.js']],
   ['products/api-discovery.html', ['product.jsx', 'products-data.js']],
   ['products/gslb.html', ['product.jsx', 'products-data.js']],
   ['compare.html', ['compare.jsx', 'compare-data.js']],

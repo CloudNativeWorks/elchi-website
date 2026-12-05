@@ -13,7 +13,7 @@ const PRODUCTS = {
   core: {
     accent: '#2563eb',
     docs: '/docs/getting-started/introduction',
-    related: ['api-security', 'api-discovery', 'gslb'],
+    related: ['api-security', 'ai-gateway', 'api-discovery', 'gslb'],
     shots: ['dashboard', 'live-traffic', 'services', 'listener', 'metrics', 'reports-problems', 'dependency', 'clients'],
     guides: [
       { href: '/docs/getting-started/introduction', en: 'Introduction to Elchi', tr: 'Elchi’ye giriş' },
@@ -34,7 +34,7 @@ const PRODUCTS = {
       positioning: 'Elchi Core is the base of every deployment. All other Elchi products plug into it as add-ons.',
       what: {
         q: 'What is Elchi Core?',
-        p: 'Elchi Core is a control plane for Envoy proxy fleets with a web UI in front of it. You edit listeners, routes, virtual hosts, clusters, endpoints, secrets, filters and bootstrap in forms generated from the protobuf schema of the Envoy version you run, and each change is validated in the editor and again on the server before it is stored. Publishing builds a new xDS snapshot, and the control plane streams it to the subscribed Envoys over ADS, so the change takes effect without a restart. On each edge host a small agent, elchi-client, installs Envoy, runs every deployed listener as its own systemd service, and carries out the upgrades and network changes the controller sends it. Core is part of every Elchi deployment; the add-ons API Security, API Discovery and GSLB attach to it. Without a license, the free tier runs Core with one managed client.',
+        p: 'Elchi Core is a control plane for Envoy proxy fleets with a web UI in front of it. You edit listeners, routes, virtual hosts, clusters, endpoints, secrets, filters and bootstrap in forms generated from the protobuf schema of the Envoy version you run, and each change is validated in the editor and again on the server before it is stored. Publishing builds a new xDS snapshot, and the control plane streams it to the subscribed Envoys over ADS, so the change takes effect without a restart. On each edge host a small agent, elchi-client, installs Envoy, runs every deployed listener as its own systemd service, and carries out the upgrades and network changes the controller sends it. Core is part of every Elchi deployment; the add-ons API Security, AI Gateway, API Discovery and GSLB attach to it. Without a license, the free tier runs Core with one managed client.',
       },
       capsTitle: 'What Elchi Core manages',
       shotsTitle: 'Elchi Core in the UI',
@@ -105,7 +105,7 @@ const PRODUCTS = {
       positioning: 'Elchi Core her kurulumun temelidir. Diğer tüm Elchi ürünleri ona eklenti (add-on) olarak bağlanır.',
       what: {
         q: 'Elchi Core nedir?',
-        p: 'Elchi Core, önünde bir web arayüzü bulunan, Envoy proxy filoları için bir control plane’dir. Listener, route, virtual host, cluster, endpoint, secret, filter ve bootstrap’i, çalıştırdığınız Envoy sürümünün protobuf şemasından üretilen formlarda düzenlersiniz; her değişiklik kaydedilmeden önce editörde ve sunucuda olmak üzere iki kez doğrulanır. Yayınlamak yeni bir xDS snapshot’ı oluşturur ve control plane bunu ADS üzerinden abone Envoy’lara akıtır; değişiklik yeniden başlatma olmadan devreye girer. Her edge sunucuda küçük bir agent olan elchi-client Envoy’u kurar, deploy edilen her listener’ı ayrı bir systemd servisi olarak çalıştırır ve controller’ın gönderdiği yükseltme ve ağ değişikliklerini uygular. Core her Elchi kurulumunun parçasıdır; API Security, API Discovery ve GSLB eklentileri ona bağlanır. Lisans olmadan ücretsiz seviye, Core’u bir yönetilen client ile çalıştırır.',
+        p: 'Elchi Core, önünde bir web arayüzü bulunan, Envoy proxy filoları için bir control plane’dir. Listener, route, virtual host, cluster, endpoint, secret, filter ve bootstrap’i, çalıştırdığınız Envoy sürümünün protobuf şemasından üretilen formlarda düzenlersiniz; her değişiklik kaydedilmeden önce editörde ve sunucuda olmak üzere iki kez doğrulanır. Yayınlamak yeni bir xDS snapshot’ı oluşturur ve control plane bunu ADS üzerinden abone Envoy’lara akıtır; değişiklik yeniden başlatma olmadan devreye girer. Her edge sunucuda küçük bir agent olan elchi-client Envoy’u kurar, deploy edilen her listener’ı ayrı bir systemd servisi olarak çalıştırır ve controller’ın gönderdiği yükseltme ve ağ değişikliklerini uygular. Core her Elchi kurulumunun parçasıdır; API Security, AI Gateway, API Discovery ve GSLB eklentileri ona bağlanır. Lisans olmadan ücretsiz seviye, Core’u bir yönetilen client ile çalıştırır.',
       },
       capsTitle: 'Elchi Core neleri yönetir',
       shotsTitle: 'Arayüzde Elchi Core',
@@ -307,6 +307,145 @@ const PRODUCTS = {
           { q: 'Trafik incelenmek için sunucudan çıkar mı?', a: 'Hayır. Envoy ve Shield aynı sunucuda yerel bir soket üzerinden konuşur. Sunucudan yalnızca maskelenmiş denetim olayları ve metrikler çıkar.' },
           { q: 'Shield hangi CRS sürümünü çalıştırır?', a: 'Her edge’deki Shield binary’sine gömülü olanı. Shield bunu /configz’de ve build_info metriğinde bildirir; WAF Studio kural kütüphanesini edge’lerinizin çalıştırdığı sürüme sabitler.' },
           { q: 'Farklı route’lar farklı kurallar kullanabilir mi?', a: 'Evet. Policy’ler host’a (tam, wildcard, varsayılan) ve route’a (tam path, regex, en uzun önek) göre eşleşir; böylece bir ödeme API’si diğerlerinden daha katı bir paranoya seviyesi çalıştırabilir, bir health check incelemeyi atlayabilir.' },
+        ],
+      },
+    },
+  },
+
+  'ai-gateway': {
+    accent: '#9a5b13',
+    docs: '/docs/ai-gateway/overview',
+    related: ['api-security', 'api-discovery'],
+    shots: ['aigw-gateways', 'aigw-usage', 'aigw-requests', 'aigw-mcp-servers'],
+    guides: [
+      { href: '/docs/ai-gateway/overview', en: 'AI Gateway overview: pieces and request flow', tr: 'AI Gateway genel bakış: parçalar ve istek akışı' },
+      { href: '/docs/ai-gateway/getting-started', en: 'Getting started: the first request, end to end', tr: 'Başlarken: uçtan uca ilk istek' },
+      { href: '/docs/ai-gateway/providers', en: 'Providers: types, credentials, the endpoint matrix', tr: 'Sağlayıcılar: tipler, kimlik bilgileri, endpoint matrisi' },
+      { href: '/docs/ai-gateway/gateways-and-models', en: 'Gateways and models: several providers per model, failover', tr: 'Gateway ve modeller: model başına birden çok sağlayıcı, failover' },
+      { href: '/docs/ai-gateway/calling-the-gateway', en: 'Calling the gateway: OpenAI and Anthropic SDKs, coding agents', tr: 'Gateway’i çağırmak: OpenAI ve Anthropic SDK’ları, kodlama ajanları' },
+      { href: '/docs/ai-gateway/sensitive-data', en: 'Sensitive data: flag or block, fail closed', tr: 'Hassas veri: işaretle ya da engelle, fail closed' },
+      { href: '/docs/ai-gateway/mcp/overview', en: 'MCP tools through the gateway', tr: 'Gateway üzerinden MCP araçları' },
+      { href: '/docs/ai-gateway/installation', en: 'Installation on Elchi OS and plain Linux', tr: 'Elchi OS’ta ve düz Linux’ta kurulum' },
+    ],
+    en: {
+      metaName: 'Elchi AI Gateway',
+      tag: 'ELCHI AI GATEWAY',
+      title1: 'Elchi AI Gateway:',
+      title2: 'LLM and MCP traffic through your edge.',
+      subtitle: 'One governed entry point for LLM providers and MCP tools on your Envoy listeners: provider keys stay in the control plane, every application and agent gets its own key and quotas, a model can fail over across providers, and every request is measured for tokens and cost.',
+      badges: ['10 Provider Types', 'Per-Consumer Keys & Quotas', 'Multi-Provider Failover', 'MCP Tools'],
+      positioning: 'Add-on to Elchi Core. Configured centrally per project, served on your edges next to Envoy — prompts go from the edge to the provider, never through Elchi’s control plane.',
+      what: {
+        q: 'What is Elchi AI Gateway?',
+        p: 'Elchi AI Gateway is an LLM and MCP gateway for Envoy. Applications call an AI listener on your edge instead of the model providers. The edge picks a gateway by the request’s Host, checks the caller’s key, model grants and quotas, sends the request to a provider that serves the model with that provider’s own credential, and records tokens, cost and the outcome. The engine is the upstream Agent Router extproc (formerly Envoy AI Gateway), which parses OpenAI- and Anthropic-style requests, translates them to each provider’s API and counts tokens; Elchi runs it as the child of a sidecar, elchi-ai-gateway, one per edge. Envoy talks to the engine and to the sidecar’s key and quota checks over local Unix sockets. Providers, gateways, consumers, MCP servers and the sensitive-data policy are set per project in the Elchi UI or the REST API; the agent delivers them to the edges as files, and the control plane generates every Envoy resource the AI listeners need.',
+      },
+      capsTitle: 'What the AI Gateway gives you',
+      shotsTitle: 'The AI Gateway in the UI',
+      caps: [
+        { t: 'Provider keys stay central', d: 'OpenAI, Azure OpenAI (API key or Microsoft Entra ID), Anthropic, AWS Bedrock, Google Vertex AI, Cohere, TypeSafe and any OpenAI-compatible server. Credentials are sealed in the control plane and masked in the API; applications never hold them.' },
+        { t: 'A key per application', d: 'Consumers get virtual keys (sk-elchi-…), shown once and stored as hashes, accepted as a Bearer token, x-api-key or api-key and removed before the provider sees the request. Allow each consumer only the gateways, providers and models it needs.' },
+        { t: 'Quotas and cost limits', d: 'Requests, tokens and cost per minute, day and month per consumer, enforced before the request reaches a provider. Model prices turn token counts into cost; CEL token limits cap a gateway or the whole project.' },
+        { t: 'Several providers per model', d: 'One model name served by several providers with weights inside a priority level and fallback levels behind it. Retries go to the level’s other providers first; a fallback serves only when the level above has no healthy provider.' },
+        { t: 'Host-selected gateways', d: 'Each gateway is its own set of hosts, models, limits and request-log policy. An AI listener serves the gateways bound to it, over HTTPS and/or plain HTTP with a 308 redirect, with a default gateway for other hosts.' },
+        { t: 'Sensitive data', d: 'Personal data and secrets in prompts and MCP tool calls are flagged or blocked per type, per project or per gateway. The check fails closed: a scan that cannot finish refuses the request instead of passing it on.' },
+        { t: 'Request log, encrypted on the edge', d: 'One row per request with model, provider, tokens, cost and status. Optional content capture is masked by the sensitive-data policy and encrypted on the edge to the project’s key; opening it is audited.' },
+        { t: 'Usage, cost and provider health', d: 'Tokens and cost per gateway, provider, model, consumer and edge, unpriced tokens called out, and every provider’s answers by class and code — all from ClickHouse.' },
+        { t: 'MCP tools for agents', d: 'Agents such as Claude Code and Cursor connect once to /mcp on an AI listener and see only the tools they were granted. Each call is authorized, counted against an MCP call quota and logged; server credentials stay in the control plane and the proxy.' },
+      ],
+      evaluate: [
+        { q: 'Where does the AI Gateway sit in the request path?', a: [
+          'On an AI listener, Envoy’s HTTP connection manager runs the AI filters before the router: a header filter that names the gateway, a key check over ext_authz, the engine over ext_proc (which reads the body and sets the model), and a model check over ext_authz for grants, quotas, cost and sensitive data. The router then picks the provider cluster by model, and each provider cluster’s upstream chain translates the request and injects the provider credential.',
+          'The sidecar supervises the engine and answers the key and model checks on its own socket. It is not a proxy in the path: the request bytes flow through Envoy to the provider.',
+        ] },
+        { q: 'What does it need to run?', a: [
+          'Elchi Core, and a Linux amd64 edge running elchi-client with elchi-ai-gateway installed next to it. Elchi OS 0.8.0 and later ship the gateway in the image with its engine, so it runs without the network; on a plain Linux edge the installer sets up the service, its sockets and a firewall guard for the engine’s admin port. Usage, the request log and the MCP call log go to ClickHouse; without one the gateway still serves traffic.',
+        ] },
+        { q: 'What happens when something fails?', a: [
+          'The AI filters are fail-closed: if the gateway or its checks cannot answer, requests fail rather than reach a provider without authorization. A configuration the edge refuses never replaces the one it serves — the last accepted configuration stays active and the refusal is reported back to the control plane with the edge’s exact version. A provider that fails is retried on the model’s other providers.',
+        ] },
+        { q: 'Which clients work with it?', a: [
+          'Clients of the OpenAI API (chat completions, completions, embeddings, models) and of the Anthropic Messages API, with their own SDKs: set the base URL to the AI listener and the API key to a consumer key. Which client API reaches which provider type is fixed by the engine; the providers page lists the matrix, for example Claude for OpenAI-format clients is served through Bedrock or Vertex AI.',
+        ] },
+        { q: 'What are the limits?', a: [
+          'The edge must be amd64. One AI gateway instance serves every AI listener on an edge, and an HTTP connection manager with the AI gateway turned on serves AI traffic only, so AI listeners are dedicated. A request body is limited to 50 MiB. Usage and cost come from ClickHouse, and hourly rollups are not backfilled for the time before they started. Elchi publishes no general latency figure for the gateway.',
+        ] },
+      ],
+      flow: {
+        title: 'From a provider key to a measured request',
+        steps: [
+          { t: 'Connect', d: 'Add providers once per project; their keys stay in the control plane.' },
+          { t: 'Publish', d: 'Define gateways and models, bind them to an AI listener, deploy.' },
+          { t: 'Hand out', d: 'Give every application or agent its own key, grants and quotas.' },
+          { t: 'Measure', d: 'Follow tokens, cost, provider health and the request log.' },
+        ],
+      },
+      qa: {
+        title: 'Questions about Elchi AI Gateway',
+        items: [
+          { q: 'Do prompts pass through the Elchi control plane?', a: 'No. Requests go from the client to Envoy on your edge and from there to the provider. The control plane holds the configuration and reads usage, the request log and decisions from ClickHouse.' },
+          { q: 'Can applications use their own provider key?', a: 'Yes, when the provider allows it: a client may send its own key in x-elchi-provider-key, and Envoy moves it to metadata and removes the header before anything else sees it.' },
+          { q: 'Is message content stored?', a: 'Not by default: the request log stores metadata. Content capture is opt-in per gateway, masked by the sensitive-data policy and encrypted on the edge to the project’s key.' },
+        ],
+      },
+    },
+    tr: {
+      metaName: 'Elchi AI Gateway',
+      tag: 'ELCHI AI GATEWAY',
+      title1: 'Elchi AI Gateway:',
+      title2: 'LLM ve MCP trafiği edge’inizden.',
+      subtitle: 'Envoy listener’larınızda LLM sağlayıcıları ve MCP araçları için tek, denetimli giriş: sağlayıcı anahtarları control plane’de kalır, her uygulama ve ajan kendi anahtarını ve kotasını alır, bir model sağlayıcılar arasında failover yapabilir, her istek token ve maliyet olarak ölçülür.',
+      badges: ['10 Sağlayıcı Tipi', 'Tüketici Başına Anahtar ve Kota', 'Çok Sağlayıcılı Failover', 'MCP Araçları'],
+      positioning: 'Elchi Core eklentisidir. Proje başına merkezden yapılandırılır, edge’lerinizde Envoy’un yanında çalışır — prompt’lar edge’den sağlayıcıya gider, Elchi’nin control plane’inden geçmez.',
+      what: {
+        q: 'Elchi AI Gateway nedir?',
+        p: 'Elchi AI Gateway, Envoy için bir LLM ve MCP gateway’idir. Uygulamalar model sağlayıcılarını değil, edge’inizdeki bir AI listener’ı çağırır. Edge, isteğin Host’una göre bir gateway seçer; çağıranın anahtarını, model yetkilerini ve kotalarını kontrol eder; isteği modeli sunan bir sağlayıcıya o sağlayıcının kendi kimlik bilgisiyle gönderir ve token, maliyet ve sonucu kaydeder. Motor, upstream Agent Router extproc’tur (eski adıyla Envoy AI Gateway): OpenAI ve Anthropic tarzı istekleri ayrıştırır, her sağlayıcının API’sine çevirir ve token sayar. Elchi onu her edge’de bir tane çalışan elchi-ai-gateway sidecar’ının alt süreci olarak çalıştırır. Envoy motorla ve sidecar’ın anahtar ve kota kontrolleriyle yerel Unix soketleri üzerinden konuşur. Sağlayıcılar, gateway’ler, tüketiciler, MCP sunucuları ve hassas veri politikası proje başına Elchi arayüzünden ya da REST API’den ayarlanır; agent bunları edge’lere dosya olarak iletir ve AI listener’ların ihtiyaç duyduğu her Envoy kaynağını control plane üretir.',
+      },
+      capsTitle: 'AI Gateway size ne verir',
+      shotsTitle: 'Arayüzde AI Gateway',
+      caps: [
+        { t: 'Sağlayıcı anahtarları merkezde', d: 'OpenAI, Azure OpenAI (API anahtarı ya da Microsoft Entra ID), Anthropic, AWS Bedrock, Google Vertex AI, Cohere, TypeSafe ve OpenAI uyumlu her sunucu. Kimlik bilgileri control plane’de mühürlenir, API’de maskelenir; uygulamalar onları hiç tutmaz.' },
+        { t: 'Her uygulamaya bir anahtar', d: 'Tüketiciler sanal anahtar (sk-elchi-…) alır; anahtar bir kez gösterilir, hash olarak saklanır, Bearer token, x-api-key ya da api-key olarak kabul edilir ve sağlayıcı isteği görmeden kaldırılır. Her tüketiciye yalnız ihtiyaç duyduğu gateway, sağlayıcı ve modelleri açın.' },
+        { t: 'Kota ve maliyet sınırları', d: 'Tüketici başına dakikalık, günlük ve aylık istek, token ve maliyet kotası; istek sağlayıcıya ulaşmadan uygulanır. Model fiyatları token sayılarını maliyete çevirir; CEL token limitleri bir gateway’i ya da tüm projeyi sınırlar.' },
+        { t: 'Model başına birden çok sağlayıcı', d: 'Bir model adı, bir öncelik seviyesi içinde ağırlıklarla ve arkasında yedek seviyelerle birden çok sağlayıcıdan sunulur. Yeniden denemeler önce seviyenin diğer sağlayıcılarına gider; yedek seviye yalnız üstteki seviyede sağlıklı sağlayıcı kalmadığında devreye girer.' },
+        { t: 'Host ile seçilen gateway’ler', d: 'Her gateway kendi host’ları, modelleri, limitleri ve istek kaydı politikasıyla ayrı bir settir. Bir AI listener kendisine bağlanan gateway’leri HTTPS ve/veya düz HTTP (308 yönlendirmeli) üzerinden sunar; diğer host’lar için varsayılan bir gateway’i olabilir.' },
+        { t: 'Hassas veri', d: 'Prompt’lardaki ve MCP araç çağrılarındaki kişisel veri ve sırlar, tip başına, proje ya da gateway düzeyinde işaretlenir ya da engellenir. Kontrol fail closed çalışır: bitemeyen bir tarama isteği geçirmek yerine reddeder.' },
+        { t: 'Edge’de şifrelenen istek kaydı', d: 'Her istek için model, sağlayıcı, token, maliyet ve durumla bir satır. İsteğe bağlı içerik kaydı hassas veri politikasıyla maskelenir ve edge’de projenin anahtarına şifrelenir; içeriği açmak denetim kaydına yazılır.' },
+        { t: 'Kullanım, maliyet, sağlayıcı sağlığı', d: 'Gateway, sağlayıcı, model, tüketici ve edge başına token ve maliyet, fiyatlandırılmamış token’lar ayrıca, ve her sağlayıcının cevapları sınıf ve koda göre — hepsi ClickHouse’tan.' },
+        { t: 'Ajanlar için MCP araçları', d: 'Claude Code ve Cursor gibi ajanlar bir AI listener’daki /mcp’ye bir kez bağlanır ve yalnız yetki verilen araçları görür. Her çağrı yetkilendirilir, MCP çağrı kotasından düşülür ve kaydedilir; sunucu kimlik bilgileri control plane’de ve proxy’de kalır.' },
+      ],
+      evaluate: [
+        { q: 'AI Gateway istek yolunda nerede durur?', a: [
+          'Bir AI listener’da Envoy’un HTTP connection manager’ı router’dan önce AI filter’larını çalıştırır: gateway’i adlandıran bir header filter’ı, ext_authz üzerinden anahtar kontrolü, ext_proc üzerinden motor (gövdeyi okur ve modeli belirler) ve ext_authz üzerinden yetki, kota, maliyet ve hassas veri için model kontrolü. Ardından router modele göre sağlayıcı cluster’ını seçer; her sağlayıcı cluster’ının upstream zinciri isteği çevirir ve sağlayıcının kimlik bilgisini ekler.',
+          'Sidecar motoru yönetir ve anahtar ile model kontrollerini kendi soketinde cevaplar. Yoldaki bir proxy değildir: istek baytları Envoy üzerinden sağlayıcıya akar.',
+        ] },
+        { q: 'Çalışması için ne gerekir?', a: [
+          'Elchi Core ve yanında elchi-ai-gateway kurulu, elchi-client çalıştıran bir Linux amd64 edge. Elchi OS 0.8.0 ve sonrası gateway’i motoruyla birlikte imajda taşır, ağ olmadan çalışır; düz bir Linux edge’de kurucu servisi, soketlerini ve motorun admin portu için bir güvenlik duvarı korumasını kurar. Kullanım, istek kaydı ve MCP çağrı kaydı ClickHouse’a gider; ClickHouse olmadan da gateway trafiğe hizmet verir.',
+        ] },
+        { q: 'Bir şey bozulursa ne olur?', a: [
+          'AI filter’ları fail closed’dur: gateway ya da kontrolleri cevap veremezse istekler yetkisiz biçimde sağlayıcıya gitmek yerine başarısız olur. Edge’in reddettiği bir yapılandırma, sunduğunun yerine hiç geçmez — son kabul edilen yapılandırma çalışmaya devam eder ve ret, edge’in tam sürümüyle control plane’e bildirilir. Başarısız olan bir sağlayıcı, modelin diğer sağlayıcılarında yeniden denenir.',
+        ] },
+        { q: 'Hangi istemcilerle çalışır?', a: [
+          'OpenAI API’sinin (chat completions, completions, embeddings, models) ve Anthropic Messages API’sinin istemcileri, kendi SDK’larıyla: base URL’i AI listener’a, API anahtarını bir tüketici anahtarına ayarlayın. Hangi istemci API’sinin hangi sağlayıcı tipine ulaştığını motor belirler; sağlayıcılar sayfası matrisi verir, örneğin OpenAI formatındaki istemciler Claude’a Bedrock ya da Vertex AI üzerinden ulaşır.',
+        ] },
+        { q: 'Sınırları neler?', a: [
+          'Edge amd64 olmalıdır. Bir edge’deki tüm AI listener’lara tek bir AI gateway hizmet verir; AI gateway’i açık bir HTTP connection manager yalnız AI trafiğine hizmet verir, bu yüzden AI listener’lar bu işe ayrılır. İstek gövdesi 50 MiB ile sınırlıdır. Kullanım ve maliyet ClickHouse’tan gelir; saatlik özetler başlamadan önceki zaman için geriye dönük doldurulmaz. Elchi, gateway için genel bir gecikme rakamı yayınlamaz.',
+        ] },
+      ],
+      flow: {
+        title: 'Sağlayıcı anahtarından ölçülen isteğe',
+        steps: [
+          { t: 'Bağla', d: 'Sağlayıcıları proje başına bir kez ekleyin; anahtarları control plane’de kalır.' },
+          { t: 'Yayınla', d: 'Gateway ve modelleri tanımlayın, bir AI listener’a bağlayın, deploy edin.' },
+          { t: 'Dağıt', d: 'Her uygulamaya ya da ajana kendi anahtarını, yetkilerini ve kotasını verin.' },
+          { t: 'Ölç', d: 'Token, maliyet, sağlayıcı sağlığı ve istek kaydını izleyin.' },
+        ],
+      },
+      qa: {
+        title: 'Elchi AI Gateway hakkında sorular',
+        items: [
+          { q: 'Prompt’lar Elchi control plane’inden geçer mi?', a: 'Hayır. İstekler istemciden edge’inizdeki Envoy’a, oradan sağlayıcıya gider. Control plane yapılandırmayı tutar; kullanım, istek kaydı ve kararları ClickHouse’tan okur.' },
+          { q: 'Uygulamalar kendi sağlayıcı anahtarlarını kullanabilir mi?', a: 'Sağlayıcı izin veriyorsa evet: istemci kendi anahtarını x-elchi-provider-key ile gönderebilir; Envoy onu metadata’ya taşır ve başka bir şey görmeden başlığı kaldırır.' },
+          { q: 'Mesaj içeriği saklanır mı?', a: 'Varsayılan olarak hayır: istek kaydı meta veriyi saklar. İçerik kaydı gateway başına isteğe bağlıdır, hassas veri politikasıyla maskelenir ve edge’de projenin anahtarına şifrelenir.' },
         ],
       },
     },

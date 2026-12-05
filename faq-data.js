@@ -107,15 +107,49 @@ export const FAQ_GROUPS = [
     ],
   },
   {
+    en: 'AI Gateway',
+    tr: 'AI Gateway',
+    items: [
+      {
+        doc: '/docs/ai-gateway/overview',
+        en: ['What does the Elchi AI Gateway do?',
+          'It puts LLM providers and MCP tools behind your Envoy listeners. Applications call an AI listener on your edge with their own consumer key; the edge checks the key, the models it may use and its quotas, sends the request to a provider that serves the model with that provider’s credential, and records tokens and cost. Provider keys stay in the control plane. The engine is the upstream Agent Router extproc, run by the elchi-ai-gateway sidecar on each edge.'],
+        tr: ['Elchi AI Gateway ne yapar?',
+          'LLM sağlayıcılarını ve MCP araçlarını Envoy listener’larınızın arkasına koyar. Uygulamalar edge’inizdeki bir AI listener’ı kendi tüketici anahtarlarıyla çağırır; edge anahtarı, kullanılabilecek modelleri ve kotaları kontrol eder, isteği modeli sunan bir sağlayıcıya o sağlayıcının kimlik bilgisiyle gönderir, token ve maliyeti kaydeder. Sağlayıcı anahtarları control plane’de kalır. Motor, her edge’de elchi-ai-gateway sidecar’ının çalıştırdığı upstream Agent Router extproc’tur.'],
+      },
+      {
+        doc: '/docs/ai-gateway/calling-the-gateway',
+        en: ['Do our applications need code changes to use it?',
+          'Only their base URL and API key. Clients of the OpenAI API and of the Anthropic Messages API keep their SDKs: point the base URL at the AI listener and use a consumer key (sk-elchi-…) as the API key. The gateway chooses the provider by the model the request names.'],
+        tr: ['Uygulamalarımızın kod değişikliğine ihtiyacı var mı?',
+          'Yalnız base URL ve API anahtarı. OpenAI API ve Anthropic Messages API istemcileri kendi SDK’larını kullanmaya devam eder: base URL’i AI listener’a yönlendirin, API anahtarı olarak bir tüketici anahtarı (sk-elchi-…) kullanın. Gateway sağlayıcıyı isteğin adlandırdığı modele göre seçer.'],
+      },
+      {
+        doc: '/docs/ai-gateway/sensitive-data',
+        en: ['Can it stop personal data or secrets from reaching a model provider?',
+          'Yes. The sensitive-data policy flags or blocks each data type in prompts, and in MCP tool arguments and results, for the whole project or per gateway. A blocked request gets 403 sensitive_data before it reaches a provider, and a scan that cannot finish refuses the request rather than passing it on. Decisions record the types and counts found, never the values.'],
+        tr: ['Kişisel verinin ya da sırların model sağlayıcısına ulaşmasını engelleyebilir mi?',
+          'Evet. Hassas veri politikası her veri tipini prompt’larda ve MCP araç argümanları ile sonuçlarında, tüm proje için ya da gateway başına işaretler veya engeller. Engellenen bir istek sağlayıcıya ulaşmadan 403 sensitive_data alır; bitemeyen bir tarama isteği geçirmek yerine reddeder. Kararlar bulunan tipleri ve sayıları kaydeder, değerleri asla.'],
+      },
+      {
+        doc: '/docs/ai-gateway/mcp/overview',
+        en: ['Can coding agents such as Claude Code use MCP tools through it?',
+          'Yes. An agent connects once to /mcp on an AI listener with its consumer key and sees only the tools it was granted, across all MCP servers of the gateway. Each call is authorized, counted against the consumer’s MCP call quota and logged; the servers’ shared credentials stay in the control plane and the proxy. The listener page prints the claude mcp add line to copy.'],
+        tr: ['Claude Code gibi kodlama ajanları MCP araçlarını onun üzerinden kullanabilir mi?',
+          'Evet. Bir ajan tüketici anahtarıyla bir AI listener’daki /mcp’ye bir kez bağlanır ve gateway’in tüm MCP sunucularında yalnız yetki verilen araçları görür. Her çağrı yetkilendirilir, tüketicinin MCP çağrı kotasından düşülür ve kaydedilir; sunucuların paylaşılan kimlik bilgileri control plane’de ve proxy’de kalır. Listener sayfası kopyalanacak claude mcp add satırını verir.'],
+      },
+    ],
+  },
+  {
     en: 'Licensing',
     tr: 'Lisanslama',
     items: [
       {
         doc: '/docs/administration/licensing',
         en: ['How is Elchi licensed?',
-          'By the number of managed clients (edge nodes) connected at the same time, and by product. Elchi Core is the base of every deployment; API Security, API Discovery and GSLB are licensed individually on top of it. Licenses can be activated online or with an offline license file.'],
+          'By the number of managed clients (edge nodes) connected at the same time, and by product. Elchi Core is the base of every deployment; API Security, AI Gateway, API Discovery and GSLB are licensed individually on top of it. Licenses can be activated online or with an offline license file.'],
         tr: ['Elchi nasıl lisanslanır?',
-          'Aynı anda bağlı yönetilen client (edge node) sayısına ve ürüne göre. Elchi Core her kurulumun temelidir; API Security, API Discovery ve GSLB bunun üzerine ayrı ayrı lisanslanır. Lisanslar çevrimiçi veya çevrimdışı bir lisans dosyasıyla etkinleştirilebilir.'],
+          'Aynı anda bağlı yönetilen client (edge node) sayısına ve ürüne göre. Elchi Core her kurulumun temelidir; API Security, AI Gateway, API Discovery ve GSLB bunun üzerine ayrı ayrı lisanslanır. Lisanslar çevrimiçi veya çevrimdışı bir lisans dosyasıyla etkinleştirilebilir.'],
       },
       {
         doc: '/docs/administration/licensing',

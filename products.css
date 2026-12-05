@@ -7,11 +7,13 @@
    ========================================================== */
 
 /* one colour, one meaning: Core = lake, API Security (Shield) = coral,
-   API Discovery = flow, GSLB = moss. Used as a dot, a tick or one filled step. */
+   API Discovery = flow, GSLB = moss, AI Gateway = ochre. Used as a dot, a
+   tick or one filled step. */
 .pd-lake  { --pd: var(--lake);  --pd-soft: rgba(23, 50, 74, .16); --pd-on: #fff; }
 .pd-coral { --pd: var(--coral); --pd-soft: rgba(194, 65, 45, .16); --pd-on: #fff; }
 .pd-flow  { --pd: var(--flow);  --pd-soft: rgba(31, 122, 153, .18); --pd-on: #fff; }
 .pd-moss  { --pd: var(--moss);  --pd-soft: rgba(159, 185, 162, .32); --pd-on: var(--lake); }
+.pd-ochre { --pd: var(--ochre); --pd-soft: rgba(154, 91, 19, .16); --pd-on: #fff; }
 .rl-dot-moss { background: var(--moss); }
 
 /* ---------- hero: the fact panel beside the headline ---------- */

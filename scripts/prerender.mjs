@@ -21,7 +21,7 @@ const dist = join(root, 'dist');
 // compare/go-control-plane.html is a redirect stub in public/, not an entry.
 const PAGES = [
   'index.html', 'features.html', 'architecture.html', 'contact.html', 'plans.html', 'videos.html', 'faq.html',
-  'products/core.html', 'products/api-security.html', 'products/api-discovery.html',
+  'products/core.html', 'products/api-security.html', 'products/ai-gateway.html', 'products/api-discovery.html',
   'products/gslb.html',
   'privacy.html', 'about.html',
   'compare.html', 'compare/f5-big-ip.html', 'compare/netscaler.html', 'compare/a10-thunder.html',
@@ -29,7 +29,7 @@ const PAGES = [
   'compare/istio.html', 'compare/envoy-gateway.html',
   'compare/kong-gateway.html', 'compare/kgateway.html', 'compare/contour.html',
   'tr/index.html', 'tr/features.html', 'tr/architecture.html', 'tr/contact.html', 'tr/plans.html', 'tr/videos.html', 'tr/faq.html',
-  'tr/products/core.html', 'tr/products/api-security.html', 'tr/products/api-discovery.html',
+  'tr/products/core.html', 'tr/products/api-security.html', 'tr/products/ai-gateway.html', 'tr/products/api-discovery.html',
   'tr/products/gslb.html',
   'tr/privacy.html', 'tr/about.html',
   'tr/compare.html', 'tr/compare/f5-big-ip.html', 'tr/compare/netscaler.html', 'tr/compare/a10-thunder.html',

@@ -15,7 +15,7 @@ const STR = {
       eyebrow: 'PLANS & LICENSING',
       title1: 'Elchi plans and licensing:',
       title2: 'start free, add what you need.',
-      subtitle: 'Every Elchi deployment starts with Elchi Core, the Envoy control plane. Without a license it runs as the free tier with one managed client. A license raises the client count, and API Security, API Discovery and GSLB attach to Core as licensed add-ons.',
+      subtitle: 'Every Elchi deployment starts with Elchi Core, the Envoy control plane. Without a license it runs as the free tier with one managed client. A license raises the client count, and API Security, AI Gateway, API Discovery and GSLB attach to Core as licensed add-ons.',
     },
     tiers: {
       title: 'Three ways to run Elchi',
@@ -65,7 +65,7 @@ const STR = {
       title: 'Sized to your fleet, shaped by your modules.',
       items: [
         { t: 'Client count', d: 'Licenses scale with the number of managed clients (edge nodes) connected to the platform at the same time.' },
-        { t: 'Product modules', d: 'Buy only the products you need: API Security (with its built-in WAF), API Discovery and GSLB are licensed individually on top of Core. Per-product enforcement is being rolled out; current releases enforce the client count.' },
+        { t: 'Product modules', d: 'Buy only the products you need: API Security (with its built-in WAF), AI Gateway, API Discovery and GSLB are licensed individually on top of Core. Per-product enforcement is being rolled out; current releases enforce the client count.' },
         { t: 'Resilient validation', d: 'Licenses activate online; after that, a license-server outage never downgrades a validly licensed deployment before its expiry date.' },
         { t: 'Free to start', d: 'Without a license, Elchi runs the free tier with a single managed client, which is enough to evaluate the platform end to end.' },
       ],
@@ -94,7 +94,7 @@ const STR = {
       eyebrow: 'PAKETLER & LİSANSLAMA',
       title1: 'Elchi paketleri ve lisanslama:',
       title2: 'ücretsiz başlayın, ihtiyacınızı ekleyin.',
-      subtitle: 'Her Elchi kurulumu Envoy control plane’i olan Elchi Core ile başlar. Lisans olmadan bir yönetilen client’lı ücretsiz seviye olarak çalışır. Lisans client sayısını artırır; API Security, API Discovery ve GSLB, Core’a lisanslı eklentiler olarak bağlanır.',
+      subtitle: 'Her Elchi kurulumu Envoy control plane’i olan Elchi Core ile başlar. Lisans olmadan bir yönetilen client’lı ücretsiz seviye olarak çalışır. Lisans client sayısını artırır; API Security, AI Gateway, API Discovery ve GSLB, Core’a lisanslı eklentiler olarak bağlanır.',
     },
     tiers: {
       title: 'Elchi’yi çalıştırmanın üç yolu',
@@ -144,7 +144,7 @@ const STR = {
       title: 'Filonuza göre boyutlanır, modüllerinize göre şekillenir.',
       items: [
         { t: 'Client sayısı', d: 'Lisanslar, platforma aynı anda bağlı yönetilen client (edge node) sayısıyla ölçeklenir.' },
-        { t: 'Ürün modülleri', d: 'Yalnızca ihtiyacınız olan ürünleri satın alın: API Security (yerleşik WAF’ıyla), API Discovery ve GSLB, Core üzerine tek tek lisanslanır. Ürün bazlı denetim kademeli olarak devreye alınıyor; mevcut sürümler client sayısını denetler.' },
+        { t: 'Ürün modülleri', d: 'Yalnızca ihtiyacınız olan ürünleri satın alın: API Security (yerleşik WAF’ıyla), AI Gateway, API Discovery ve GSLB, Core üzerine tek tek lisanslanır. Ürün bazlı denetim kademeli olarak devreye alınıyor; mevcut sürümler client sayısını denetler.' },
         { t: 'Dayanıklı doğrulama', d: 'Lisanslar online etkinleşir; sonrasında lisans sunucusundaki bir kesinti, geçerli lisanslı bir kurulumu süresi dolmadan alt seviyeye düşürmez.' },
         { t: 'Ücretsiz başlangıç', d: 'Lisanssız Elchi, tek yönetilen client ile ücretsiz seviyede çalışır; bu, platformu uçtan uca denemek için yeterlidir.' },
       ],
@@ -170,9 +170,9 @@ const STR = {
   },
 };
 
-const ADDONS = ['api-security', 'api-discovery', 'gslb'];
+const ADDONS = ['api-security', 'ai-gateway', 'api-discovery', 'gslb'];
 // One colour, one meaning (see product.jsx): Shield = coral, Discovery = flow, GSLB = moss.
-const PF_TONE = { 'api-security': 'coral', 'api-discovery': 'flow', gslb: 'moss' };
+const PF_TONE = { 'api-security': 'coral', 'ai-gateway': 'ochre', 'api-discovery': 'flow', gslb: 'moss' };
 const noArrow = (s) => s.replace(/\s*→$/, '');
 
 function PlansApp() {

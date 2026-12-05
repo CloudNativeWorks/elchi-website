@@ -28,6 +28,8 @@
   --flow-l:  #7cc4dc;   /* the request path on deep */
   --coral:   #c2412d;   /* Shield */
   --coral-l: #ff8a73;   /* Shield on deep */
+  --ochre:   #9a5b13;   /* AI Gateway (text-safe on mist) */
+  --ochre-l: #f2b866;   /* AI Gateway on deep */
   --r-panel: 32px;
   --r-inner: 20px;
   --shade-1: 0 1px 2px rgba(23, 50, 74, .06), 0 10px 26px -14px rgba(23, 50, 74, .28);

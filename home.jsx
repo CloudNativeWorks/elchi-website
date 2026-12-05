@@ -438,7 +438,7 @@ function Hero() {
 const PF_STR = {
   en: {
     h2a: 'Elchi Core',
-    h2b: 'and three add-ons.',
+    h2b: 'and four add-ons.',
     intro: 'Start with Elchi Core — the base of the Elchi platform — and license security, discovery, and traffic products as you need them.',
     base: 'Base platform',
     addon: 'Add-on',
@@ -447,7 +447,7 @@ const PF_STR = {
   },
   tr: {
     h2a: 'Elchi Core',
-    h2b: 've üç eklenti.',
+    h2b: 've dört eklenti.',
     intro: 'Elchi platformunun temeli Elchi Core ile başlayın; güvenlik, keşif ve trafik ürünlerini ihtiyacınız oldukça lisanslayın.',
     base: 'Temel platform',
     addon: 'Eklenti',
@@ -456,14 +456,14 @@ const PF_STR = {
   },
 };
 // what each add-on works on: Shield guards the request path, discovery reads it, GSLB steers it
-const PF_TONE = { 'api-security': 'coral', 'api-discovery': 'flow', gslb: 'moss' };
+const PF_TONE = { 'api-security': 'coral', 'ai-gateway': 'ochre', 'api-discovery': 'flow', gslb: 'moss' };
 
 function ProductFamily() {
   const locale = getLocale();
   const t = PF_STR[locale];
   const r = RL[locale];
   const core = PRODUCTS.core;
-  const addons = ['api-security', 'api-discovery', 'gslb'];
+  const addons = ['api-security', 'ai-gateway', 'api-discovery', 'gslb'];
   return (
     <Band tone="water">
       <BandHead h2={<>{t.h2a} {t.h2b}</>} intro={t.intro} />

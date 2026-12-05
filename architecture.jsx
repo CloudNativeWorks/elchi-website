@@ -40,14 +40,16 @@ const STR = {
       eyebrow: 'EDGE & DATA PLANE',
       headingLine1: 'What runs on each',
       headingLine2: 'Envoy edge host?',
-      intro: 'Each edge host runs Envoy plus the agent that deploys it and the sidecar that secures it; the collector that observes it runs centrally. All of it is driven by the control plane.',
+      intro: 'Each edge host runs Envoy plus the agent that deploys it, the sidecar that secures it and the AI gateway that carries its LLM and MCP traffic; the collector that observes it runs centrally. All of it is driven by the control plane.',
       nodes: [
         { name: 'Envoy', port: 'data plane', accent: '#3b82f6', desc: 'The L7 proxy that carries your traffic',
-          items: ['Receives config over xDS from the control-plane', 'Calls Shield over ext_proc for security decisions', 'Ships access logs (ALS) to the collector', 'No restarts — config applied live'] },
+          items: ['Receives config over xDS from the control-plane', 'Calls Shield over ext_proc for security decisions', 'Sends LLM and MCP routes through the AI gateway', 'Ships access logs (ALS) to the collector', 'No restarts — config applied live'] },
         { name: 'elchi-client', port: 'edge agent', accent: '#8b5cf6', desc: 'The agent that operates each edge host',
-          items: ['Registers the node & runs controller commands', 'Deploys / upgrades Envoy and bootstrap', 'Bundles & manages the Shield sidecar', 'Ships logs, manages BGP/FRR & networking', 'Runs elchi-ha on Elchi OS: active/passive VIP pairs'] },
+          items: ['Registers the node & runs controller commands', 'Deploys / upgrades Envoy and bootstrap', 'Bundles & manages the Shield sidecar', 'Delivers the AI gateway configuration, validated before it lands', 'Ships logs, manages BGP/FRR & networking', 'Runs elchi-ha on Elchi OS: active/passive VIP pairs'] },
         { name: 'Shield', port: 'ext_proc', accent: '#f43f5e', desc: 'API security enforced in the request path',
           items: ['WAF (OWASP CRS), JWT/mTLS, rate-limit, bot — 12 engines + built-in DLP', 'Runs locally next to Envoy on each edge host', 'Policies pushed as files, hot-reloaded', 'block / detect / shadow decisions, fail-open by default'] },
+        { name: 'AI Gateway', port: 'ext_proc · ext_authz', accent: '#9a5b13', desc: 'LLM providers and MCP tools behind Envoy',
+          items: ['Runs the Agent Router extproc engine Envoy calls for each LLM request', 'Consumer keys, quotas and sensitive-data checks in the request path', 'Provider keys pushed from the control plane, never written by hand', 'Usage, cost, request log and MCP calls to ClickHouse'] },
         { name: 'Collector', port: 'analytics', accent: '#10b981', desc: 'Turns traffic into an API inventory',
           items: ['Ingests Envoy access logs', 'Normalizes paths, scores risk & PII', 'Builds the endpoint catalog and the event history', 'Powers API Discovery — metadata only, no bodies'] },
       ],
@@ -79,6 +81,7 @@ const STR = {
         { title: 'Proxy Layer', color: '#10b981', items: [
           { name: 'Envoy Proxy', desc: 'Multi-Version Support' },
           { name: 'Shield', desc: 'ext_proc · OWASP CRS WAF' },
+          { name: 'AI Gateway', desc: 'LLM & MCP · keys, quotas, usage' },
           { name: 'elchi-client', desc: 'Deploys, upgrades & restarts Envoy' },
         ] },
       ],
@@ -157,14 +160,16 @@ const STR = {
       eyebrow: 'EDGE VE DATA PLANE',
       headingLine1: 'Her Envoy edge sunucusunda',
       headingLine2: 'ne çalışır?',
-      intro: "Her edge sunucu Envoy'u, onu dağıtan agent'ı ve onu koruyan sidecar'ı çalıştırır; onu gözlemleyen collector merkezde çalışır. Hepsini control plane yönetir.",
+      intro: "Her edge sunucu Envoy'u, onu dağıtan agent'ı, onu koruyan sidecar'ı ve LLM ile MCP trafiğini taşıyan AI gateway'i çalıştırır; onu gözlemleyen collector merkezde çalışır. Hepsini control plane yönetir.",
       nodes: [
         { name: 'Envoy', port: 'data plane', accent: '#3b82f6', desc: 'Trafiğinizi taşıyan L7 proxy',
-          items: ["Yapılandırmayı control-plane'den xDS üzerinden alır", "Güvenlik kararları için Shield'ı ext_proc üzerinden çağırır", "Erişim loglarını (ALS) Collector'a gönderir", 'Yeniden başlatma yok — yapılandırma canlı uygulanır'] },
+          items: ["Yapılandırmayı control-plane'den xDS üzerinden alır", "Güvenlik kararları için Shield'ı ext_proc üzerinden çağırır", "LLM ve MCP route'larını AI gateway'den geçirir", "Erişim loglarını (ALS) Collector'a gönderir", 'Yeniden başlatma yok — yapılandırma canlı uygulanır'] },
         { name: 'elchi-client', port: 'edge agent', accent: '#8b5cf6', desc: "Her edge host'u işleten ajan",
-          items: ["Node'u kaydeder ve Controller komutlarını çalıştırır", "Envoy ve bootstrap'i dağıtır / yükseltir", "Shield sidecar'ını paketler ve yönetir", 'Logları gönderir, BGP/FRR ve ağ yönetimini üstlenir', "Elchi OS'ta elchi-ha'yı çalıştırır: aktif/pasif VIP çiftleri"] },
+          items: ["Node'u kaydeder ve Controller komutlarını çalıştırır", "Envoy ve bootstrap'i dağıtır / yükseltir", "Shield sidecar'ını paketler ve yönetir", "AI gateway yapılandırmasını iletir, yerine koymadan önce doğrulatır", 'Logları gönderir, BGP/FRR ve ağ yönetimini üstlenir', "Elchi OS'ta elchi-ha'yı çalıştırır: aktif/pasif VIP çiftleri"] },
         { name: 'Shield', port: 'ext_proc', accent: '#f43f5e', desc: 'İstek yolunda uygulanan API güvenliği',
           items: ['WAF (OWASP CRS), JWT/mTLS, rate-limit, bot — 12 motor + yerleşik DLP', 'Her edge host’ta Envoy’un yanında yerel olarak çalışır', 'Politikalar dosya olarak iletilir, anlık yeniden yüklenir', 'block / detect / shadow kararları, varsayılan fail-open'] },
+        { name: 'AI Gateway', port: 'ext_proc · ext_authz', accent: '#9a5b13', desc: "LLM sağlayıcıları ve MCP araçları Envoy'un arkasında",
+          items: ["Envoy'un her LLM isteğinde çağırdığı Agent Router extproc motorunu çalıştırır", 'İstek yolunda tüketici anahtarı, kota ve hassas veri kontrolü', 'Sağlayıcı anahtarları control plane’den gelir, elle yazılmaz', "Kullanım, maliyet, istek kaydı ve MCP çağrıları ClickHouse'a"] },
         { name: 'Collector', port: 'analytics', accent: '#10b981', desc: 'Trafiği bir API envanterine dönüştürür',
           items: ['Envoy erişim loglarını alır', 'Yolları normalleştirir, risk ve PII puanlar', 'Endpoint kataloğunu ve olay geçmişini oluşturur', "API Discovery'yi besler — yalnızca meta veri, gövde yok"] },
       ],
@@ -196,6 +201,7 @@ const STR = {
         { title: 'Proxy Katmanı', color: '#10b981', items: [
           { name: 'Envoy Proxy', desc: 'Çoklu Sürüm Desteği' },
           { name: 'Shield', desc: 'ext_proc · OWASP CRS WAF' },
+          { name: 'AI Gateway', desc: 'LLM ve MCP · anahtar, kota, kullanım' },
           { name: 'elchi-client', desc: "Envoy'u kurar, yükseltir, yeniden başlatır" },
         ] },
       ],
@@ -318,8 +324,8 @@ function ThreeProcess() {
   );
 }
 
-/* one edge host: Envoy carries the traffic, the three agents sit beside it on the same host */
-const EDGE_DOT = { Envoy: 'rl-dot-flow', Shield: 'rl-dot-coral', 'elchi-client': 'rl-dot-lake' };
+/* one edge host: Envoy carries the traffic, the agents sit beside it on the same host */
+const EDGE_DOT = { Envoy: 'rl-dot-flow', Shield: 'rl-dot-coral', 'AI Gateway': 'rl-dot-ochre', 'elchi-client': 'rl-dot-lake' };
 
 function EdgeDataPlane() {
   const t = STR[getLocale()].edge;
@@ -341,7 +347,7 @@ function EdgeDataPlane() {
         </div>
         <div className="eh-agents">
           {agents.map((n) => (
-            <div key={n.name} className={`eh-agent${n.name === 'Shield' ? ' is-shield' : ''}`}>
+            <div key={n.name} className={`eh-agent${n.name === 'Shield' ? ' is-shield' : ''}${n.name === 'AI Gateway' ? ' is-aigw' : ''}`}>
               <div className="ap-name">
                 <span className={`rl-dot ${EDGE_DOT[n.name] || ''}`}></span>
                 <h3>{n.name}</h3>

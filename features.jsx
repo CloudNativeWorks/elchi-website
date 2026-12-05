@@ -37,7 +37,7 @@ const STR = {
       eyebrow: 'ADVANCED FEATURES',
       title1: 'Which add-ons and integrations',
       title2: 'extend it?',
-      subtitle: 'API security and API inventory in or beside the request path, AI-assisted review, Kubernetes endpoint sync, ACME certificates and DNS-based GSLB.',
+      subtitle: 'API security and API inventory in or beside the request path, a gateway for LLM and MCP traffic, AI-assisted review, Kubernetes endpoint sync, ACME certificates and DNS-based GSLB.',
       items: [
         {
           tag: 'API Security Inventory',
@@ -50,6 +50,12 @@ const STR = {
           t: 'Shield',
           d: 'A per-edge ext_proc sidecar that enforces API security right in the request path: WAF, authentication, rate limiting, and bot defense — twelve engines you compose per route and roll out safely from detect to block, plus built-in data-loss prevention.',
           bullets: ['12 engines: JWT, mTLS, WAF, bot & more — plus built-in DLP', 'OWASP CRS + positive-security OpenAPI', 'Detect → shadow → block rollout', 'Live metrics & forensic event feed'],
+        },
+        {
+          tag: 'LLM & MCP Gateway',
+          t: 'AI Gateway',
+          d: 'Put LLM providers and MCP tools behind your Envoy listeners. Provider keys stay in the control plane; every application and agent gets its own key, model and tool grants and quotas; a model can be served by several providers with failover; sensitive data in prompts and tool calls is flagged or blocked; every request is measured for tokens and cost.',
+          bullets: ['OpenAI, Azure OpenAI, Anthropic, AWS Bedrock, Vertex AI, Cohere and more', 'Per-consumer keys, quotas and cost limits', 'Multi-provider models with failover', 'Sensitive-data checks, request log, usage & cost, MCP tools'],
         },
         {
           tag: 'OpenRouter AI Integration',
@@ -150,7 +156,7 @@ const STR = {
       eyebrow: 'GELİŞMİŞ ÖZELLİKLER',
       title1: 'Hangi eklentiler ve entegrasyonlar',
       title2: 'onu genişletir?',
-      subtitle: 'İstek yolunda ya da yanında API güvenliği ve API envanteri, AI destekli inceleme, Kubernetes endpoint senkronu, ACME sertifikaları ve DNS tabanlı GSLB.',
+      subtitle: 'İstek yolunda ya da yanında API güvenliği ve API envanteri, LLM ve MCP trafiği için bir gateway, AI destekli inceleme, Kubernetes endpoint senkronu, ACME sertifikaları ve DNS tabanlı GSLB.',
       items: [
         {
           tag: 'API Güvenlik Envanteri',
@@ -163,6 +169,12 @@ const STR = {
           t: 'Shield',
           d: "API güvenliğini doğrudan istek yolunda uygulayan, her edge'de çalışan bir ext_proc sidecar: WAF, kimlik doğrulama, rate limiting ve bot savunması — her route için birleştirdiğiniz ve detect'ten block'a güvenle yaydığınız on iki engine, artı yerleşik veri sızıntısı önleme.",
           bullets: ['12 engine: JWT, mTLS, WAF, bot ve daha fazlası — artı yerleşik DLP', 'OWASP CRS + pozitif güvenlik OpenAPI', 'Detect → shadow → block dağıtımı', 'Canlı metrikler & adli olay akışı'],
+        },
+        {
+          tag: 'LLM ve MCP Gateway',
+          t: 'AI Gateway',
+          d: "LLM sağlayıcılarını ve MCP araçlarını Envoy listener'larınızın arkasına koyun. Sağlayıcı anahtarları control plane'de kalır; her uygulama ve ajan kendi anahtarını, model ve araç yetkilerini ve kotalarını alır; bir model birden çok sağlayıcıdan failover ile sunulabilir; prompt'lardaki ve araç çağrılarındaki hassas veri işaretlenir ya da engellenir; her istek token ve maliyet olarak ölçülür.",
+          bullets: ['OpenAI, Azure OpenAI, Anthropic, AWS Bedrock, Vertex AI, Cohere ve diğerleri', 'Tüketici başına anahtar, kota ve maliyet sınırı', 'Birden çok sağlayıcılı modeller, failover', 'Hassas veri kontrolü, istek kaydı, kullanım ve maliyet, MCP araçları'],
         },
         {
           tag: 'OpenRouter AI Entegrasyonu',
@@ -252,6 +264,7 @@ const FEATURE_DOCS = {
   advanced: [
     '/docs/api-discovery/overview',
     '/docs/shield/overview',
+    '/docs/ai-gateway/overview',
     '/docs/administration/ai-analysis',
     '/docs/installation/discovery-agent/overview',
     '/docs/traffic-and-certificates/acme/overview',

@@ -141,3 +141,12 @@ import component elchi-shield /home/admin/elchi-shield-linux-amd64 v0.4.13 [sha2
 - **The WAF versions offered** are those some `elchi-client` release bundled.
 - **Pins follow upgrades.** An installed component is pinned: it follows the appliance into the new slot on the next `system upgrade`, so an upgrade never takes a fix away. `show version` marks a pinned component, and `show health` warns when the pin is older than what the running release bundles; `system component reset` clears both. `config export` carries the pin and `config import` re-installs it on a replacement.
 - On an [HA pair](/ha-pairs/failover-and-maintenance#upgrading-a-serving-pair), upgrade the standby's agent first.
+
+### The AI gateway as a component
+
+`elchi-ai-gateway` (0.8.0+) moves the same way, with two differences:
+
+- **Its engine comes with it.** The gateway runs the extproc engine version its binary names. `install` and `update` fetch that engine from the signed index together with the gateway and refuse the install, leaving the previous binary in place, when it cannot be had. On an appliance without egress, place the engine first with `import extproc <path> v<version> [sha256]` (nothing is restarted), then `import component elchi-ai-gateway …`.
+- **The agent registers again.** The agent reports the gateway's version to the control plane when it registers, and the control plane picks the configuration it sends by that version (a gateway older than v0.4.0 gets a set without MCP). After the gateway's binary changes — install, update or reset — a running agent is restarted so it registers again; the proxies keep serving meanwhile.
+
+`system component update all` moves the agent, the WAF and the AI gateway to the newest versions the index offers, in that order; the first that fails is put back and stops the run.

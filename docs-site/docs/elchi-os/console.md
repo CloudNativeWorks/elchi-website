@@ -46,6 +46,7 @@ runs one read-only `show …` line and exits with the worst severity it found: *
 | `show bgp [neighbors [<ip>] \| advertised <ip>]` | BGP sessions |
 | `show bfd` | BFD sessions |
 | `show waf` | WAF readiness, active policy, reload errors, counters |
+| `show ai-gateway` | AI gateway readiness, the configuration it serves, its gateways and sinks (see [AI Gateway installation](/ai-gateway/installation)) |
 | `show events [n]` | Timeline since boot: deploys, restarts, sessions, links, reverts |
 | `show logging` | The remote syslog target, the queue and rsyslog's last complaints |
 | `show metrics` | The metrics exporter (loopback, for the agent), its address and the last scrape |
@@ -74,6 +75,8 @@ Most settings are recorded with `set …` and take effect with `apply`. `set` re
 | `set token [<token>]` | Client token `<uuid>--<projectId>`; prompts with hidden input if omitted |
 | `set password` | Change the admin password |
 | `set logging remote <host> [port] [udp\|tcp\|tls]` \| `set logging remote none` | Remote syslog target |
+| `set ai-gateway usage clickhouse <host:port> <database> <user> [tls]` \| `set ai-gateway usage none` \| `set ai-gateway usage ttl <days>` | Where the AI gateway writes usage, the request log and its other tables (the password is asked, hidden). `apply` restarts the AI gateway. |
+| `set ai-gateway metrics otlp <https://host:port> [insecure]` \| `set ai-gateway metrics none` | Push the AI gateway's GenAI metrics over OTLP/gRPC; `insecure` (or an `http://` endpoint) sends them without TLS |
 | `apply` | Write pending changes and (re)start the client |
 
 These apply at once, without `apply`:
@@ -82,7 +85,7 @@ These apply at once, without `apply`:
 | --- | --- |
 | `set ssh-key <paste>` \| `set ssh-key remove <n>` | Add or remove a public key for `admin` |
 | `set ssh allow <cidr>[,…]` \| `set ssh allow any` | Which source addresses may reach SSH (enforced by the host firewall). The console refuses a list that would lock out the session running it unless you confirm explicitly. |
-| `set proxy <url>` \| `set proxy none` | Egress HTTP proxy for the agent, the upgrader and the component installer: `http://[user:password@]host:port`. The password never appears on a screen or in a log. Offers to restart the agent. |
+| `set proxy <url>` \| `set proxy none` | Egress HTTP proxy for the agent, the AI gateway, the upgrader and the component installer: `http://[user:password@]host:port`. The password never appears on a screen or in a log. Offers to restart the agent and the AI gateway (each reads it at start). The AI gateway uses it only for its calls to the internet; loopback, the Azure metadata service and its ClickHouse and OTLP hosts stay direct. |
 | `set upgrade source <url>` \| `set upgrade source default` | An `https` mirror of the release index for a closed network (see [Upgrades](./upgrades.md#closed-networks)) |
 
 ### Management network
@@ -185,7 +188,8 @@ The model and what each rule can match are described in [Security & Networking](
 | `system upgrade [check\|preflight\|download [ver]\|notes\|apply\|cancel\|acknowledge]` | In-place OS upgrade — see [Upgrades](./upgrades.md) |
 | `system upgrade rollback` | Boot the release that ran before the last commit (one trial boot) |
 | `system upgrade from-media` | Stage the release files from an attached USB stick or DVD |
-| `system component [status\|list [<name>]\|install <name> <ver>\|reset <name>]` | Move the agent or the WAF to another version — see [Upgrades](./upgrades.md#moving-the-agent-or-the-waf-on-its-own) |
+| `system component [status\|list [<name>]\|install <name> <ver>\|reset <name>]` | Move the agent, the WAF or the AI gateway (`elchi-client`, `elchi-shield`, `elchi-ai-gateway`) to another version — see [Upgrades](./upgrades.md#moving-the-agent-or-the-waf-on-its-own) |
+| `system component update <name>\|all` | The newest version the signed index offers, one component or all of them in order; the first that fails is put back and stops the run |
 | `system boot-slot` | Show which root slot is running, committed and selected for the next boot |
 | `system boot-slot set a\|b` \| `system boot-slot next a\|b` | Choose the slot permanently or for one boot. A slot with nothing installed is refused. |
 | `system ha failover` \| `maintenance on\|off` \| `resend-garp` \| `clear` \| `start-alone` | HA pair controls — see [Appliance Commands](/ha-pairs/appliance-commands) |
@@ -237,7 +241,8 @@ For sites without egress. Copy the file to `/home/admin/` (or `/tmp/`, a 512 MB 
 | `import proxy-binary <path> <version> [sha256]` | Install an x86-64 Envoy binary, e.g. `import proxy-binary /tmp/proxy-v1.39.3 v1.39.3`. The version must be `vX.Y.Z` and exactly the version the listener's resource names; with a sha256 the file is verified. It lands in `/var/lib/elchi/envoys/vX.Y.Z/envoy`. |
 | `import waf-bundle <path>` | Install a WAF bundle |
 | `import os-update <path>` | Stage an OS upgrade bundle; `SHA256SUMS` and `SHA256SUMS.asc` must be next to it |
-| `import component <name> <path> <version> [sha256]` | Install an `elchi-client` or `elchi-shield` binary brought by hand |
+| `import component <name> <path> <version> [sha256]` | Install an `elchi-client`, `elchi-shield` or `elchi-ai-gateway` binary brought by hand |
+| `import extproc <path> <version> [sha256]` | Place an AI gateway extproc engine (e.g. `v1.3.0`) in the gateway's store, for an appliance without egress; nothing is restarted |
 
 ### Support bundle
 
@@ -247,7 +252,7 @@ For sites without egress. Copy the file to `/home/admin/` (or `/tmp/`, a 512 MB 
 
 | Command | Effect |
 | --- | --- |
-| `logs client\|shield\|frr\|agent-file [n] [follow] [grep <pattern>]` | Service logs |
+| `logs client\|shield\|ai-gateway\|frr\|agent-file [n] [follow] [grep <pattern>]` | Service logs |
 | `logs proxy <listener> [system\|access] [n] [follow] [grep <pattern>]` | A listener's proxy logs |
 | `diagnose all` | Run the checks in sequence, starting with the control plane |
 | `diagnose upstream <host:port> [tls]` | DNS, TCP and TLS from this appliance to a backend |
@@ -258,7 +263,7 @@ For sites without egress. Copy the file to `/home/admin/` (or `/tmp/`, a 512 MB 
 | `diagnose controller` | DNS, TCP, TLS and agent state towards the control plane |
 | `diagnose gateway [via <iface>]` | Listen 10 s for routers on the link and print the `set network static` line |
 | `capture <iface> [port <n> \| arp] [count <n>] [seconds <n>]` | Packet capture on the terminal; `^C` stops it. At most 1000 packets or 60 seconds, 256 bytes per packet, never written to disk. Only the management interface, listener interfaces and physical NICs. |
-| `restart client\|shield\|frr` | Restart a service. Restarting FRR drops every BGP session; restarting the WAF interrupts inspection — both ask first. |
+| `restart client\|shield\|ai-gateway\|frr` | Restart a service. Restarting FRR drops every BGP session; restarting the WAF interrupts inspection — both ask first. |
 
 ### Logs and remote syslog
 

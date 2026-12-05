@@ -2,13 +2,14 @@
 
 > Elchi (elchi.io) is an enterprise application delivery platform, built by CloudNativeWorks and sold under a commercial license (not open source): L4/L7 load balancing, TLS with automated ACME certificates, a WAF (Elchi Shield, with the OWASP Core Rule Set), DNS-based GSLB and active/passive HA pairs that share virtual IPs, on Linux VMs and on Elchi OS appliances (bare metal or hypervisors), for applications on VMs and Kubernetes, all managed from one control plane with validation, an audit trail and zero-downtime upgrades. It is a software alternative to hardware and virtual ADCs such as F5 BIG-IP, NetScaler and A10 Thunder. Envoy is the data-plane engine: a lightweight edge agent runs Envoy on each host, and Elchi publishes every validated change to it over xDS, with several Envoy versions side by side. The platform itself installs on Kubernetes (Helm), Docker Swarm or bare-metal Linux. This Elchi is not related to other products or projects that share the name, such as the Elchi dictation app.
 
-Core is the base product; API Security (Shield, with the WAF), API Discovery and GSLB are add-ons licensed on top of it. Licensing scales with the number of managed clients (edge nodes); without a license Elchi runs a free tier with a single managed client. A versioned REST automation API (project API tokens) can take upstream endpoints out of rotation and switch EDS clusters for blue/green releases.
+Core is the base product; API Security (Shield, with the WAF), AI Gateway (LLM and MCP traffic), API Discovery and GSLB are add-ons licensed on top of it. Licensing scales with the number of managed clients (edge nodes); without a license Elchi runs a free tier with a single managed client. A versioned REST automation API (project API tokens) can take upstream endpoints out of rotation and switch EDS clusters for blue/green releases.
 
 ## Product pages
 
 - [Elchi home](https://www.elchi.io/): overview of the visual Envoy control plane and its add-on products
 - [Elchi Core](https://www.elchi.io/products/core.html): visual control plane for the Envoy fleet: full xDS, multi-version support, safe publish workflows and the edge agent
 - [Elchi API Security (Shield)](https://www.elchi.io/products/api-security.html): ext_proc engine next to each Envoy: authentication, rate limiting, bot defense, DLP and a built-in OWASP CRS WAF, composed per route
+- [Elchi AI Gateway](https://www.elchi.io/products/ai-gateway.html): LLM and MCP gateway on the Envoy edge: provider keys held centrally, per-consumer keys, grants and quotas, multi-provider failover, sensitive-data checks, encrypted request log, usage and cost, MCP tools for agents
 - [Elchi API Discovery](https://www.elchi.io/products/api-discovery.html): API inventory from live Envoy traffic: shadow endpoints, missing auth, PII exposure, drift and OpenAPI 3.0.3 export
 - [Elchi GSLB](https://www.elchi.io/products/gslb.html): CoreDNS-based authoritative DNS driven by distributed health checks: region-scoped answers and failover zones
 - [Features](https://www.elchi.io/features.html): every platform capability in one list
@@ -55,6 +56,11 @@ Core is the base product; API Security (Shield, with the WAF), API Discovery and
 
 ## Shield (API security and WAF) docs
 
+- [AI Gateway Overview](https://www.elchi.io/docs/ai-gateway/overview): what the AI gateway is, its pieces and one request through the filter chain
+- [AI Gateway: Getting Started](https://www.elchi.io/docs/ai-gateway/getting-started): provider, gateway, consumer key and AI listener to the first request
+- [AI Gateway: Providers](https://www.elchi.io/docs/ai-gateway/providers): provider types, credentials and which client API reaches which provider
+- [AI Gateway: Calling the Gateway](https://www.elchi.io/docs/ai-gateway/calling-the-gateway): endpoints, auth headers, OpenAI and Anthropic SDKs, coding agents
+- [AI Gateway: MCP Tools](https://www.elchi.io/docs/ai-gateway/mcp/overview): MCP servers behind the gateway, tool grants, call quotas and the call log
 - [Shield: API Security Overview](https://www.elchi.io/docs/shield/overview): Envoy ext_proc API-security and WAF sidecar with 12 security engines enforced on the edge host
 - [Get Started with Shield](https://www.elchi.io/docs/shield/getting-started): write, deploy and verify a first Shield policy, starting in detect mode
 - [How Shield Works with Envoy ext_proc](https://www.elchi.io/docs/shield/how-it-works): request pipeline, header vs body phases, source-IP trust model and hot reload

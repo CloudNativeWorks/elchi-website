@@ -67,10 +67,10 @@ const SHARED = {
 };
 
 // Order of products in the nav dropdown and footer.
-const PRODUCT_SLUGS = ['core', 'api-security', 'api-discovery', 'gslb'];
+const PRODUCT_SLUGS = ['core', 'api-security', 'ai-gateway', 'api-discovery', 'gslb'];
 
 // Per-product icons (Lucide, MIT — lucide.dev): layers / shield-check /
-// scan-search / globe. Stroke inherits the product accent color.
+// scan-search / globe / waypoints. Stroke inherits the product accent color.
 const PRODUCT_ICONS = {
   core: (
     <>
@@ -93,6 +93,17 @@ const PRODUCT_ICONS = {
       <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
       <circle cx="12" cy="12" r="3"/>
       <path d="m16 16-1.9-1.9"/>
+    </>
+  ),
+  'ai-gateway': (
+    <>
+      <circle cx="12" cy="4.5" r="2.5"/>
+      <path d="m10.2 6.3-3.9 3.9"/>
+      <circle cx="4.5" cy="12" r="2.5"/>
+      <path d="M7 12h10"/>
+      <circle cx="19.5" cy="12" r="2.5"/>
+      <path d="m13.8 17.7 3.9-3.9"/>
+      <circle cx="12" cy="19.5" r="2.5"/>
     </>
   ),
   gslb: (

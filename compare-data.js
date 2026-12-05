@@ -54,7 +54,7 @@ export const ELCHI = {
     discovery: 'API Discovery add-on: a passive inventory built from Envoy access logs, with authentication and PII flags, shadow endpoints and drift against your OpenAPI specs. It is never in the request path.',
     agent: 'elchi-client on each host dials out to the controller (no inbound listener), downloads Envoy, runs each deployed listener as a systemd service, and handles networking, BGP/FRR and log shipping.',
     rbac: 'Projects isolate teams, environments or customers. Four roles (Owner, Admin, Editor, Viewer), LDAP/Active Directory login and TOTP two-factor authentication.',
-    license: 'Commercial license, sized by managed clients (edge nodes) and by product: Core plus the API Security, API Discovery and GSLB add-ons. Free tier: Elchi Core with one managed client, no license needed.',
+    license: 'Commercial license, sized by managed clients (edge nodes) and by product: Core plus the API Security, AI Gateway, API Discovery and GSLB add-ons. Free tier: Elchi Core with one managed client, no license needed.',
     components: 'Controller, Control-Plane and Registry with MongoDB, ClickHouse, VictoriaMetrics/Grafana and an OTel Collector, behind one :443 front door; elchi-client (and Shield, if used) on each edge host.',
   },
   tr: {
@@ -67,7 +67,7 @@ export const ELCHI = {
     discovery: 'API Discovery eklentisi: Envoy erişim log’larından pasif olarak oluşturulan bir envanter; kimlik doğrulama ve PII işaretleri, gölge endpoint’ler ve OpenAPI spec’lerinize göre sapma. İsteklerin yolunda hiçbir zaman bulunmaz.',
     agent: 'Her sunucudaki elchi-client controller’a dışarı doğru bağlanır (gelen bağlantı dinlemez), Envoy’u indirir, deploy edilen her listener’ı bir systemd servisi olarak çalıştırır; ağ, BGP/FRR ve log gönderimini yönetir.',
     rbac: 'Projeler ekipleri, ortamları veya müşterileri birbirinden ayırır. Dört rol (Owner, Admin, Editor, Viewer), LDAP/Active Directory girişi ve TOTP iki adımlı doğrulama.',
-    license: 'Ticari lisans; yönetilen client (edge node) sayısına ve ürüne göre boyutlanır: Core artı API Security, API Discovery ve GSLB eklentileri. Ücretsiz seviye: lisans gerekmeden bir yönetilen client ile Elchi Core.',
+    license: 'Ticari lisans; yönetilen client (edge node) sayısına ve ürüne göre boyutlanır: Core artı API Security, AI Gateway, API Discovery ve GSLB eklentileri. Ücretsiz seviye: lisans gerekmeden bir yönetilen client ile Elchi Core.',
     components: 'Controller, Control-Plane ve Registry ile MongoDB, ClickHouse, VictoriaMetrics/Grafana ve bir OTel Collector; hepsi tek bir :443 ön kapının arkasında. Her edge sunucuda elchi-client (kullanılıyorsa Shield de).',
   },
 };
@@ -103,7 +103,7 @@ export const ELCHI_ADC = {
     validation: 'Every resource is validated in the editor and again on the server against its Envoy version’s schema. Changes are staged as drafts and published together; an immutable audit trail records each change with before/after detail and can be forwarded to a SIEM over RFC5424 syslog.',
     upgrades: 'Listener upgrades to a newer Envoy version use a hot restart (0 dropped requests at 20 req/s in Elchi’s end-to-end test). HA pairs upgrade standby first; Elchi OS upgrades into a second root slot with a health-gated trial boot and automatic rollback.',
     automation: 'A REST API behind the UI, plus a versioned public automation API (OpenAPI 3.0, project API tokens with scopes) for draining endpoints and blue/green EDS switches. HA pairs have their own REST endpoints. No Terraform provider or Ansible collection is documented.',
-    license: 'Commercial license, sized by managed clients (edge nodes) and by product: Core plus the API Security, API Discovery and GSLB add-ons. Online or offline license files. An HA pair uses two client slots. Free tier: Elchi Core with one managed client.',
+    license: 'Commercial license, sized by managed clients (edge nodes) and by product: Core plus the API Security, AI Gateway, API Discovery and GSLB add-ons. Online or offline license files. An HA pair uses two client slots. Free tier: Elchi Core with one managed client.',
   },
   tr: {
     formFactors: 'Kendi x86-64 sunucularınızda çalışan yazılım; üreticiye bağlı donanım yok. Edge’ler elchi-client agent’ının çalıştığı Ubuntu 24.04 sunucular veya bare metal’e ISO’dan, VMware, KVM, Proxmox ve OpenStack’e OVA/qcow2’den kurulan Elchi OS appliance’larıdır. Control plane Kubernetes (Helm), Docker Swarm veya bare-metal Linux’a kurulur; Kubernetes servisleri backend olabilir.',
@@ -116,7 +116,7 @@ export const ELCHI_ADC = {
     validation: 'Her kaynak editörde ve sunucuda kendi Envoy sürümünün şemasına göre doğrulanır. Değişiklikler taslak olarak hazırlanır ve birlikte yayınlanır; değiştirilemez bir audit trail her değişikliği önce/sonra ayrıntısıyla kaydeder ve RFC5424 syslog ile bir SIEM’e iletilebilir.',
     upgrades: 'Listener’ların daha yeni bir Envoy sürümüne yükseltilmesi hot restart ile yapılır (Elchi’nin uçtan uca testinde 20 req/s altında 0 düşen istek). HA çiftleri önce standby’ı yükseltir; Elchi OS, sağlık kontrollü bir deneme açılışı ve otomatik geri dönüşle ikinci bir root slot’a yükseltilir.',
     automation: 'UI’ın arkasındaki REST API ve endpoint drain ile blue/green EDS geçişleri için sürümlü bir public automation API (OpenAPI 3.0, kapsamlı proje API token’ları). HA çiftlerinin kendi REST endpoint’leri vardır. Belgelenmiş bir Terraform provider’ı veya Ansible koleksiyonu yoktur.',
-    license: 'Ticari lisans; yönetilen client (edge node) sayısına ve ürüne göre boyutlanır: Core artı API Security, API Discovery ve GSLB eklentileri. Online veya offline lisans dosyası. Bir HA çifti iki client hakkı kullanır. Ücretsiz seviye: bir yönetilen client ile Elchi Core.',
+    license: 'Ticari lisans; yönetilen client (edge node) sayısına ve ürüne göre boyutlanır: Core artı API Security, AI Gateway, API Discovery ve GSLB eklentileri. Online veya offline lisans dosyası. Bir HA çifti iki client hakkı kullanır. Ücretsiz seviye: bir yönetilen client ile Elchi Core.',
   },
 };
 

@@ -1,0 +1,9 @@
+{
+  "label": "MCP tools",
+  "position": 20,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "Serve MCP servers' tools to agents (Claude Code, Cursor, your own) through the AI gateway: one connection per agent, per-consumer tool grants and call quotas, credentials that never leave the control plane and the proxy, and a call log."
+  }
+}

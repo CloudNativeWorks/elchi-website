@@ -45,6 +45,10 @@ render public/og/products-api-security.png "Elchi API Security (Shield)" \
   "WAF, auth and rate limits" "for " "Envoy via ext_proc." \
   "OWASP CRS · JWT/JWKS · mTLS · API keys · Rate limiting · Bot defense · DLP" \
   "www.elchi.io/products/api-security.html"
+render public/og/products-ai-gateway.png "Elchi AI Gateway" \
+  "LLM and MCP traffic" "through " "your Envoy edge." \
+  "Provider keys stay central · Per-app keys & quotas · Failover · Sensitive data · Usage & cost · MCP tools" \
+  "www.elchi.io/products/ai-gateway.html"
 render public/og/products-api-discovery.png "Elchi API Discovery" \
   "API inventory" "from " "Envoy traffic." \
   "Shadow endpoints · Missing auth · PII exposure · Drift · OpenAPI export" \
@@ -114,6 +118,10 @@ render public/og/tr-products-api-security.png "Elchi API Security (Shield)" \
   "ext_proc ile Envoy için" "WAF, auth " "ve rate limit." \
   "OWASP CRS · JWT/JWKS · mTLS · API key · Rate limiting · Bot savunması · DLP" \
   "www.elchi.io/tr/products/api-security.html"
+render public/og/tr-products-ai-gateway.png "Elchi AI Gateway" \
+  "LLM ve MCP trafiği" "Envoy " "edge'inizden." \
+  "Sağlayıcı anahtarları merkezde · Uygulama başına anahtar ve kota · Failover · Hassas veri · Kullanım ve maliyet · MCP araçları" \
+  "www.elchi.io/tr/products/ai-gateway.html"
 render public/og/tr-products-api-discovery.png "Elchi API Discovery" \
   "Envoy trafiğinden" "" "API envanteri." \
   "Gölge endpoint’ler · Eksik kimlik doğrulama · PII · Sapma · OpenAPI export" \

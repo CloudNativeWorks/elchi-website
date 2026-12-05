@@ -46,7 +46,7 @@
 .eh-envoy .ap-list li::before { background: var(--flow-l); }
 .eh-envoy .rl-dot-flow { background: var(--flow-l); }
 
-.eh-agents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.eh-agents { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .eh-agent {
   display: flex; flex-direction: column; gap: 12px; padding: 28px 28px 30px; border-radius: 28px;
   background: rgba(255, 255, 255, .72); transition: background .25s ease, box-shadow .25s ease;
@@ -57,6 +57,8 @@
 .eh-agent .ap-list li { font-size: 15px; }
 .eh-agent.is-shield .ap-port { background: rgba(194, 65, 45, .1); color: var(--coral); }
 .eh-agent.is-shield .ap-list li::before { background: var(--coral); }
+.eh-agent.is-aigw .ap-port { background: rgba(154, 91, 19, .1); color: var(--ochre); }
+.eh-agent.is-aigw .ap-list li::before { background: var(--ochre); }
 
 .ap-doc { margin-top: 40px; max-width: 72ch; font-size: 16.5px; line-height: 1.6; }
 .ap-doc .rl-link { display: inline; font-size: inherit; padding-block: 12px; } /* inline in a sentence; the padding widens the hit area without moving the text */

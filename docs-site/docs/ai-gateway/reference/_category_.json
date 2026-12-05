@@ -1,0 +1,9 @@
+{
+  "label": "Reference",
+  "position": 40,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "description": "AI Gateway reference: REST API, error codes, ports, files and ClickHouse tables."
+  }
+}

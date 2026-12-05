@@ -24,6 +24,9 @@ Bound to loopback by design, never reachable from the network:
 | --- | --- |
 | Envoy admin interfaces | `127.0.0.1`, ports 30000-39999 (reserved from the ephemeral range) |
 | `elchi-shield` HTTP endpoint | `127.0.0.1:9001` |
+| `elchi-ai-gateway` status endpoint and request-log receiver | `127.0.0.1:9002`, `127.0.0.1:9003` |
+| The AI gateway's extproc admin port | binds `9064` on every address; its own nftables table drops it on every interface but loopback, with the host firewall on or off |
+| The AI listeners' MCP egress | `127.0.0.1:10088`, only while a project has MCP servers. Only the AI gateway's own processes may connect to it (matched by its systemd cgroup, not by user) and only the proxy may answer from it |
 | Metrics exporter | `127.0.0.1:9100` (proxied by the agent) |
 | systemd-resolved | Loopback |
 
@@ -36,6 +39,8 @@ LLMNR and MulticastDNS are switched off. The firewall rules for BGP, BFD, the HA
 | The controller's client gRPC port (default 50051) | Registration and commands |
 | `archive.elchi.io` and `github.com`, TCP 443 | Envoy downloads, OS upgrades, component installs (the archive redirects to GitHub release assets) |
 | NTP and DNS servers | Time and name resolution |
+
+The AI gateway calls the LLM providers and MCP servers through the proxy (Envoy), so those destinations are the ones its AI listeners name. The gateway process itself reaches out only for an Azure Entra token (when a provider uses Entra), its engine's download when the store lacks it, and the ClickHouse and OTLP sinks it is configured with.
 
 A site that needs an HTTP proxy sets it with `set proxy` on the console.
 
@@ -94,6 +99,14 @@ The firewall must be on to add rules. Operator rules are evaluated **before** th
 - **The control plane is root on every appliance in its project.** The agent writes units and network configuration and runs commands as root; treat a client token as a root credential for the fleet.
 - **AppArmor** profiles for the proxy, the WAF and the agent run in complain mode: nothing is blocked, and an access outside a profile is logged as `apparmor="ALLOWED"` in the audit log.
 - **auditd** records the operator's actions (uid ≥ 1000), is bounded to 5 × 32 MB and suspends rather than halts when full.
+
+### The WAF and the AI gateway
+
+`elchi-shield`, `elchi-ai-gateway` and the agent run as the same user, `elchi`, and the WAF and the gateway both parse what clients send. Their units keep them apart (0.8.0+):
+
+- The WAF cannot open the gateway's configuration (provider credentials, the ClickHouse password) or its store (`InaccessiblePaths`), and the gateway cannot open the WAF's.
+- Each runs in a PID namespace of its own (`PrivatePIDs=yes`), so neither sees the other's processes and neither can reach the other's files or environment through `/proc/<pid>/root` or `/proc/<pid>/environ`.
+- Only the gateway's cgroup may connect to the MCP egress, so the WAF cannot use the MCP servers' credentials the proxy adds there.
 
 ## Kernel settings
 

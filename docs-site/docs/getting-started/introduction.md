@@ -19,12 +19,13 @@ Without a control plane, an Envoy fleet is run from hand-written YAML bootstraps
 
 - **Central platform** (`elchi-backend`): the **controller** (REST API, UI backend, users and RBAC), the **control plane** (the gRPC xDS server on `:18000`, one variant per configured Envoy version) and the **registry** (routes each proxy and request to the control plane for its Envoy version). MongoDB is the system of record, ClickHouse stores API events and security audit, and VictoriaMetrics holds metrics.
 - **Edge node**: Envoy plus **elchi-client**, an agent that dials out to the controller, runs each deployed listener as a systemd service and hot-restarts it on upgrade. **Shield** (`elchi-shield`) is an optional `ext_proc` sidecar for API security: a WAF with the OWASP Core Rule Set, authentication, rate limiting and DLP.
+- **AI Gateway** (`elchi-ai-gateway`): an edge sidecar that puts LLM providers and MCP tools behind your Envoy listeners — provider keys held centrally, per-application keys and quotas, failover across providers, sensitive-data checks, usage and cost. See [AI Gateway](/ai-gateway/overview).
 - **API Discovery**: `elchi-collector` reads Envoy access logs (ALS) and builds a risk-scored inventory of every API you serve.
 - **GSLB**: health-checked DNS that answers only with healthy edge IPs.
 
 ## How to install it
 
-The platform runs on Kubernetes with Helm, on Docker Swarm, on a single VM with kind, or on plain VMs with systemd and no containers. Edges are Linux hosts running the client, or [Elchi OS](/elchi-os/overview) appliances with the agent and Shield built in.
+The platform runs on Kubernetes with Helm, on Docker Swarm, on a single VM with kind, or on plain VMs with systemd and no containers. Edges are Linux hosts running the client, or [Elchi OS](/elchi-os/overview) appliances with the agent, Shield and the AI gateway built in.
 
 ## Who it is for
 
