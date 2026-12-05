@@ -88,3 +88,55 @@
   .office-hq h3 { font-size: 34px; }
   .office-line { padding: 10px 12px; }
 }
+
+/* ---------- the contact form (hero aside) ---------- */
+.cform-card {
+  scroll-margin-top: 110px;   /* the sticky nav: Get Started lands on contact.html?topic=start#form */
+  padding: 32px; border-radius: 28px; background: rgba(255, 255, 255, .82); box-shadow: var(--shade-1);
+}
+.cform { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 14px; }
+.cform .full, .cform-title { grid-column: 1 / -1; }
+.cform-title { font: 700 26px/1.15 var(--font-sans); letter-spacing: -.02em; color: var(--lake); margin-bottom: 4px; }
+.cform label, .cform legend { display: flex; flex-direction: column; gap: 7px; font: 600 14px/1.3 var(--font-sans); color: var(--lake); }
+.cform label small, .cform legend small { font-weight: 400; color: var(--lake-3); margin-left: 6px; }
+.cform input:not([type=checkbox]), .cform select, .cform textarea {
+  width: 100%; min-height: 46px; padding: 11px 14px; border-radius: 14px; border: 0;
+  font: 400 16px/1.3 var(--font-sans); color: var(--lake);
+  background: var(--mist); box-shadow: inset 0 0 0 1px rgba(23, 50, 74, .12);
+  transition: box-shadow .2s ease, background .2s ease;
+}
+.cform textarea { min-height: 110px; resize: vertical; }
+.cform select {
+  appearance: none; padding-right: 38px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--lake-3) 50%), linear-gradient(135deg, var(--lake-3) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
+}
+.cform input:not([type=checkbox]):focus, .cform select:focus, .cform textarea:focus {
+  outline: none; background-color: #fff; box-shadow: inset 0 0 0 2px var(--flow);
+}
+.cform input:user-invalid, .cform select:user-invalid { box-shadow: inset 0 0 0 2px var(--coral); }
+.cform-products { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.cform-products legend { margin-bottom: 9px; padding: 0; }
+.cform .cform-check {
+  flex-direction: row; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 12px; border-radius: 999px; cursor: pointer;
+  font-weight: 500; background: var(--mist); box-shadow: inset 0 0 0 1px rgba(23, 50, 74, .1); transition: background .2s ease;
+}
+.cform .cform-check:hover { background: var(--mist-2); }
+.cform .cform-check:has(input:checked) { background: var(--sage); box-shadow: inset 0 0 0 1px rgba(23, 50, 74, .2); }
+.cform-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--lake); }
+.cform-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.cform-turnstile:empty { display: none; }
+.rl .cform-status { margin: 0; font-size: 15px; line-height: 1.5; }
+.rl .cform-status.err { color: var(--coral); }
+.cform-status a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.cform-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 4px; }
+.cform-actions .rl-go { border: 0; cursor: pointer; }
+.cform-actions .rl-go[disabled] { opacity: .65; cursor: progress; transform: none; }
+.rl .cform-actions .contact-privacy { flex: 1 1 220px; margin: 0; font-size: 13.5px; }
+.cform-done h2 { font: 700 30px/1.1 var(--font-sans); letter-spacing: -.02em; color: var(--lake); margin-bottom: 10px; }
+.rl .cform-done p { font-size: 17px; line-height: 1.55; }
+
+@media (max-width: 720px) {
+  .cform-card { padding: 22px 18px; border-radius: 24px; }
+  .cform { grid-template-columns: minmax(0, 1fr); }
+}

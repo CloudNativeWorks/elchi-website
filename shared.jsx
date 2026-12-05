@@ -37,8 +37,10 @@ function useArchiveVersions() {
 // are intentionally kept in English in both locales.
 const SHARED = {
   en: {
-    nav: { home: 'Home', products: 'Products', features: 'Features', architecture: 'Architecture', videos: 'Videos', plans: 'Plans', docs: 'Docs', contact: 'Contact', getStarted: 'Get Started →', allPlans: 'Plans & Licensing', demo: 'Book a demo', homeLabel: 'Elchi home', menuOpen: 'Open menu', menuClose: 'Close menu', langLabel: 'Türkçe', versions: 'Current releases' },
+    nav: { home: 'Home', products: 'Products', features: 'Features', architecture: 'Architecture', videos: 'Videos', plans: 'Plans', docs: 'Docs', contact: 'Contact', getStarted: 'Get Started →', allPlans: 'Plans & Licensing', demo: 'Book a demo', homeLabel: 'Elchi home', menuOpen: 'Open menu', menuClose: 'Close menu', langLabel: 'Türkçe' },
     footer: {
+      social: 'CloudNativeWorks on social media',
+      on: 'on',
       tagline: 'Elchi is the enterprise platform for traffic management and API security. One control plane for your whole fleet, with full xDS support and Shield at the edge.',
       products: 'Products', platform: 'Platform', resources: 'Resources', company: 'Company',
       features: 'Features', architecture: 'Architecture', screenshots: 'Screenshots', videos: 'Video tutorials', faq: 'FAQ', compare: 'Compare alternatives', plans: 'Plans & Licensing',
@@ -51,8 +53,10 @@ const SHARED = {
     },
   },
   tr: {
-    nav: { home: 'Ana Sayfa', products: 'Ürünler', features: 'Özellikler', architecture: 'Mimari', videos: 'Videolar', plans: 'Paketler', docs: 'Dokümanlar', contact: 'İletişim', getStarted: 'Başlayın →', allPlans: 'Paketler & Lisanslama', demo: 'Demo talep et', homeLabel: 'Elchi ana sayfa', menuOpen: 'Menüyü aç', menuClose: 'Menüyü kapat', langLabel: 'English', versions: 'Güncel sürümler' },
+    nav: { home: 'Ana Sayfa', products: 'Ürünler', features: 'Özellikler', architecture: 'Mimari', videos: 'Videolar', plans: 'Paketler', docs: 'Dokümanlar', contact: 'İletişim', getStarted: 'Başlayın →', allPlans: 'Paketler & Lisanslama', demo: 'Demo talep et', homeLabel: 'Elchi ana sayfa', menuOpen: 'Menüyü aç', menuClose: 'Menüyü kapat', langLabel: 'English' },
     footer: {
+      social: 'CloudNativeWorks sosyal medya hesapları',
+      on: '·',
       tagline: 'Elchi, trafik yönetimi ve API güvenliği için kurumsal platformdur. Tam xDS desteği ve edge’de Shield ile tüm filonuz için tek control plane.',
       products: 'Ürünler', platform: 'Platform', resources: 'Kaynaklar', company: 'Şirket',
       features: 'Özellikler', architecture: 'Mimari', screenshots: 'Ekran Görüntüleri', videos: 'Video eğitimleri', faq: 'SSS', compare: 'Alternatiflerle karşılaştırma', plans: 'Paketler & Lisanslama',
@@ -155,7 +159,6 @@ function Nav({ active, overlay = false }) {
     return () => window.removeEventListener('scroll', on);
   }, [overlay]);
   const t = SHARED[locale].nav;
-  const { ui: uiVersion, backend: backendVersion } = useArchiveVersions();
   const [ddOpen, setDdOpen] = useState(false);
   const onProductPage = typeof active === 'string' && active.startsWith('products/');
   return (
@@ -195,10 +198,10 @@ function Nav({ active, overlay = false }) {
           <a href={locHref('plans')} className={active === 'plans' ? 'active' : ''}>{t.plans}</a>
           <a href={docsHref} className={active === 'docs' ? 'active' : ''}>{t.docs}</a>
           <a href={locHref('contact')} className={active === 'contact' ? 'active' : ''}>{t.contact}</a>
-          {/* phones and tablets: the menu ends with the two actions, demo first */}
+          {/* phones and tablets: the menu ends with the two actions, Get Started first */}
           <div className="nav-drawer-cta">
-            <a href={locHref('contact')} className="btn btn-primary">{t.demo}</a>
-            <a href="/docs/getting-started/quickstart" className="btn btn-ghost">{t.getStarted.replace(/\s*→$/, '')}</a>
+            <a href={`${locHref('contact')}?topic=start#form`} className="btn btn-primary">{t.getStarted.replace(/\s*→$/, '')}</a>
+            <a href={`${locHref('contact')}?topic=demo#form`} className="btn btn-ghost">{t.demo}</a>
           </div>
         </div>
         <div className="nav-cta">
@@ -214,30 +217,8 @@ function Nav({ active, overlay = false }) {
               {locale === 'en' ? 'TR' : 'EN'}
             </a>
           </div>
-          <div className="nav-versions" role="group" aria-label={t.versions}>
-            <a
-              href={`https://github.com/CloudNativeWorks/elchi-archive/releases/tag/elchi-ui-${uiVersion}`}
-              target="_blank"
-              rel="noopener"
-              className="nav-version"
-              title={`Elchi UI ${uiVersion}`}
-            >
-              <span className="nav-version-key">UI</span>
-              <span className="nav-version-tag">{uiVersion}</span>
-            </a>
-            <a
-              href={`https://github.com/CloudNativeWorks/elchi-archive/releases/tag/elchi-backend-${backendVersion}`}
-              target="_blank"
-              rel="noopener"
-              className="nav-version"
-              title={`Elchi Backend ${backendVersion}`}
-            >
-              <span className="nav-version-key">API</span>
-              <span className="nav-version-tag">{backendVersion}</span>
-            </a>
-          </div>
-          <a href={locHref('contact')} className={`btn btn-ghost nav-demo${active === 'contact' ? ' is-active' : ''}`}>{t.demo}</a>
-          <a href="/docs/getting-started/quickstart" className="btn btn-primary">{t.getStarted.replace(/\s*→$/, '')}<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></a>
+          <a href={`${locHref('contact')}?topic=demo#form`} className={`btn btn-ghost nav-demo${active === 'contact' ? ' is-active' : ''}`}>{t.demo}</a>
+          <a href={`${locHref('contact')}?topic=start#form`} className="btn btn-primary">{t.getStarted.replace(/\s*→$/, '')}<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></a>
           <button
             type="button"
             className="nav-burger"
@@ -252,6 +233,16 @@ function Nav({ active, overlay = false }) {
     </nav>
   );
 }
+
+// CloudNativeWorks' social accounts, the same as on certautopilot.com (footer + JSON-LD sameAs).
+const SOCIAL = [
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/company/cloudnativeworks',
+    icon: <><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></> },
+  { name: 'Instagram', href: 'https://www.instagram.com/cloudnativeworks',
+    icon: <><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></> },
+  { name: 'YouTube', href: 'https://www.youtube.com/@CloudNativeWorks',
+    icon: <><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></> },
+];
 
 // ============== FOOTER ==============
 function Footer() {
@@ -272,6 +263,13 @@ function Footer() {
             <div className="footer-rev">
               <a href={`https://github.com/CloudNativeWorks/elchi-archive/releases/tag/elchi-ui-${uiVersion}`} target="_blank" rel="noopener"><b>UI</b>{uiVersion}</a>
               <a href={`https://github.com/CloudNativeWorks/elchi-archive/releases/tag/elchi-backend-${backendVersion}`} target="_blank" rel="noopener"><b>API</b>{backendVersion}</a>
+            </div>
+            <div className="footer-social" aria-label={t.social}>
+              {SOCIAL.map((n) => (
+                <a key={n.name} href={n.href} target="_blank" rel="noopener" aria-label={`CloudNativeWorks ${t.on} ${n.name}`} title={n.name}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{n.icon}</svg>
+                </a>
+              ))}
             </div>
           </div>
           <div>

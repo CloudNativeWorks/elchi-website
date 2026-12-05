@@ -76,7 +76,6 @@
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-md: 0 4px 14px -4px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
   --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.18), 0 8px 16px -8px rgba(15, 23, 42, 0.08);
-  --shadow-blue: 0 20px 40px -12px rgba(37, 99, 235, 0.25);
 
   --radius-sm: 6px;
   --radius:    10px;
@@ -151,12 +150,6 @@ html { scrollbar-color: var(--moss) var(--mist-2); }
 .eyebrow .dot {
   width: 6px; height: 6px; border-radius: 50%;
   background: var(--blue-500);
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
-  animation: pulse 2s ease-in-out infinite;
-}
-@keyframes pulse {
-  0%,100% { box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2); }
-  50%     { box-shadow: 0 0 0 8px rgba(59, 130, 246, 0); }
 }
 
 h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; }
@@ -191,12 +184,6 @@ p { margin: 0; color: var(--slate-600); }
   box-shadow: 0 1px 0 rgba(255,255,255,.1) inset, 0 8px 18px -6px rgba(15,23,42,.4);
 }
 .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255,255,255,.1) inset, 0 14px 26px -8px rgba(15,23,42,.5); }
-.btn-blue {
-  background: var(--blue-600);
-  color: white;
-  box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, var(--shadow-blue);
-}
-.btn-blue:hover { transform: translateY(-1px); background: var(--blue-700); }
 .btn-ghost {
   background: white;
   color: var(--slate-900);
@@ -366,19 +353,15 @@ p { margin: 0; color: var(--slate-600); }
 .nav-dd-sep { height: 1px; margin: 6px 10px; background: rgba(23, 50, 74, .1); }
 
 .nav-cta { display: flex; align-items: center; gap: 6px; }
-.nav-versions { display: flex; gap: 4px; }
-.nav-version, .lang-switch-link {
+.lang-switch-link {
   display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border-radius: 999px;
   font: 500 12px/1 var(--font-mono); color: var(--lake-2); background: var(--mist-2); text-decoration: none;
   transition: background .15s ease;
 }
-.nav-version:hover, .lang-switch-link:hover { background: var(--sage); color: var(--lake); }
-.nav-version-key { color: var(--lake-3); }
-.nav-version-tag { color: var(--lake); }
+.lang-switch-link:hover { background: var(--sage); color: var(--lake); }
 .lang-switch { display: flex; }
 .lang-switch-link { font-weight: 500; letter-spacing: .06em; }
 .nav-cta .btn { height: 44px; padding: 0 20px; font-size: 15px; }
-@media (max-width: 1160px) { .nav-versions { display: none; } }
 
 .nav-burger {
   display: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; cursor: pointer; background: var(--mist-2); border: 0;
@@ -410,7 +393,7 @@ p { margin: 0; color: var(--slate-600); }
 /* touch: 44px targets for the logo, the language switch and the header pills */
 @media (max-width: 1040px) {
   .brand { min-height: 44px; }
-  .lang-switch-link, .nav-version { height: 44px; min-width: 44px; justify-content: center; }
+  .lang-switch-link { height: 44px; min-width: 44px; justify-content: center; }
 }
 
 /* Footer: the deepest band */
@@ -447,3 +430,12 @@ p { margin: 0; color: var(--slate-600); }
   .footer ul a, .footer-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
   .footer-rev a { display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* footer: CloudNativeWorks' social accounts (same set as certautopilot.com) */
+.footer-social { display: flex; gap: 8px; margin-top: 16px; }
+.footer-social a {
+  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 999px;
+  background: rgba(223, 233, 239, .1); color: #dfe9ef; transition: background .2s ease, color .2s ease;
+}
+.footer-social a:hover, .footer-social a:focus-visible { background: rgba(223, 233, 239, .2); color: #fff; }
+@media (max-width: 1040px) { .footer-social a { width: 44px; height: 44px; } }

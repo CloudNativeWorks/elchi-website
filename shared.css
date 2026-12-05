@@ -6,13 +6,8 @@
 .nav .nav-cta .nav-demo { height: 44px; padding: 0 18px; font-size: 15px; white-space: nowrap; }
 .nav .nav-cta .nav-demo.is-active { background: var(--sage); box-shadow: none; }
 
-/* the language toggle and the release pills: 44px tall tap targets */
+/* the language toggle: 44px tall tap target */
 .nav .nav-cta .lang-switch-link { min-width: 44px; height: 44px; justify-content: center; padding: 0 10px; font-size: 12.5px; }
-.nav .nav-cta .nav-version { height: 44px; font-size: 12.5px; }
-
-/* desktop: the full link row, the demo button and the release pills do not all fit
-   below ~1440px, so the pills (also in the footer) give way first */
-@media (max-width: 1440px) { .nav .nav-cta .nav-versions { display: none; } }
 
 /* small desktops (above the burger breakpoint): the logo already links home, so the
    Home link gives way and the links tighten, leaving room for both buttons */
