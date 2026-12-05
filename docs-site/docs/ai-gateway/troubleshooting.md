@@ -21,7 +21,7 @@ Each section starts from what you see, names the possible causes in the order to
 | `journalctl -u elchi-ai-gateway` | The supervisor's log, including the extproc's lines (prefixed `extproc:`) |
 | Elchi OS console | `show ai-gateway` (state, configuration, gateways, providers, sinks, recent configuration events), `show health` (one AI gateway line), `logs ai-gateway [n] [follow] [grep <pattern>]`, `restart ai-gateway`, `system component status` |
 
-`state` in `/configz` is one of `init`, `ensuring-binary`, `rendering`, `starting`, `ready`, `degraded` (no valid configuration to run; extproc not running), `crash-loop` (the extproc keeps exiting), `stopping`.
+`state` in `/configz` is one of `init`, `ensuring-binary`, `rendering`, `starting`, `ready`, `waiting` (v0.4.4+: nothing pushed yet, conf.d is empty; extproc not running), `degraded` (no valid configuration to run; extproc not running), `crash-loop` (the extproc keeps exiting), `stopping`.
 
 ## A change never reaches an edge
 
@@ -126,7 +126,7 @@ The extproc cannot translate this endpoint to the provider type that serves the 
 | Provider status `unreachable` | No connection: DNS, refused, or TLS | From the edge: `curl -v https://<provider-host>/`. Check the provider's upstream host and port. Behind a proxy on Elchi OS: `set proxy`. |
 | Provider status `timeout` | No answer in time. A model route waits 900 s of silence before Envoy cuts it. | Use streaming for long answers. Check the provider. |
 | Status `server_error` or `reset` | The provider answered 5xx, or broke the connection mid-answer | For a model several providers serve, set the gateway's failover so Envoy retries the next provider. Retries go to the level's other providers first; a fallback level serves only when the level above has no healthy provider. |
-| Failover does not happen | The model has one provider, or the gateway's failover does not cover the failure | See [Gateways and Models](/ai-gateway/gateways-and-models). A failed attempt behind a successful retry is not in the access log. Pool members show their outlier ejection in Envoy's `/clusters`. |
+| Failover does not happen | The model has one provider, or the gateway's failover does not cover the failure | See [Gateways and Models](/ai-gateway/gateways-and-models). Every attempt is counted against its provider: a primary that keeps failing shows **Failing** while its fallback serves. Pool members also show their outlier ejection in Envoy's `/clusters` (**Ask the edges**). |
 | Provider status `idle` | No answers in the last 15 minutes | Send a request. **Check** on the provider asks its model list without spending tokens. |
 
 ## Usage or the request log is empty

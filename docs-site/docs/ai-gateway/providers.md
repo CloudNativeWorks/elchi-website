@@ -207,7 +207,7 @@ The control plane's client is guarded, because the endpoint is the editor's choi
 
 ## Provider status
 
-The providers list has a **Status** column, and each provider's page a **Status** section. Both come from what the provider answered **the edges in the last 15 minutes**: each edge's `elchi-ai-gateway` reads Envoy's access log and records every answer a provider gave (ClickHouse table `elchi_ai_gateway_upstream`). The list refreshes every 30 seconds.
+The providers list has a **Status** column, and each provider's page a **Status** section. Both come from what the provider answered **the edges in the last 15 minutes**: each edge's `elchi-ai-gateway` records every attempt Envoy made to a provider, from the AI listener's router (ClickHouse table `elchi_ai_gateway_upstream`). A primary that is down shows **Failing** even while a fallback answers every request for it (see [Usage and costs](/ai-gateway/usage-and-costs#provider-status) for the details and the versions). The list refreshes every 30 seconds.
 
 | Status | When |
 |---|---|

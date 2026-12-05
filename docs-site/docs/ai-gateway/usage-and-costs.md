@@ -85,11 +85,11 @@ How each provider is doing, from what it **actually answered the edges** in the 
 | **Degraded** | Failures are 5% or more of the judged answers, or the provider rate-limited at least once. |
 | **Failing** | Only failures, or at least 3 failures making 50% or more. |
 
-Each answer gets a class. The edge counts it from Envoy's access log:
+Each answer gets a class. The edge counts **every attempt** a request made, from the AI listener's router: Envoy logs each upstream attempt to the gateway (`upstream_log`, with the attempt's provider and gateway), so a primary that is down is counted as failing even while its fallback answers every request for it. A request is counted once: by its attempts, or, when the listener's router logs none (an AI listener made by an older control plane until its next deploy, an HCM of your own with the AI gateway turned on), by Envoy's access log entry for the request, which names only its last attempt.
 
 | Class | UI words | When |
 |---|---|---|
-| `ok` | answered | The provider answered below 400 (`RESPONSE_CODE_DETAILS = via_upstream`). |
+| `ok` | answered | The provider answered below 400. |
 | `auth_error` | refused the key | It answered 401 or 403. |
 | `rate_limited` | rate limited | 429. |
 | `client_error` | refused the request | Another 4xx. Not a failure of the provider. |
@@ -98,7 +98,9 @@ Each answer gets a class. The edge counts it from Envoy's access log:
 | `timeout` | timed out | No answer in time (UT, duration or idle timeout). |
 | `reset` | connection reset | The connection broke mid-answer (UR, UC, protocol error). |
 
-Failures are `server_error`, `unreachable`, `timeout`, `reset`, `auth_error` and `rate_limited`. Some answers are never counted: those the extproc or the authorization made itself (a malformed body, an unsupported schema, a refused consumer key, a sensitive-data block). No provider was involved in them. A failed attempt that Envoy then retried successfully on another provider is not in the access log either. A pool member's trouble shows in Envoy's outlier ejection instead.
+Failures are `server_error`, `unreachable`, `timeout`, `reset`, `auth_error` and `rate_limited`. Some answers are never counted: those the extproc or the authorization made itself (a malformed body, an unsupported schema, a refused consumer key, a sensitive-data block). No provider was involved in them. A failed attempt that Envoy retried on another provider counts against the provider it went to; the fallback's answer is marked as a retried one.
+
+Per-attempt counting needs an AI gateway from v0.4.4 and a control plane that generates the AI listeners' router `elchi-aigw-router` (its access log `elchi-aigw-attempts__als`); a deploy moves an AI listener made before to it. With an older gateway the attempts are ignored and the status counts each request's last attempt, as before.
 
 On a provider's page, Owners and Admins also have:
 

@@ -32,6 +32,7 @@ Open the consumer (**Consumers** tab → the consumer), fill the **Quota** secti
 
 - Empty or `0` is **no limit**. To stop a consumer, turn on **Disabled** instead.
 - Days and months are UTC calendar periods. Cached and reasoning tokens are parts of the input and output counts, not extra.
+- Streamed requests count their tokens like any other: the gateway asks the provider for a stream's usage even when the client did not (AI gateway v0.4.4+; see [Streaming](/ai-gateway/calling-the-gateway#streaming-and-long-answers)).
 - Counts go up to 2^53−1 (what a browser edits exactly); cost quotas up to 1e12.
 
 ### When a request is counted

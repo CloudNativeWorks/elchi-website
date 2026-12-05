@@ -63,6 +63,7 @@ The gateway removes the consumer key headers and `x-elchi-provider-key` before a
 ## Streaming and long answers
 
 - Streaming answers (`"stream": true`) are passed through as server-sent events.
+- **A stream's tokens are always counted.** On `/v1/chat/completions` the gateway asks the provider for the stream's usage (`stream_options.include_usage: true`) whether or not the client did, so token and cost quotas, usage and cost include streamed requests. A client that did not ask therefore also receives that usage: one last chunk before `data: [DONE]` with an empty `choices` list and a `usage` object, as OpenAI itself sends it when asked. The OpenAI SDKs handle it; code that reads `choices[0]` of every chunk must skip a chunk without choices. This needs AI gateway v0.4.4 or later; before, a stream sent without `include_usage` was counted with 0 tokens unless a token limit was configured.
 - A model route has no overall timeout. It has an **idle** timeout of 15 minutes: an answer that sends nothing for 15 minutes is cut. A multi-provider gateway may set a shorter per-attempt idle timeout ([Failover settings](/ai-gateway/gateways-and-models#failover-settings)).
 - On a model served by several providers, a failed attempt is retried on another provider **only before the answer starts**; a stream that has begun is never moved.
 - A request body may be up to 50 MiB.

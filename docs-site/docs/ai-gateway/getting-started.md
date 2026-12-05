@@ -143,13 +143,13 @@ Click **Create**. The listener, its service and bootstrap, its HTTP connection m
 curl -s -X POST "$ELCHI/api/v3/ai-gateway/listeners" "${H[@]}" -d '{
   "project": "'"$PROJECT"'",
   "name": "ai-edge",
-  "version": "<envoy version, e.g. 1.40.2>",
+  "version": "v1.40.2",
   "http": {"port": 8080, "mode": "serve"},
   "gateways": ["team-a"]
 }'
 ```
 
-For HTTPS add `"https": {"port": 8443, "tls_context": "<your Downstream TLS context>"}`; for a default gateway add `"default": "team-a"`.
+`version` is one of the Envoy versions your control plane serves, written with its `v` (`v1.40.2`, not `1.40.2`: the API refuses the bare number with `400 … Envoy version "1.40.2": one of v1.40.2, v1.39.4`). For HTTPS add `"https": {"port": 8443, "tls_context": "<your Downstream TLS context>"}`; for a default gateway add `"default": "team-a"`.
 
 ## Step 5 — Deploy the listener
 
@@ -158,7 +158,7 @@ For HTTPS add `"https": {"port": 8443, "tls_context": "<your Downstream TLS cont
 **REST:**
 
 ```bash
-curl -s -X POST "$ELCHI/api/op/clients?project=$PROJECT&version=<envoy version>" "${H[@]}" -d '{
+curl -s -X POST "$ELCHI/api/op/clients?project=$PROJECT&version=v1.40.2" "${H[@]}" -d '{
   "type": "DEPLOY",
   "command": {"name": "ai-edge", "project": "'"$PROJECT"'"},
   "clients": [{"client_id": "<client id>", "downstream_address": "<edge address>", "ip_mode": "fixed"}]

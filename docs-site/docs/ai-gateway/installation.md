@@ -140,7 +140,7 @@ curl -s http://127.0.0.1:9002/readyz      # "ready" once the engine runs a confi
 curl -s http://127.0.0.1:9002/configz | jq '{state, config_version, extproc}'
 ```
 
-Before any configuration is pushed, `/readyz` answers `503 not ready` and `/configz` shows `config_version: "empty"` with state `degraded` (nothing to run). After the agent registers, the control plane sends the project's configuration to this edge. If you installed the gateway after the agent registered, restart the agent (`systemctl restart elchi-client`) so it registers again and reports the gateway; its reconnect also queues a deploy to this edge.
+Before any configuration is pushed, `/readyz` answers `503 not ready` and `/configz` shows `config_version: "empty"` with state `waiting` (v0.4.4 and later; earlier versions say `degraded`): nothing to run yet, which is not a fault. It is logged once, at INFO, as "no AI gateway configuration pushed yet; waiting for one". After the agent registers, the control plane sends the project's configuration to this edge. If you installed the gateway after the agent registered, restart the agent (`systemctl restart elchi-client`) so it registers again and reports the gateway; its reconnect also queues a deploy to this edge.
 
 ## Files, sockets and ports
 

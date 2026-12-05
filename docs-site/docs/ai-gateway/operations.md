@@ -160,7 +160,7 @@ The gateway never serves half a configuration. What it does when something fails
 | `conf.d` emptied while running | The rendered configuration keeps serving. | Log "config directory empty; keeping last-good rendered config". |
 | `conf.d` unusable at start | The last accepted configuration is restored from `/var/lib/elchi/ai-gateway/last-good.json`. | `/configz` `restored_last_good: true`, `render.last_error` says why; log "serving the persisted last-good". |
 | The engine refuses the `conf.d` configuration at start twice | The gateway falls back to the last-good configuration and counts a reload failure. | Same as above. |
-| No configuration and no last-good | Nothing to run: state `degraded`, `/readyz` 503. | Elchi OS `show health`: information while nothing was pushed; critical when a pushed one was refused and none could be restored. |
+| No configuration and no last-good | Nothing to run: state `waiting` while the directory is empty (nothing pushed yet; `degraded` before v0.4.4), `degraded` when the files do not load; `/readyz` 503. | Elchi OS `show health`: information while nothing was pushed; critical when a pushed one was refused and none could be restored. |
 
 Fix the cause (the job's error, the gateway's log), then save again or **Sync**.
 
@@ -190,7 +190,7 @@ The supervisor serves HTTP on `127.0.0.1:9002` only (it refuses a non-loopback `
 | `/configz` | The applied configuration as JSON, credentials always redacted. |
 | `/metrics` | Prometheus metrics of the supervisor (`elchi_ai_gateway_*`). |
 
-States: `init`, `ensuring-binary` (waiting for the engine), `rendering`, `starting`, `ready`, `degraded` (no valid configuration; engine not running), `crash-loop` (the engine keeps exiting; restarts back off from 1 s, doubling, up to 30 s), `stopping`.
+States: `init`, `ensuring-binary` (waiting for the engine), `rendering`, `starting`, `ready`, `waiting` (v0.4.4+: nothing pushed yet, the directory is empty; engine not running), `degraded` (no valid configuration; engine not running), `crash-loop` (the engine keeps exiting; restarts back off from 1 s, doubling, up to 30 s), `stopping`.
 
 ```bash
 curl -s http://127.0.0.1:9002/configz
