@@ -49,6 +49,8 @@ The span's gateway, consumer, request id and session id come from request header
 
 A client that sends `agent-session-id` gets its requests grouped by session, and you can [erase a whole session](#erasing).
 
+**What never makes a row.** A row is the engine's trace span, which starts once the engine reads the request body and ends at the provider's answer (or the engine's own 422). A request the gateway refuses before that — a missing or wrong consumer key, a disabled consumer, a model the consumer may not use, a quota, a sensitive-data block, an unknown host or model — reaches neither the engine's span nor a provider, so it is **not in the request log**. The authorization's refusals (keys, consumers, models, quotas, sensitive data) are in the decision log (`elchi_ai_gateway_decisions`; see [Sensitive data](/ai-gateway/sensitive-data#where-decisions-are-recorded)); a host no gateway claims is answered by Envoy itself and is only in Envoy's access log on the edge.
+
 ## Capture settings (per gateway)
 
 ![Gateway form](/img/docs/aigw-gateway-form-light.webp#gh-light-mode-only)
@@ -104,7 +106,7 @@ ClickHouse table **`elchi_ai_gateway_requests`**:
 | `provider_type`, `operation` | The span's provider (`openai`, `aws.bedrock`, …) and operation. |
 | `request_model`, `response_model` | The model asked for and the one that answered. |
 | `request_id`, `trace_id`, `span_id`, `response_id`, `session_id` | Ids. `trace_id` + `span_id` name one row. |
-| `status`, `error_type`, `error_message` | `ok` or `error`. `error_message` holds only "Error code: N". The provider's error body can echo the prompt, so it is stored only inside the encrypted content. |
+| `status`, `error_type`, `error_message` | `ok` or `error`. `error_type` is the OpenTelemetry GenAI `error.type`: the HTTP status as a string, with `500` also standing for a provider's 502 and 503; `error_message` holds only "Error code: N", the exact status. The provider's error body can echo the prompt, so it is stored only inside the encrypted content. |
 | `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_creation_tokens`, `reasoning_tokens` | Token breakdown. |
 | `finish_reasons` | Finish reasons. |
 | `capture_level`, `retention_days` | `metadata` or `full` for this row (a Full gateway's row that was not sampled is `metadata`), and its TTL. |
