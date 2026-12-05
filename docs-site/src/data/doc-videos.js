@@ -90,4 +90,23 @@ export const DOC_VIDEOS = {
   'shield/policies/modes-and-postures': ['shield-advanced'],
   'shield/ui/policy-editor': ['shield-advanced'],
   'shield/ui/security-events': ['shield-advanced'],
+
+  // AI Gateway
+  'ai-gateway/overview': ['ai-gateway-first-request', 'ai-gateway-mcp-servers'],
+  'ai-gateway/getting-started': ['ai-gateway-first-request'],
+  'ai-gateway/providers': ['ai-gateway-first-request', 'ai-gateway-failover'],
+  'ai-gateway/gateways-and-models': ['ai-gateway-failover'],
+  'ai-gateway/listeners': ['ai-gateway-first-request'],
+  'ai-gateway/consumers-and-keys': ['ai-gateway-consumers-keys'],
+  'ai-gateway/quotas-limits-and-costs': ['ai-gateway-quotas-costs'],
+  'ai-gateway/usage-and-costs': ['ai-gateway-usage-request-log', 'ai-gateway-quotas-costs'],
+  'ai-gateway/request-log': ['ai-gateway-usage-request-log'],
+  'ai-gateway/sensitive-data': ['ai-gateway-sensitive-data', 'ai-gateway-mcp-sensitive'],
+  'ai-gateway/calling-the-gateway': ['ai-gateway-sdks'],
+  'ai-gateway/mcp/overview': ['ai-gateway-mcp-servers', 'ai-gateway-mcp-grants'],
+  'ai-gateway/mcp/servers': ['ai-gateway-mcp-servers'],
+  'ai-gateway/mcp/connecting-agents': ['ai-gateway-mcp-servers'],
+  'ai-gateway/mcp/grants-and-quotas': ['ai-gateway-mcp-grants'],
+  'ai-gateway/mcp/call-log': ['ai-gateway-mcp-grants'],
+  'ai-gateway/mcp/sensitive-data': ['ai-gateway-mcp-sensitive'],
 };

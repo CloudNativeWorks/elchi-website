@@ -95,7 +95,7 @@ Envoy ignores the port in `Host`, strips a trailing dot and matches case-insensi
 
 **Undeploy.** From the listener's service page (the **Service** link).
 
-**Remove.** Only an **undeployed** listener can be removed (**Remove** in the list, or on its page). A deployed one answers **409** `the listener is deployed: undeploy it from its clients first`. Removing takes away the listener, its service and bootstrap, its HTTP connection managers and its route. The Downstream TLS context you chose, the gateways and the rest of the AI gateway configuration stay.
+**Remove.** Only an **undeployed** listener can be removed (**Remove** in the list, or on its page). A deployed one answers **409** `the listener is deployed: undeploy it from its clients first`. Removing takes away the listener, its service and bootstrap, its HTTP connection managers and its route. The Downstream TLS context you chose (and its certificate), the gateways and the rest of the AI gateway configuration stay: providers, consumers and their keys, MCP servers, the sensitive-data policy, prices and limits. Which gateways the listener served and its default gateway belong to the listener and go with it: a new listener (another name or the same) chooses its gateways again and serves them at once.
 
 When a listener was moved to another Envoy version with the listener upgrade, or deleted from the generic Listeners page, the AI HCM it used is left behind; the **Listeners** tab lists such HCMs and they are removed with the AI gateway (or open one to delete it).
 

@@ -7,12 +7,14 @@ export const VIDEO_CATS = [
   {
     "id": "start",
     "en": "Getting started",
-    "tr": "Başlangıç"
+    "tr": "Başlangıç",
+    "playlist": "PLSptg1er0hcA"
   },
   {
     "id": "traffic",
     "en": "Traffic & routing",
-    "tr": "Trafik ve yönlendirme"
+    "tr": "Trafik ve yönlendirme",
+    "playlist": "PLX1KROJfboK8"
   },
   {
     "id": "tls",
@@ -33,6 +35,11 @@ export const VIDEO_CATS = [
     "id": "shield",
     "en": "Elchi Shield",
     "tr": "Elchi Shield"
+  },
+  {
+    "id": "ai",
+    "en": "AI Gateway",
+    "tr": "AI Gateway"
   },
   {
     "id": "observe",
@@ -585,6 +592,127 @@ export const VIDEOS = [
     "duration": "2:32",
     "seconds": 152,
     "date": "2026-11-05"
+  },
+  {
+    "slug": "shield-dlp",
+    "yt": "EqRwJqL4l7w",
+    "cat": "shield",
+    "title": "Shield DLP — Stop Data Leaks in API Responses",
+    "en": "Keep sensitive data from leaking out of your APIs with Elchi Shield DLP: inspect responses at the edge, mask email addresses and card numbers in place (the last four digits stay), and block any response that carries a cloud access key outright. Every masking and every block is recorded in Security Events, and the block in the access log as well.",
+    "tr": "Elchi Shield DLP ile API'lerinizden hassas veri sızmasını önleyin: yanıtları edge'de inceleyin, e-posta adreslerini ve kart numaralarını yerinde maskeleyin (son dört hane kalır), bir bulut erişim anahtarı taşıyan yanıtı ise tamamen engelleyin. Her maskeleme ve her engelleme Security Events'te, engelleme ayrıca erişim logunda kayıtlı.",
+    "duration": "2:04",
+    "seconds": 124,
+    "date": "2026-11-05"
+  },
+  {
+    "slug": "ai-gateway-first-request",
+    "yt": "AHTdB5f0jRE",
+    "cat": "ai",
+    "title": "Elchi AI Gateway: Your First LLM Request",
+    "en": "The Elchi AI gateway puts one controlled entry point in front of your language models. Add a provider (any OpenAI-compatible model server, OpenAI, Anthropic, Gemini and more), create a gateway that clients reach by host name, give a consumer its own key, and serve it all from an AI listener on an Elchi client. Then send the first request: without a key it is refused, with the key the model answers — and Elchi shows the request in Usage and in the request log.",
+    "tr": "Elchi AI gateway, dil modellerinizin önüne kontrollü tek bir giriş noktası koyar. Bir sağlayıcı ekleyin (OpenAI uyumlu herhangi bir model sunucusu, OpenAI, Anthropic, Gemini ve daha fazlası), istemcilerin host adıyla ulaştığı bir gateway oluşturun, bir tüketiciye kendi anahtarını verin ve hepsini bir Elchi client üzerindeki AI listener'dan sunun. Ardından ilk isteği gönderin: anahtarsız istek reddedilir, anahtarla model cevap verir — Elchi isteği Usage'da ve istek günlüğünde gösterir.",
+    "duration": "2:49",
+    "seconds": 169,
+    "date": "2026-12-05"
+  },
+  {
+    "slug": "ai-gateway-failover",
+    "yt": "B42CaYq01p0",
+    "cat": "ai",
+    "title": "Elchi AI Gateway: Providers and Failover",
+    "en": "The Elchi AI gateway talks to OpenAI, Anthropic, Azure OpenAI, AWS Bedrock, Google Vertex AI and many OpenAI-compatible services. Add a cloud provider from the list of known services, change its requests with one body field, then give a model a fallback provider. When the main model server goes down, the same request is answered by the fallback — the client never notices, and the request log shows which provider served each request.",
+    "tr": "Elchi AI gateway; OpenAI, Anthropic, Azure OpenAI, AWS Bedrock, Google Vertex AI ve OpenAI uyumlu birçok servisle konuşur. Bilinen servisler listesinden bir bulut sağlayıcısı ekleyin, isteklerini tek bir gövde alanıyla değiştirin, ardından bir modele yedek sağlayıcı verin. Ana model sunucusu düştüğünde aynı isteğe yedek sağlayıcı cevap verir — istemci farkı görmez, istek günlüğü her isteğe hangi sağlayıcının cevap verdiğini gösterir.",
+    "duration": "1:48",
+    "seconds": 108,
+    "date": "2026-12-05"
+  },
+  {
+    "slug": "ai-gateway-consumers-keys",
+    "yt": "4fTekXl49xM",
+    "cat": "ai",
+    "title": "Elchi AI Gateway: Consumers and Virtual Keys",
+    "en": "Every application that calls your language models through the Elchi AI gateway is a consumer with its own virtual keys. Limit a consumer to the gateways, providers and models it may use: a request for anything else is refused with 403 before it reaches a provider. Revoke a key and the edge refuses it seconds later with 401, while the consumer's usage stays on its page.",
+    "tr": "Elchi AI gateway üzerinden dil modellerinizi çağıran her uygulama, kendi sanal anahtarları olan bir tüketicidir. Bir tüketiciyi kullanabileceği gateway, sağlayıcı ve modellerle sınırlayın: başka bir şey isteyen istek, sağlayıcıya ulaşmadan 403 ile reddedilir. Bir anahtarı iptal edin; edge birkaç saniye sonra onu 401 ile reddeder, tüketicinin kullanımı sayfasında kalır.",
+    "duration": "1:22",
+    "seconds": 82,
+    "date": "2026-12-05"
+  },
+  {
+    "slug": "ai-gateway-quotas-costs",
+    "yt": "zWUKI5ubOQs",
+    "cat": "ai",
+    "title": "Elchi AI Gateway: Quotas and Costs per Consumer",
+    "en": "Keep LLM spending under control with the Elchi AI gateway. Put a price on each model, per million input and output tokens, and Elchi counts the cost of every request. Give a consumer a quota — requests per minute or per day, tokens, or cost per day or month — and the edge answers 429 with Retry-After the moment it is used up, before the request reaches a provider.",
+    "tr": "Elchi AI gateway ile LLM harcamasını kontrol altında tutun. Her modele milyon girdi ve çıktı token'ı başına bir fiyat koyun; Elchi her isteğin maliyetini sayar. Bir tüketiciye kota verin — dakika ya da gün başına istek, token veya günlük ya da aylık maliyet — kota dolduğu anda edge, istek sağlayıcıya ulaşmadan Retry-After ile 429 döner.",
+    "duration": "1:11",
+    "seconds": 71,
+    "date": "2026-12-05"
+  },
+  {
+    "slug": "ai-gateway-sensitive-data",
+    "yt": "Uj4qdc8oTNw",
+    "cat": "ai",
+    "title": "Elchi AI Gateway: Keep Personal Data and Secrets Out of Prompts",
+    "en": "The Elchi AI gateway scans every prompt on the edge before it leaves for a model provider. Block payment card numbers, national ID numbers, keys and tokens; flag email addresses, phone numbers or your own types; try a prompt against the policy before it goes live. A blocked request never reaches the provider, and every decision is listed — without the values themselves.",
+    "tr": "Elchi AI gateway her prompt'u model sağlayıcısına gitmeden önce edge üzerinde tarar. Kart numaralarını, TC kimlik numaralarını, anahtarları ve token'ları engelleyin; e-posta adreslerini, telefon numaralarını ya da kendi türlerinizi işaretleyin; bir prompt'u politika canlıya almadan önce deneyin. Engellenen istek sağlayıcıya hiç ulaşmaz ve her karar değerlerin kendisi olmadan listelenir.",
+    "duration": "1:15",
+    "seconds": 75,
+    "date": "2026-12-05"
+  },
+  {
+    "slug": "ai-gateway-usage-request-log",
+    "yt": "tYNVmgNxvQc",
+    "cat": "ai",
+    "title": "Elchi AI Gateway: Usage, Costs and the Request Log",
+    "en": "The Elchi AI gateway records every LLM request: which consumer sent it, which provider answered, the model, the tokens and the time it took. Turn on full capture and the prompt and the answer are kept too — masked on the edge where the sensitive-data policy says so, and encrypted so only Owners and Admins can read them. The Usage tab sums it all up per gateway, model and consumer: requests, tokens, cost, latency and every refusal by its reason.",
+    "tr": "Elchi AI gateway her LLM isteğini kaydeder: hangi tüketicinin gönderdiği, hangi sağlayıcının cevapladığı, model, token'lar ve geçen süre. Tam yakalamayı açın; prompt ve cevap da saklanır — hassas veri politikasının söylediği yerlerde edge üzerinde maskelenir ve yalnızca Owner ve Admin'lerin okuyabileceği şekilde şifrelenir. Usage sekmesi hepsini gateway, model ve tüketici başına özetler: istekler, token'lar, maliyet, gecikme ve her ret, sebebiyle.",
+    "duration": "1:14",
+    "seconds": 74,
+    "date": "2026-12-05"
+  },
+  {
+    "slug": "ai-gateway-sdks",
+    "yt": "tUEN3MN6L5c",
+    "cat": "ai",
+    "title": "Elchi AI Gateway: Use It from Your Code (OpenAI and Anthropic SDKs)",
+    "en": "Applications reach the Elchi AI gateway with the SDKs they already use. With the OpenAI SDK only the base URL and the key change; the Anthropic SDK talks the Messages API and Elchi translates it for the provider; streaming answers arrive piece by piece. Every call lands in the request log with its consumer, provider and tokens.",
+    "tr": "Uygulamalar Elchi AI gateway'e zaten kullandıkları SDK'larla ulaşır. OpenAI SDK'sında yalnızca base URL ve anahtar değişir; Anthropic SDK'sı Messages API'sini konuşur ve Elchi bunu sağlayıcı için çevirir; akışlı cevaplar parça parça gelir. Her çağrı tüketicisi, sağlayıcısı ve token'larıyla istek günlüğüne düşer.",
+    "duration": "0:55",
+    "seconds": 55,
+    "date": "2026-12-05"
+  },
+  {
+    "slug": "ai-gateway-mcp-servers",
+    "yt": "KJzzzA_KcxU",
+    "cat": "ai",
+    "title": "Elchi AI Gateway: Put MCP Servers Behind Elchi",
+    "en": "AI agents call tools on MCP servers. Put those servers behind the Elchi AI gateway: add a server, let Elchi list its tools and hide the ones nobody should call, serve it on a gateway and grant it to a consumer. Agents such as Claude Code or Cursor then connect to one address with their consumer key, see only the tools they were granted, and every call is logged.",
+    "tr": "AI ajanları MCP sunucularındaki araçları çağırır. Bu sunucuları Elchi AI gateway'in arkasına koyun: bir sunucu ekleyin, Elchi araçlarını listelesin ve kimsenin çağırmaması gerekenleri gizleyin, sunucuyu bir gateway'de sunun ve bir tüketiciye izin verin. Claude Code ya da Cursor gibi ajanlar tek bir adrese tüketici anahtarlarıyla bağlanır, yalnızca izin verilen araçları görür ve her çağrı kaydedilir.",
+    "duration": "2:04",
+    "seconds": 124,
+    "date": "2026-12-05"
+  },
+  {
+    "slug": "ai-gateway-mcp-grants",
+    "yt": "iVGFET-2jrY",
+    "cat": "ai",
+    "title": "Elchi AI Gateway: MCP Tools per Consumer, with Call Quotas",
+    "en": "Not every agent should call every tool. In the Elchi AI gateway each consumer is granted the MCP tools it needs: its tool list shows nothing else, and a call to any other tool is refused before it reaches the MCP server. A tool-call quota per minute or per day caps how often it may call them. The MCP call log shows every request that reached a server.",
+    "tr": "Her ajan her aracı çağırmamalı. Elchi AI gateway'de her tüketiciye ihtiyaç duyduğu MCP araçları için izin verilir: araç listesinde başka bir şey görünmez ve başka bir aracı çağırmak, MCP sunucusuna ulaşmadan reddedilir. Dakika ya da gün başına araç çağrısı kotası, ne sıklıkta çağırabileceğini sınırlar. MCP çağrı günlüğü sunucuya ulaşan her isteği gösterir.",
+    "duration": "1:00",
+    "seconds": 60,
+    "date": "2026-12-05"
+  },
+  {
+    "slug": "ai-gateway-mcp-sensitive",
+    "yt": "Mz2NkE6wGlw",
+    "cat": "ai",
+    "title": "Elchi AI Gateway: Sensitive Data in MCP Tool Calls",
+    "en": "AI agents pass data to MCP tools and get data back from them. The Elchi AI gateway reads both with the same sensitive-data policy that guards prompts: a tool result carrying a national ID or a card number never reaches the agent, and an agent cannot send one to a tool. Clean calls go through, and every decision is listed with its phase.",
+    "tr": "AI ajanları MCP araçlarına veri gönderir ve onlardan veri alır. Elchi AI gateway ikisini de prompt'ları koruyan aynı hassas veri politikasıyla okur: TC kimlik numarası ya da kart numarası taşıyan bir araç sonucu ajana hiç ulaşmaz, ajan da bir araca bunları gönderemez. Temiz çağrılar geçer ve her karar aşamasıyla birlikte listelenir.",
+    "duration": "1:05",
+    "seconds": 65,
+    "date": "2026-12-05"
   },
   {
     "slug": "api-discovery",

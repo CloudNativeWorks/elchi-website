@@ -58,7 +58,7 @@ const VIDEOS_BY_PRODUCT = {
   'api-security': ['shield-waf', 'shield-api-keys', 'shield-jwt', 'shield-traffic', 'shield-positive', 'shield-dlp', 'shield-signed', 'shield-mtls-identity', 'shield-advanced'],
   'api-discovery': ['api-discovery', 'api-discovery-deep', 'access-logs', 'ai-analyzer', 'metrics', 'reports'],
   gslb: ['gslb', 'ha-pair', 'bgp-vip'],
-  'ai-gateway': [],
+  'ai-gateway': ['ai-gateway-first-request', 'ai-gateway-failover', 'ai-gateway-consumers-keys', 'ai-gateway-quotas-costs', 'ai-gateway-sensitive-data', 'ai-gateway-usage-request-log', 'ai-gateway-sdks', 'ai-gateway-mcp-servers', 'ai-gateway-mcp-grants', 'ai-gateway-mcp-sensitive'],
 };
 
 // One colour, one meaning: Core = lake, API Security (Shield) = coral,

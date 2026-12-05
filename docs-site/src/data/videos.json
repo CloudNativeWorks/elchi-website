@@ -294,6 +294,72 @@
     "duration": "2:32"
   },
   {
+    "slug": "shield-dlp",
+    "yt": "EqRwJqL4l7w",
+    "title": "Shield DLP — Stop Data Leaks in API Responses",
+    "duration": "2:04"
+  },
+  {
+    "slug": "ai-gateway-first-request",
+    "yt": "AHTdB5f0jRE",
+    "title": "Elchi AI Gateway: Your First LLM Request",
+    "duration": "2:49"
+  },
+  {
+    "slug": "ai-gateway-failover",
+    "yt": "B42CaYq01p0",
+    "title": "Elchi AI Gateway: Providers and Failover",
+    "duration": "1:48"
+  },
+  {
+    "slug": "ai-gateway-consumers-keys",
+    "yt": "4fTekXl49xM",
+    "title": "Elchi AI Gateway: Consumers and Virtual Keys",
+    "duration": "1:22"
+  },
+  {
+    "slug": "ai-gateway-quotas-costs",
+    "yt": "zWUKI5ubOQs",
+    "title": "Elchi AI Gateway: Quotas and Costs per Consumer",
+    "duration": "1:11"
+  },
+  {
+    "slug": "ai-gateway-sensitive-data",
+    "yt": "Uj4qdc8oTNw",
+    "title": "Elchi AI Gateway: Keep Personal Data and Secrets Out of Prompts",
+    "duration": "1:15"
+  },
+  {
+    "slug": "ai-gateway-usage-request-log",
+    "yt": "tYNVmgNxvQc",
+    "title": "Elchi AI Gateway: Usage, Costs and the Request Log",
+    "duration": "1:14"
+  },
+  {
+    "slug": "ai-gateway-sdks",
+    "yt": "tUEN3MN6L5c",
+    "title": "Elchi AI Gateway: Use It from Your Code (OpenAI and Anthropic SDKs)",
+    "duration": "0:55"
+  },
+  {
+    "slug": "ai-gateway-mcp-servers",
+    "yt": "KJzzzA_KcxU",
+    "title": "Elchi AI Gateway: Put MCP Servers Behind Elchi",
+    "duration": "2:04"
+  },
+  {
+    "slug": "ai-gateway-mcp-grants",
+    "yt": "iVGFET-2jrY",
+    "title": "Elchi AI Gateway: MCP Tools per Consumer, with Call Quotas",
+    "duration": "1:00"
+  },
+  {
+    "slug": "ai-gateway-mcp-sensitive",
+    "yt": "Mz2NkE6wGlw",
+    "title": "Elchi AI Gateway: Sensitive Data in MCP Tool Calls",
+    "duration": "1:05"
+  },
+  {
     "slug": "api-discovery",
     "yt": "tvd1SoPnUW4",
     "title": "Discover Your APIs Automatically",
