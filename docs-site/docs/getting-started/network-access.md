@@ -113,7 +113,7 @@ Open these only when the matching feature is enabled. None is needed for a vanil
 
 - **Let's Encrypt ACME** (HTTPS 443) — `acme-v02.api.letsencrypt.org` (production) and `acme-staging-v02.api.letsencrypt.org` (staging). Google Trust Services (`dv.acme-v02.api.pki.goog`) when `ca_provider: google` is selected.
 - **DNS provider APIs** (HTTPS 443) — For ACME DNS-01 challenges. Per provider: `api.cloudflare.com`, `api.godaddy.com`, `api.digitalocean.com`, `route53.amazonaws.com`, `lightsail.{region}.amazonaws.com`, Google Cloud DNS APIs. Only the providers you actually attach need to be reachable.
-- **OpenRouter API** (HTTPS 443) — `openrouter.ai/api/v1` for the AI Analyzer. Only contacted when an OpenRouter token is set per project. (All AI traffic goes through OpenRouter — no direct Anthropic/OpenAI egress.)
+- **AI gateway listener** (the listener's port) — the AI Analyzer calls the AI gateway marked *Use from elchi* at its listener's address (or the URL set for it). The model providers are reached by the gateway on the edge, not by the controller.
 - **OpenStack APIs** (HTTPS 443 / 5000) — Cloud provider integration (Keystone / Nova / Neutron). Only when a cloud is registered under `Settings → Clouds`.
 - **LDAP / LDAPS** (389 / 636) — Optional external auth, when LDAP is enabled in `Settings → LDAP`.
 - **Syslog / SIEM** (UDP, TCP, or TCP+TLS — your host:port) — Audit-log forwarding, when a syslog target is configured under `Settings → Audit Forwarding`.
@@ -163,7 +163,7 @@ acme-staging-v02.api.letsencrypt.org:443
 api.cloudflare.com:443                          # …plus only the DNS providers you attach
 
 # Egress — only when the feature is on
-openrouter.ai:443                               # AI Analyzer
+<ai-listener-address>:<port>                    # AI Analyzer (the gateway marked Use from elchi)
 download.db-ip.com:443                          # GeoIP database download (or upload manually)
 <your-ldap-host>:636                            # LDAP auth
 <your-siem-host>:<port>                         # syslog forwarding

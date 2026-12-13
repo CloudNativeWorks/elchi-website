@@ -796,8 +796,8 @@ export const VIDEOS = [
     "yt": "z4CRk1hoVbA",
     "cat": "observe",
     "title": "AI Analyzer — Ask Questions About Your Configuration",
-    "en": "Ask the AI Analyzer about a listener: it reads the real configuration and everything it depends on, and answers with its analysis and suggestions — certificates and secrets never leave Elchi. Then let it read a Logs page: it summarises the errors and finds the root cause. Bring your own OpenRouter key and pick a model in Settings → AI.",
-    "tr": "AI Analyzer'a bir listener hakkında soru sorun: gerçek yapılandırmayı ve bağlı olduğu her şeyi okur, analiz ve önerilerle cevap verir — sertifikalar ve secret'lar Elchi'den çıkmaz. Sonra bir Logs sayfasını okutun: hataları özetler ve kök nedeni bulur. Kendi OpenRouter anahtarınızı getirip Settings → AI'da modeli seçersiniz.",
+    "en": "Ask the AI Analyzer about a listener: it reads the real configuration and everything it depends on, and answers with its analysis and suggestions — certificates and secrets never leave Elchi. Then let it read a Logs page: it summarises the errors and finds the root cause. (This video shows the earlier Settings → AI setup; analyses now go through an AI gateway marked Use from elchi.)",
+    "tr": "AI Analyzer'a bir listener hakkında soru sorun: gerçek yapılandırmayı ve bağlı olduğu her şeyi okur, analiz ve önerilerle cevap verir — sertifikalar ve secret'lar Elchi'den çıkmaz. Sonra bir Logs sayfasını okutun: hataları özetler ve kök nedeni bulur. (Video önceki Settings → AI kurulumunu gösterir; analizler artık Use from elchi olarak işaretli bir AI gateway üzerinden gider.)",
     "duration": "1:22",
     "seconds": 82,
     "date": "2026-11-05"

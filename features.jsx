@@ -58,9 +58,9 @@ const STR = {
           bullets: ['OpenAI, Azure OpenAI, Anthropic, AWS Bedrock, Vertex AI, Cohere and more', 'Per-consumer keys, quotas and cost limits', 'Multi-provider models with failover', 'Sensitive-data checks, request log, usage & cost, MCP tools'],
         },
         {
-          tag: 'OpenRouter AI Integration',
+          tag: 'AI analyses through your AI gateway',
           t: 'AI-Powered Analysis',
-          d: 'Bring your own OpenRouter API key and choose any AI model. Ask for a review of a resource and its dependencies, or of selected logs, and get troubleshooting suggestions on demand.',
+          d: 'Mark one of your AI gateways "Use from elchi" and pick any model it serves (OpenRouter, OpenAI, Bedrock, … behind it). Ask for a review of a resource and its dependencies, or of selected logs, and get findings and patches on demand; secrets are redacted before anything leaves elchi, and usage is metered by the gateway.',
           bullets: ['Configuration review with dependencies', 'Log analysis', 'Troubleshooting suggestions', 'Usage & cost tracking'],
         },
         {
@@ -177,9 +177,9 @@ const STR = {
           bullets: ['OpenAI, Azure OpenAI, Anthropic, AWS Bedrock, Vertex AI, Cohere ve diğerleri', 'Tüketici başına anahtar, kota ve maliyet sınırı', 'Birden çok sağlayıcılı modeller, failover', 'Hassas veri kontrolü, istek kaydı, kullanım ve maliyet, MCP araçları'],
         },
         {
-          tag: 'OpenRouter AI Entegrasyonu',
+          tag: 'AI gateway üzerinden AI analizleri',
           t: 'AI Destekli Analiz',
-          d: 'Kendi OpenRouter API anahtarınızı getirin ve dilediğiniz AI modelini seçin. Bir kaynağın ve bağımlılıklarının ya da seçtiğiniz logların incelenmesini isteyin, sorun giderme önerilerini anında alın.',
+          d: 'AI gateway\'lerinizden birini "Use from elchi" olarak işaretleyin ve sunduğu herhangi bir modeli seçin (arkasında OpenRouter, OpenAI, Bedrock, …). Bir kaynağın ve bağımlılıklarının ya da seçtiğiniz logların incelenmesini isteyin, bulgular ve yamaları anında alın; secret\'lar elchi\'den çıkmadan önce gizlenir, kullanım gateway\'de ölçülür.',
           bullets: ['Bağımlılıklarla yapılandırma incelemesi', 'Log analizi', 'Sorun giderme önerileri', 'Kullanım ve maliyet takibi'],
         },
         {

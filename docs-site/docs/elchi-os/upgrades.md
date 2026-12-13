@@ -14,7 +14,7 @@ Elchi OS has three update paths, each with its own scope:
 | **Security updates** | `system update check` / `apply` | Base-system packages from `trixie-security`, plus `ca-certificates` and `tzdata` |
 | **One component** | `system component …` | `elchi-client` or `elchi-shield` on its own |
 
-Envoy versions are separate from all three: they live on the shared data partition, are installed from the client's **Apps** tab in the Elchi UI (or with `import proxy-binary`), and survive every OS upgrade.
+Envoy versions are separate from all three: they live on the shared data partition, are installed from **Administration → Software** in the Elchi UI ([Software](/operations/software)) or with `import proxy-binary`, and survive every OS upgrade.
 
 The appliance never upgrades itself. Every OS upgrade is an operator's decision, made on the console.
 
@@ -126,7 +126,7 @@ Updates come from `trixie-security`, plus exactly two packages from `trixie-upda
 
 ## Moving the agent or the WAF on its own
 
-A release ships one `elchi-client` and one `elchi-shield` and is tested as that combination, so normally they move with `system upgrade`. When one of them has to move on its own — a fix you need before the next OS release — use `system component`:
+A release ships one `elchi-client` and one `elchi-shield` and is tested as that combination, so normally they move with `system upgrade`. When one of them has to move on its own — a fix you need before the next OS release — move it from the control plane's [Software](/operations/software) page (any number of appliances at once; the appliance runs the same installer), or on the console with `system component`:
 
 ```text
 system component status                          what is installed, and whether an operator put it there
@@ -140,6 +140,7 @@ import component elchi-shield /home/admin/elchi-shield-linux-amd64 v0.4.13 [sha2
 - **Automatic put-back.** Exactly one previous copy is kept, so a binary that starts and dies is put back automatically and the console says so. `system component reset` restores the release's own binary without network access.
 - **The WAF versions offered** are those some `elchi-client` release bundled.
 - **Pins follow upgrades.** An installed component is pinned: it follows the appliance into the new slot on the next `system upgrade`, so an upgrade never takes a fix away. `show version` marks a pinned component, and `show health` warns when the pin is older than what the running release bundles; `system component reset` clears both. `config export` carries the pin and `config import` re-installs it on a replacement.
+- **Not between apply and the reboot, nor during the trial.** The components (and the appliance's settings) are carried into the new slot when the upgrade is applied. While an applied upgrade or rollback waits for its reboot, and while its trial boot is being judged, a component install or reset and a `config import` are refused, and the console says so before asking anything. Reboot into it, or `system upgrade cancel`; on the trial, wait for it to commit or roll back (about 10 minutes). On the Software page such an appliance is **not attempted** ("OS upgrade pending"): it never stops a rollout with *stop on failure*; run the move again after the reboot. An AI gateway's extproc can still be added: it is kept on the shared data partition.
 - On an [HA pair](/ha-pairs/failover-and-maintenance#upgrading-a-serving-pair), upgrade the standby's agent first.
 
 ### The AI gateway as a component

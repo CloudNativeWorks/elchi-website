@@ -24,7 +24,16 @@ This is Elchi's WAF. There is no separate WAF product: the OWASP CRS runs in Shi
 Body-phase WAF. The OWASP Core Rule Set is embedded in the binary — set `include_owasp: true` to load it from memory.
 
 :::info[CRS version]
-The CRS version is **compiled into the Shield binary** (the `coraza-coreruleset` pin), so every edge enforces whatever ruleset *its* binary embeds — it is not selected per policy. Shield reports that version (its `/configz` `coreruleset_version` field and the `build_info` metric), and the **WAF Studio auto-pins the CRS Rule Library to the version your project's edges actually run** — with a version badge, and a warning if the fleet is running mixed versions. Excluding a rule id that isn't present in that version is flagged, since it would be a silent no-op. Upgrading is a binary bump (rebuild with a newer `coraza-coreruleset`); rule ids are stable across CRS minors, so existing tuning keeps working. This version axis is independent of the WASM WAF's own CRS.
+Every Shield binary embeds an OWASP CRS release (the `coraza-coreruleset` pin) — what an edge enforces when the project pins nothing. A project can instead pin a **CRS bundle** the Elchi archive publishes (**Shield → CRS Bundles**): every edge downloads it, its own Shield verifies and compiles it, and only when all of them have it does the config select it. Shield reports the version it enforces (`/configz` `active_crs_version`), and the **WAF Studio pins its CRS Rule Library to it**, warning when the fleet runs mixed versions. Rule ids are stable across CRS minors, so existing tuning keeps working. This version axis is independent of the WASM WAF's own CRS.
+
+### Changing the CRS version safely
+
+A CRS release can change what ordinary traffic looks like to it — CRS 4.31 refused every request on Shield builds before v1.4.0 (rule 911100's method list format). Four checks stand between a new version and your traffic:
+
+- **Shield's own check** (`crs check --compile`, run by the archive for every Shield build and by the agent before it installs a bundle) sends ordinary requests — a browser page load, curl, a CORS preflight, a JSON POST, SDK and monitoring requests — and refuses a bundle that blocks one. Before every config apply Shield also checks that the CRS accepts every method your policies allow.
+- **The archive** withdraws a Shield build from a version's compatible list when it is known to break traffic with it, so the activation is refused for edges running it ("update elchi-shield first").
+- **The impact gate:** activating a version lists the ordinary requests that pass on the version your edges run now and are blocked on the new one, at the paranoia levels your policies use — measured by the archive for every release. With any, **Activate** needs an explicit "I accept that these requests are blocked" (recorded in the audit log).
+- **Try on one edge:** the version runs on one edge you pick; every other edge keeps the current one. Watch that edge's Security Events, then **Roll to the rest** (it becomes the project's version) or **Roll back** (the edge returns; its previous bundle is still on disk, nothing is downloaded). **Back to <previous>** re-activates the version you had before. Nothing rolls out or back on its own.
 :::
 
 | Field | Type | Required | Default | Purpose |

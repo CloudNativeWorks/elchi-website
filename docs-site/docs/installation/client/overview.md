@@ -56,7 +56,7 @@ Besides the client binary at `/etc/elchi/bin/elchi-client` and its config at `/e
 - installs and starts **FRR** for BGP when you pass `--enable-bgp`,
 - installs **elchi-shield** as `elchi-shield.service` unless you pass `--no-shield`.
 
-Running `elchi-install.sh --upgrade` on an installed host replaces only the client binary, its unit, sudoers and tuning files, then restarts the agent. The config, identity, filebeat, rsyslog, netplan, FRR and shield stay as they are. Add `--shield-version=vX.Y.Z` (or `latest`) to upgrade the shield as well.
+Running `elchi-install.sh --upgrade` on an installed host replaces only the client binary, its unit, sudoers and tuning files, installs `elchi-component` (the host's installer for [central updates](/operations/software)) with the release key, then restarts the agent. The config, identity, filebeat, rsyslog, netplan, FRR and shield stay as they are. Add `--shield-version=vX.Y.Z` (or `latest`) to upgrade the shield as well.
 
 :::note[HA pairs need Elchi OS]
 Two edge boxes can share VIPs active/passive as an [HA pair](/ha-pairs/overview). HA pairs run only on **Elchi OS appliances**, which ship the `elchi-ha` service, its firewall rules and kernel settings; a client installed with the installer on a general-purpose Linux host cannot join a pair. To run the client as an appliance instead of on your own Linux host, see [Elchi OS](/elchi-os/overview).

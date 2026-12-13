@@ -66,9 +66,9 @@ curl -X POST "$ELCHI/api/v3/setting/discovery-token/generate?project=$PROJECT" \
 
 See the [discovery agent installation](/installation/discovery-agent/overview) for using it.
 
-### OpenRouter token
+### AI analyses
 
-Powers the platform's **AI features** (LLM calls via OpenRouter), not automation. Set it on the **AI** tab: paste a key beginning with `sk-or-` and save (one per project). See [AI Analysis](/administration/ai-analysis).
+The platform's **AI features** have no token of their own: they call an AI gateway of the project marked *Use from elchi*, with the key of one of its consumers (set on the gateway's page). See [AI Analysis](/administration/ai-analysis).
 
 :::info[Rotation]
 Regenerating or deleting a token immediately invalidates the old one — any client or agent using it loses access until re-issued.

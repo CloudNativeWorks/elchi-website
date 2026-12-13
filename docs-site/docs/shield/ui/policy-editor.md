@@ -49,7 +49,7 @@ A domain's protections apply to its routes; the policy defaults apply to domains
 - **Start from inherited** (recommended) copies what it inherits — say the WAF and JWT — and adds the new protection. Later changes above no longer reach this route. A copied rate limit counts the route's requests on its own; a copied WAF is compiled once more on the edge.
 - **Start empty** adds only the new protection; the inherited ones stop running here.
 
-The texts name the real source of what is inherited: the domain, this policy's defaults, or the defaults of another policy of the project (Shield merges every policy's defaults, the later file winning). Selecting a domain on the left shows its own **Domain policy** (mode, fail posture) and **Domain protections**.
+The texts name the real source of what is inherited: the domain, this policy's defaults, or the project defaults (**Shield → Policies → Project defaults**). Another policy's defaults never reach this policy's domains. The Policy defaults screen offers **Project default** for the mode and the failure posture: unset, the project defaults decide (Block / Fail open when they set nothing). Selecting a domain on the left shows its own **Domain policy** (mode, fail posture) and **Domain protections**.
 
 ### Rule traffic
 

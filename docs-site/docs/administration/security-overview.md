@@ -20,7 +20,7 @@ The mental model has three layers:
 | **JWT signing secret** | Signs the browser/API session tokens the Controller issues. | Controller config. Must be a random **32+ char** value — the shipped default is unsafe and must be replaced. See [Platform Security](/installation/helm-platform/security). |
 | **API / client tokens** | Automation + client-agent auth against the REST API. Per project; the project is embedded as a `--<project>` suffix. Shown once on creation. | Issued under **Settings → Tokens**; stored hashed. See [Authentication & Access](/administration/auth-and-access). |
 | **Discovery token** | A single per-project token endpoint/K8s discovery agents use to push endpoints. Returned unmasked so the agent can parse its project. | **Settings → Tokens → Discovery Token**. |
-| **OpenRouter token** | Powers AI features (LLM calls); one per project. Keys begin `sk-or-`. | **Settings → AI**. |
+| **Elchi's AI gateway key** | The consumer key Elchi's AI analyses use to call a gateway marked *Use from elchi*; stored sealed, never shown again. | **AI Gateway → a gateway → Use from elchi**. |
 | **GSLB zone secret** (`dns_secret`) | Authenticates the CoreDNS ↔ Controller snapshot/notify channel via the `X-Elchi-Secret` header. | Set with `--gslb-secret` or **Settings → GSLB**. See [GSLB Nodes & CoreDNS](/gslb/nodes-coredns). |
 | **DNS provider / cloud / LDAP credentials** | ACME DNS-01 challenges, OpenStack integration, directory login. Per project, only for enabled features. | Controller config / **Settings** (Clouds, LDAP). |
 | **Datastore DSNs** | MongoDB (`MONGO_URI`) and ClickHouse (`CLICKHOUSE_URI`) connection credentials. | Process env / config; on bare-metal, a restricted `EnvironmentFile`. |

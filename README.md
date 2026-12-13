@@ -9,7 +9,7 @@
 - **Full xDS Protocol Support**: ADS, CDS, EDS, LDS, RDS, VHDS with go-control-plane
 - **Multi-Version Envoy Support**: Run multiple Envoy versions side by side (resolved dynamically from the release archive) with seamless version upgrade
 - **Proto-to-UI Auto-Generation**: Automatically generated UI from Envoy protobuf definitions
-- **Intelligent Configuration Analysis**: Automated analysis and troubleshooting with OpenRouter AI integration (BYOK)
+- **Intelligent Configuration Analysis**: Automated analysis and troubleshooting answered by your own Elchi AI gateway (any provider behind it, OpenRouter included)
 - **Interactive Dependency Graphs**: React Flow visual diagrams for resource relationships
 
 ### Edge Security & API Discovery
@@ -47,7 +47,7 @@
 - gRPC for inter-process communication
 - MongoDB for configuration storage
 - VictoriaMetrics for time-series data
-- OpenRouter for AI features (BYOK)
+- An Elchi AI gateway marked "Use from elchi" for the AI analyses (any provider behind it)
 
 **Infrastructure:**
 - Docker containerization
@@ -124,7 +124,7 @@ All processes communicate via gRPC and share MongoDB for state management.
 
 ## 🤖 Intelligent Features
 
-- **AI-Powered Analysis**: Configuration optimization via OpenRouter (BYOK)
+- **AI-Powered Analysis**: Configuration optimization through your own AI gateway
 - **Log Troubleshooting**: Intelligent log pattern detection
 - **Auto-Generated UI**: UI components generated from protobuf definitions
 - **Real-time Validation**: Frontend TypeScript + backend protoc-gen-validate

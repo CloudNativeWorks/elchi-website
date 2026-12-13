@@ -1,7 +1,7 @@
 ---
-title: "AI Analysis of Envoy Config and Logs (BYOK)"
+title: "AI Analysis of Envoy Config and Logs (through your AI gateway)"
 sidebar_label: "AI-Powered Analysis"
-description: Bring your own OpenRouter key to analyze Envoy configurations and logs with the model of your choice — with full token, cost, and quota tracking.
+description: Analyze Envoy configurations and logs with a model served by your own Elchi AI gateway — keyed, metered, priced and limited like every other consumer.
 sidebar_position: 4
 tags: [administration, ai]
 ---
@@ -9,105 +9,139 @@ tags: [administration, ai]
 ![The AI-powered analyzer](/img/docs/ai-analyzer-light.webp#gh-light-mode-only)
 ![The AI-powered analyzer](/img/docs/ai-analyzer-dark.webp#gh-dark-mode-only)
 
-Elchi's AI features let you point any model you like at your own Envoy config and
-logs to explain, review, and troubleshoot them. Elchi never bundles or brokers an
-AI provider: analysis runs against **your** [OpenRouter](https://openrouter.ai)
-API key and the model **you** choose (bring-your-own-key), and every call's token
-usage and cost are recorded so you can track spend.
+Elchi's AI analyses explain, review and troubleshoot your own Envoy configuration
+and logs. They are answered by an [AI gateway](/ai-gateway/overview) of the same
+project that you mark **Use from elchi**: Elchi calls that gateway like any other
+OpenAI-compatible client, with the key of one of its consumers. The gateway's
+providers, model routing, quotas, prices, request log and sensitive-data rules
+all apply to these calls, and their usage shows up on the gateway's **Usage**
+page under that consumer.
 
-There are two things the AI can look at — a **resource configuration** and a set of
-**logs** — plus supporting surfaces for **model management** and **usage/quota**.
+Elchi does not ship or broker an AI provider. Any provider the gateway supports
+can answer, OpenRouter included (add it as an OpenAI-compatible provider).
 
-## Bring your own key (OpenRouter)
+## Set up a gateway for Elchi
 
-All AI calls require an OpenRouter API key. Elchi resolves the key in this order:
+1. Have a gateway that is served on an [AI listener](/ai-gateway/overview)
+   deployed to a client, with the models you want analyses to use.
+2. If the gateway requires a key, create a consumer allowed on it and give it a
+   key (**AI Gateway → Consumers**).
+3. Open the gateway (**AI Gateway → Gateways → the gateway**). Under **Use from
+   elchi**:
+   - turn on **Offer this gateway to elchi's analyses**;
+   - paste the consumer's key. It is stored sealed and never shown again; only
+     its prefix is shown;
+   - pick a **default model**;
+   - choose **Who may run analyses**: every member (Viewers too), Editors,
+     Admins and Owners (the default), or Admins and Owners only. Each analysis
+     is a paid call under this consumer key;
+   - **Save**, then **Test**. The test asks the gateway for its model list,
+     exactly as an analysis would reach it, and keeps the list for the model
+     pickers.
 
-1. a per-request `x-openrouter-token` header,
-2. the project's **OpenRouter token** saved in settings (`openrouter_token`), or
-3. the `OPENROUTER_API_KEY` environment variable on the controller.
+Only Owners and Admins can change this setting. Who may run an analysis
+through the gateway is its **Who may run analyses** choice; Owners and Admins
+always may. A gateway the user's role does not reach is shown in the pickers
+as such ("Admins and Owners only"), and an analysis sent to it is refused
+(403) before anything is read. Restoring a backup that lets more roles run
+analyses than the setting here did is said in the import's warnings. Editors and Viewers analyse only the resources their groups
+grant, as everywhere else: a dependency their groups do not grant is left out,
+body and name. Each user runs at most two analyses at a time, and a controller four in all;
+only Owners and Admins see the gateway address an analysis went to.
 
-The normal setup is to save your key once in **project settings** (Settings →
-OpenRouter/Tokens). Until a key is resolvable, the AI surfaces report themselves as
-unavailable and prompt you to configure one. You can also set a **default model**
-per project (`ai_default_model`); when unset, Elchi falls back to its built-in
-default model. Because calls go to OpenRouter, the controller needs outbound
-network access to OpenRouter.
+When you change the **URL** or the **CA**, enter the key again: a stored key is
+never sent to an address it was not entered for. The key is sealed together with
+the project, the gateway, the URL and the CA it was entered for; if any of them
+changes outside this page (a restored backup that names another address, for
+example), analyses refuse to use it until the key is entered again.
 
-Service state is exposed at `GET /api/v3/ai/status`, which reports whether a key is
-`available`, the `default_model`, and the supported features (`analyze`,
-`analyze-logs`).
+### Where Elchi calls the gateway
+
+The address is found from the gateway's listeners. It is the address of each
+client the listener is deployed on (the pair's VIP for an HA pair), on the
+listener's HTTPS port. A plain-HTTP port is used only when no listener serves
+the gateway on HTTPS, and Test then warns that the key and every analysis travel
+unencrypted; Elchi never falls back from HTTPS to HTTP. Listeners made before
+listeners chose their gateways are not used. The gateway's
+first host is sent as `Host`, and is also the TLS name. If the controller cannot
+reach the edge at that address (NAT, a DNS name, a load balancer in front), set
+the **URL** under *Address and TLS*. If the listener's certificate is not
+publicly trusted, paste its CA there as well. The Test result lists every
+address tried and why one failed.
+
+The controller needs network access to that address. Loopback and cloud metadata
+addresses are always refused. An analysis may take up to three minutes; a request
+the gateway has taken is never sent again to another address (it would be
+answered, and paid for, twice).
 
 ## Configuration analysis
 
-The **AI Configuration Analyzer** reviews a single resource and answers a question
-about it in natural language. You:
+**AI Analyzer** (the robot button in the header) reviews one resource and answers
+a question about it:
 
-1. **Select a resource type** — standard collections or a specific component/filter
-   type. Valid collections are `listeners`, `clusters`, `routes`, `endpoints`,
-   `virtual_hosts`, `filters`, `extensions`, `secrets`, and `tls`.
-2. **Select the resource** from your project (searchable, version-tagged).
-3. **Ask a question** — e.g. *"What filters are configured and what do they do?"*,
-   *"Are there any security vulnerabilities?"*, *"How can I improve performance?"*,
-   *"What are the dependencies of this listener?"*
-4. Optionally toggle **Include dependency analysis** (on by default) so the model
-   also considers resources this one references. When dependencies are included,
-   certificate and secret material is deliberately excluded from what's sent.
+1. Pick the **AI gateway** and the **model** (the gateway's default is preselected).
+2. Pick a **resource type** and a **resource** of the project.
+3. Ask a **question**.
+4. Keep **Include what it depends on** on (the default) to send the resources it
+   references too.
 
-The request is served by `POST /api/v3/ai/analyze`. Results render as structured
-cards — analysis, suggestions, and warnings — alongside the resolved **resource
-configuration details**, a **dependencies** panel, and **related resources**. Each
-analysis also reports its own **token usage** (input, output, total) and estimated
-**cost in USD**.
+The answer shows:
+
+- **Answer**: the direct answer to your question.
+- **Summary**.
+- **Findings**: severity (critical, warning, info), the resource and field path,
+  the evidence, and the fix.
+- **Suggestions**.
+- **Suggested changes**: YAML fragments of the stored resource, with a copy button.
+- **To be sure, it would need**.
+- **How it was made**: the gateway, the model, and the tokens used, including
+  cached ones.
+
+API: `POST /api/v3/ai/analyze` with `{project, gateway, model?, collection,
+resource_name, version, question, include_dependencies?}`; `GET
+/api/v3/ai/targets?project=` lists the gateways an analysis can use.
 
 ## Log analysis
 
-Log analysis correlates raw logs with the relevant config to explain what went
-wrong and why. It's surfaced from the **Logs** view (see
-[Metrics & Logs](/observability/metrics-and-logs)) so you can hand a slice of Envoy
-logs straight to the model in context.
+From the **Logs** view, **AI analysis of this page** sends one client's entries of
+the current page (at most 500 lines) with the service's listener configuration.
+Pick the gateway and model there too. API: `POST /api/v3/ai/analyze-logs` (the
+same fields, plus `logs`).
 
-Backed by `POST /api/v3/ai/analyze-logs`, it takes a resource (so the model has the
-config context), the **logs** text, and an optional question — if you don't ask
-one, Elchi uses a default *"analyze these logs and identify any issues, errors, or
-important information."* Logs are capped at **999 lines** per request; larger
-inputs are rejected with a clear message rather than silently truncated. Like
-config analysis, dependency context is included by default.
+## What is sent, and what never is
 
-The response is rendered into readable sections — **Log Summary**, **Detected
-Errors**, **Root Cause Analysis**, **Solution Recommendations**, **Monitoring
-Recommendations**, **Next Steps**, and more — with syntax-highlighted code and YAML
-blocks, plus the number of errors detected and the token usage for the call.
+- **Secrets are removed before anything leaves the controller.** This applies to
+  the resource under review as well as its dependencies:
+  - private keys, passwords, tokens, API keys and credential headers become
+    `<redacted>`;
+  - certificates become `<certificate>`;
+  - a Secret resource keeps only its structure.
+- **Only what helps the analysis is sent.** Each resource goes as its name, type,
+  references and Envoy body; empty fields and Elchi's internal metadata are
+  dropped.
+- **The request is budgeted.**
+  - The resource goes in full, then what it uses: those it uses directly
+    first, every one in full while the budget allows.
+  - What does not fit goes by name only, and the model is told what was left out.
+  - Repeated log lines are folded with their count, errors first.
+- **The instructions are small and stable.** They consist of a short core, the
+  task, and reference cards chosen by what the request contains (listeners and
+  HCM, routes, clusters, TLS, DNS, rate limits, ext_authz, the WAF, the AI
+  gateway, access-log response flags). The same request shape always sends the
+  same bytes, so providers that cache prompt prefixes reuse them, and cached
+  tokens cost less.
+- **The answer has a fixed shape.** The model answers in a fixed JSON format, which
+  Elchi validates. An answer that does not follow it is asked for once more,
+  then shown as written. It is not asked again when the answer was cut at the
+  model's output limit (it is shown with a note to ask a narrower question), or
+  when too little time is left for a second call.
 
-## Model management
+Every analysis is recorded in the audit log (`AI_ANALYZE`, `AI_ANALYZE_LOGS`) with
+the gateway, model, prompt version and tokens.
 
-Because you bring your own OpenRouter key, you also pick the model:
-
-- **List models** — `GET /api/v3/ai/models` returns the models available to your
-  OpenRouter key, so you can choose one as the project default or per analysis.
-- **Test a model** — `POST /api/v3/ai/models/test` sends a tiny connectivity probe
-  to a specific `model_id` and reports success, round-trip **latency**, and the
-  token usage of the test. Use it to confirm a key/model works before running a
-  real analysis.
-
-## Usage, cost, and quota
-
-Every AI call is metered, and the usage surface lets you monitor and clean up that
-history:
-
-| Endpoint | What it gives you |
-| --- | --- |
-| `GET /api/v3/ai/usage/status` | Current status for a project: whether a token is configured, service availability, supported features, `max_tokens_per_request` (4000), plus a usage summary — total requests, tokens used today, tokens used this month, last used, and success rate. |
-| `GET /api/v3/ai/usage/stats` | Aggregate usage statistics for the project. |
-| `GET /api/v3/ai/usage/recent` | The most recent usage records (default 50, up to 200). |
-| `DELETE /api/v3/ai/usage/cleanup` | Prune old usage records. Retention defaults to 90 days and is floored at a 7-day minimum; this is an admin action. |
-
-Per-analysis token and cost figures shown in the UI come from the same tracking, so
-you can attribute spend to individual analyses as well as watch the project-wide
-totals.
-
-:::info[Your key, your model, your data path]
-Elchi doesn't ship an AI provider. Analysis runs against the OpenRouter key and
-model you configure and requires outbound access to OpenRouter. Configuration and
-log analysis operate on your resources and the logs you submit; when dependency
-analysis is on, certificate and secret material is excluded from what's sent.
+:::info[Upgrading from the OpenRouter integration]
+The per-project OpenRouter key (Settings → AI) is gone. On the first start after
+the upgrade, Elchi removes the stored OpenRouter keys and the old usage
+statistics. To keep using OpenRouter, add it as a provider of an AI gateway and
+mark that gateway **Use from elchi**.
 :::

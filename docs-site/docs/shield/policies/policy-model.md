@@ -50,7 +50,8 @@ spec:
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `defaults` | `PolicySpec` | built-in `DefaultPolicy` | Policy defaults applied beneath every domain/route. They are merged across **every file (policy) of the project** in file-name order — the later file wins per field — so a policy's defaults also reach the domains of the others. |
+| `defaults` | `PolicySpec` | built-in `DefaultPolicy` | Policy defaults applied beneath every domain/route **of this policy only** — another policy's domains never inherit them (Shield v1.4.0+; before, every policy's defaults were merged project-wide, the later file winning). |
+| `project_defaults` | `PolicySpec` | none | Defaults for **every** policy's domains, beneath each policy's own `defaults`. One file of the project may carry it; set it from **Shield → Project defaults** (Elchi ships it as `00-elchi-project.yaml`). Needs Shield v1.4.0 on every edge — saving is refused while an older one is connected. |
 | `domains` | `Domain[]` | empty | Host-scoped route sets. |
 | `exclude` | string[] | empty | Request paths that bypass **all** inspection on **every host of the project** (see below). |
 
@@ -263,7 +264,7 @@ means "do not inspect", not "no limit".
 For a matched request, the effective policy is folded **least-specific first**:
 
 ```
-built-in DefaultPolicy  →  spec.defaults  →  domain.policy  →  route.policy
+built-in DefaultPolicy  →  project defaults  →  spec.defaults (this policy's)  →  domain.policy  →  route.policy
 ```
 
 At a glance — first the host and route are matched (most-specific wins), then the policy is folded least-specific first:
@@ -278,7 +279,8 @@ flowchart TB
   Rt --> Fold
   subgraph Fold["Fold policy — least-specific first"]
     direction LR
-    D1["built-in<br/>DefaultPolicy"] --> D2["spec.defaults"]
+    D1["built-in<br/>DefaultPolicy"] --> D0["project<br/>defaults"]
+    D0 --> D2["spec.defaults<br/>(this policy)"]
     D2 --> D3["domain.policy"]
     D3 --> D4["route.policy"]
   end

@@ -106,7 +106,7 @@ const STR = {
     ],
     cmpMore: 'Detailed comparisons',
     cmpUnique: [
-      ['AI-Assisted Analysis', 'On-demand AI review of configuration and logs, with your own OpenRouter key.'],
+      ['AI-Assisted Analysis', 'On-demand AI review of configuration and logs, answered by your own AI gateway and metered there.'],
       ['Proto-Driven Models', 'Elchi\'s typed models come from each version\'s protos, so its editors follow the proxy API closely.'],
       ['Version Routing', 'Each proxy is served by the Elchi control plane of its own version.'],
       ['Multi-Tenancy & Audit', 'Projects isolate teams; 4-tier RBAC, two-factor authentication and an audit log of every change.'],
@@ -262,7 +262,7 @@ const STR = {
     ],
     cmpMore: 'Ayrıntılı karşılaştırmalar',
     cmpUnique: [
-      ['AI Destekli Analiz', 'Kendi OpenRouter anahtarınızla yapılandırma ve logların istek üzerine AI incelemesi.'],
+      ['AI Destekli Analiz', 'Yapılandırma ve logların istek üzerine AI incelemesi; kendi AI gateway\'inizden cevaplanır, orada ölçülür.'],
       ['Proto Tabanlı Modeller', 'Elchi’nin tipli modelleri her sürümün proto’larından gelir; editörler proxy API’sini yakından izler.'],
       ['Sürüm Yönlendirme', 'Her proxy, kendi sürümünün Elchi control plane’inden beslenir.'],
       ['Çok Kiracılılık ve Denetim', 'Projeler ekipleri ayırır; 4 katmanlı RBAC, iki faktörlü kimlik doğrulama ve her değişikliğin denetim kaydı.'],

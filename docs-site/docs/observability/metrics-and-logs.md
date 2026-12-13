@@ -79,7 +79,7 @@ shows its error and a **Retry** in place.
 
 ## Logs
 
-The log viewer (**Observability → Logs**) searches a listener's Envoy and access logs on the proxy hosts by time range, with a histogram, field filters and exact paging — see [Service Logs](/observability/service-logs). To centralize logs, the client agent can export to **Syslog** or **Elastic/Logstash**. For triage, [AI log analysis](/administration/ai-analysis) summarizes and explains log output when an OpenRouter token is configured.
+The log viewer (**Observability → Logs**) searches a listener's Envoy and access logs on the proxy hosts by time range, with a histogram, field filters and exact paging — see [Service Logs](/observability/service-logs). To centralize logs, the client agent can export to **Syslog** or **Elastic/Logstash**. For triage, [AI log analysis](/administration/ai-analysis) summarizes and explains log output through an AI gateway of the project marked *Use from elchi*.
 
 ## Endpoint discovery
 

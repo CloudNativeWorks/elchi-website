@@ -17,7 +17,6 @@ Settings is a set of tabs, each an entry point to one management area. Most map 
 | **Users** | Create/manage users, roles, and base projects. Hidden when the UI runs in demo mode. | [Authentication & Access](/administration/auth-and-access#roles-rbac) |
 | **Groups** | Group membership for resource permissions. | [Authentication & Access](/administration/auth-and-access) |
 | **Projects** | The tenancy boundary — create/manage projects and members (Owner-only). | [Authentication & Access](/administration/auth-and-access#projects) |
-| **AI** | The per-project OpenRouter key for AI features. | [AI Analysis](/administration/ai-analysis) |
 | **Tokens** | API/client tokens and the per-project discovery token. | [Authentication & Access](/administration/auth-and-access#tokens) |
 | **Clouds** | OpenStack cloud registration. | [Cloud & OpenStack](/administration/cloud-openstack) |
 | **LDAP** | Directory (LDAP/AD) login configuration, per project. | [Authentication & Access](/administration/auth-and-access#ldap--active-directory) |

@@ -62,11 +62,10 @@ GET /api/op/clients/:client_id?project=<project>
 
 The header shows a live **Live/Offline** badge. The tabs are:
 
-- **Overview** — identity and connection facts: client id, hostname, OS, architecture, kernel, agent version, last-seen, connect/disconnect time and reason, whether **BGP** is enabled, cloud/provider (for cloud hosts), and any metadata. It also lists the services running on the node.
+- **Overview** — identity and connection facts: client id, hostname, OS, architecture, kernel, agent version, the WAF, AI gateway and Envoy versions it runs (changed on the [Software](/operations/software) page), last-seen, connect/disconnect time and reason, whether **BGP** is enabled, cloud/provider (for cloud hosts), and any metadata. It also lists the services running on the node.
 - **Network** — sub-tabs **Interfaces**, **Route**, **Routing policy**, **Routing tables** and **BGP**. On Elchi OS appliances the console owns the interfaces, so **Interfaces** is view-only there while the rest stays editable. See [Network & BGP](/operations/network-and-bgp).
 - **Statistics** — host resource metrics.
 - **Logs** — agent and service logs pulled from the node.
-- **Apps** — the Envoy versions downloaded on the node, and the releases you can install on it.
 - **Settings** — per-client agent settings.
 - **Shield** — the node's [elchi-shield](/shield/deployment) status and on-disk policy files.
 - **Appliance** — only on Elchi OS clients (see [below](#the-appliance-tab)).

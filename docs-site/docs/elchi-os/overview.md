@@ -25,7 +25,7 @@ The image is a hardened Debian 13 (trixie) base with two root slots for [in-plac
 The component versions are fixed per release. Elchi OS 0.8.0 ships `elchi-client` v2.2.0, `elchi-shield` v1.3.2 and `elchi-ai-gateway` v0.4.3 with its extproc engine v1.3.0 (0.7.3 shipped v2.1.1 / v1.2.2 and no AI gateway). `show version` prints the versions a running appliance has. You can move one of them on its own with [`system component`](./upgrades.md#moving-the-agent-or-the-waf-on-its-own).
 
 :::note[The proxy is not in the image]
-The image ships no Envoy binary (`/var/lib/elchi/envoys/` is empty). Before the first deploy, install the Envoy version the listener uses from the client's **Apps** tab in the Elchi UI. The appliance downloads it over HTTPS from `archive.elchi.io`, which redirects to `github.com` release assets, and checks the sha256 the archive index publishes. Air-gapped sites load the binary with [`import proxy-binary`](./console.md#importing-files) instead.
+The image ships no Envoy binary (`/var/lib/elchi/envoys/` is empty). Before the first deploy, install the Envoy version the listener uses from **Administration → Software** in the Elchi UI ([Software](/operations/software)). The appliance downloads it over HTTPS from `archive.elchi.io`, which redirects to `github.com` release assets, and checks the sha256 the archive index publishes. Air-gapped sites load the binary with [`import proxy-binary`](./console.md#importing-files) instead.
 :::
 
 ## Image formats
