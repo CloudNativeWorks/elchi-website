@@ -90,6 +90,7 @@ Details of each refusal and its code: [Error codes](/ai-gateway/reference/error-
 | MCP | Agents reach MCP servers' tools through the gateway with per-consumer grants, quotas and a call log | [MCP overview](/ai-gateway/mcp/overview) |
 | Operations | Deploys, Sync, per-edge status, last-good, console commands | [Operations](/ai-gateway/operations) |
 | Security model | Where secrets live, what each socket and port accepts | [Security model](/ai-gateway/security-model) |
+| Elchi's own analyses | A gateway marked **Use from elchi** answers Elchi's configuration and log analyses, as one of its consumers | [AI Analysis](/administration/ai-analysis) |
 
 ## Supported provider types
 

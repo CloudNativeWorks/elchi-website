@@ -18,7 +18,14 @@ all apply to these calls, and their usage shows up on the gateway's **Usage**
 page under that consumer.
 
 Elchi does not ship or broker an AI provider. Any provider the gateway supports
-can answer, OpenRouter included (add it as an OpenAI-compatible provider).
+can answer.
+
+Elchi asks the gateway through the OpenAI chat API. A model served only by a
+provider of type `anthropic` (the native Anthropic API, for Anthropic SDK
+clients) cannot answer it: serve Claude for elchi through a provider of type
+`openai` with the endpoint **Anthropic (OpenAI-compatible)**, or through
+`aws-anthropic` / `gcp-anthropic`. **Test** names such models, and the
+analysis pickers do not offer them.
 
 ## Set up a gateway for Elchi
 
@@ -38,6 +45,17 @@ can answer, OpenRouter included (add it as an OpenAI-compatible provider).
    - **Save**, then **Test**. The test asks the gateway for its model list,
      exactly as an analysis would reach it, and keeps the list for the model
      pickers.
+
+The pickers offer only the models the key may ask. When the gateway requires
+a key, the key belongs to a consumer, and that consumer's **Gateways**,
+**Providers** and **Models** limits apply: a model is offered only when the
+consumer may use the gateway and every provider that may serve the model,
+and, with a cost quota, when each of those providers has a price for it (the
+check the gateway makes; it refuses the others with 403). **Test** names the
+models left out, and says so when the default model is one of them; the
+pickers then start with the first model offered. A change to the consumer
+applies to the pickers at once, without another test. The setting shows which
+consumer the stored key belongs to.
 
 Only Owners and Admins can change this setting. Who may run an analysis
 through the gateway is its **Who may run analyses** choice; Owners and Admins
@@ -79,7 +97,8 @@ answered, and paid for, twice).
 **AI Analyzer** (the robot button in the header) reviews one resource and answers
 a question about it:
 
-1. Pick the **AI gateway** and the **model** (the gateway's default is preselected).
+1. Pick the **AI gateway** and the **model** (the gateway's default is preselected,
+   unless the key may not ask it).
 2. Pick a **resource type** and a **resource** of the project.
 3. Ask a **question**.
 4. Keep **Include what it depends on** on (the default) to send the resources it
@@ -101,12 +120,72 @@ API: `POST /api/v3/ai/analyze` with `{project, gateway, model?, collection,
 resource_name, version, question, include_dependencies?}`; `GET
 /api/v3/ai/targets?project=` lists the gateways an analysis can use.
 
+## Follow-up questions
+
+An analysis is a conversation. Its answer is written on the screen as the
+model writes it: the findings fill in one by one. Once it is done, ask a
+follow-up under it ("is use_remote_address really unset?", "how do I fix the
+first finding?"): the answer comes as text, written as it arrives, with the
+same resources or logs the analysis read (they are not sent again by the
+browser). **Deep analysis** can be switched per question, and so can the
+model: a follow-up can be asked of another model of the gateway, which reads
+the same conversation (each answer names the model that wrote it). **Stop**
+ends an answer (it is then not kept).
+
+While an answer is written the page follows it as long as you are at the
+bottom; scroll up to read something above and it stays where you are, with
+**↓ New text** to go back down. The question box stays at the bottom of the
+screen. Before the first word the answer says what it waits for ("Thinking…"
+in a deep analysis) and for how long. Every answer can be copied (**Copy
+answer**, and a copy button on each code block). A question whose page was
+left or reloaded while it was answered comes back as **Not answered**, with
+**Ask again**.
+
+The conversation is kept by Elchi for a day after its last question, for the
+user who started it only: reloading the page or opening it on another
+controller continues it, and **Recent analyses** (under the analyzer's form,
+and in the logs dialog for the service) lists the ones still kept. At most 20
+questions per conversation: the question box says how many are left from the
+fifteenth on. The page heading sums the conversation's questions and tokens. API: `POST
+/api/v3/ai/conversations` (`task`: `config` or `logs`, the fields of
+`/ai/analyze`), `POST /api/v3/ai/conversations/{id}/messages` (`question`,
+`deep`, `model?`), `GET /api/v3/ai/conversations/{id}`, `GET
+/api/v3/ai/conversations?project=[&task=&resource_name=]` (the user's own, newest
+first: Recent analyses); with `Accept: text/event-stream` the answers are
+streamed as server-sent events (`partial`, `delta`, `done`, `error`).
+
 ## Log analysis
 
 From the **Logs** view, **AI analysis of this page** sends one client's entries of
 the current page (at most 500 lines) with the service's listener configuration.
 Pick the gateway and model there too. API: `POST /api/v3/ai/analyze-logs` (the
 same fields, plus `logs`).
+
+## How long an analysis takes
+
+By default the model answers at once, without thinking first: a typical
+configuration analysis takes 15–25 seconds. Turn on **Deep analysis** (in the
+analyzer and in the logs dialog) to let it think before it answers: more
+thorough, about twice as long. Elchi turns thinking off with Anthropic's
+`thinking: {type: "between_tools"}`; a model or provider that does not take
+it (Claude Opus 5.5 cannot turn thinking off) is asked without it, once, and
+Elchi remembers that for a day.
+
+The answer is streamed from the gateway and may be up to 100,000 tokens long
+(a model with a lower output limit is asked with its own). An analysis may
+run at most three minutes (Elchi gives the gateway 180 seconds and the UI waits
+200): what the model wrote by then is shown, with a note that it was stopped.
+
+A proxy in front of Elchi's UI and API must let
+`/api/v3/ai/` run that long: when it gives up first, the analyzer says "the
+proxy in front of elchi answered 504". On an Elchi-managed Envoy in front of
+Elchi, give that path its own route with a timeout of at least 200 seconds
+(a route's timeout is 15 seconds by default).
+
+When a model refuses a parameter Elchi sends (`temperature`, or `max_tokens`
+for models that take `max_completion_tokens`), Elchi asks again without it and,
+for a day, sends that model's requests through that gateway without it at
+once.
 
 ## What is sent, and what never is
 
@@ -136,8 +215,9 @@ same fields, plus `logs`).
   model's output limit (it is shown with a note to ask a narrower question), or
   when too little time is left for a second call.
 
-Every analysis is recorded in the audit log (`AI_ANALYZE`, `AI_ANALYZE_LOGS`) with
-the gateway, model, prompt version and tokens.
+Every analysis and follow-up is recorded in the audit log (`AI_ANALYZE`,
+`AI_ANALYZE_LOGS`, `AI_FOLLOW_UP`) with the gateway, model, prompt version and
+tokens.
 
 :::info[Upgrading from the OpenRouter integration]
 The per-project OpenRouter key (Settings → AI) is gone. On the first start after

@@ -73,6 +73,14 @@ curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/elchi-archive/main
 
 `--upgrade` installs `elchi-component`, its request unit and the release key (with `gnupg`, `gpgv` and `file` if missing; a host that cannot install them still gets the helper, and its agent does not offer central updates until they are there) and restarts the agent, which then registers as able to take central updates. The command takes the installer of the newest published `elchi-client` release: it brings `elchi-component` from the first release that ships it (v2.2.1 and earlier do not). The agent offers central updates only on an amd64 host that has `gpgv`, `gpg`, `python3`, `curl` and `file`. Elchi OS appliances get it with the OS release.
 
+An Elchi OS client takes central updates from release 0.9.0 on (its agent,
+elchi-client v2.3.0, carries them). An appliance on 0.9.0 or later whose agent
+is older was pinned on its console (`system component install`): pins follow OS
+upgrades. The page names those clients; run `system component reset
+elchi-client` on each console once (an HA pair: the standby first) and the
+release's own agent comes back. An appliance on an older release needs an OS
+upgrade first.
+
 The control plane may run several controllers: a rollout runs on whichever controller's worker claims it, and its commands reach each client through the controller that holds that client's connection.
 
 ## The component helper

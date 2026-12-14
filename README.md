@@ -9,7 +9,7 @@
 - **Full xDS Protocol Support**: ADS, CDS, EDS, LDS, RDS, VHDS with go-control-plane
 - **Multi-Version Envoy Support**: Run multiple Envoy versions side by side (resolved dynamically from the release archive) with seamless version upgrade
 - **Proto-to-UI Auto-Generation**: Automatically generated UI from Envoy protobuf definitions
-- **Intelligent Configuration Analysis**: Automated analysis and troubleshooting answered by your own Elchi AI gateway (any provider behind it, OpenRouter included)
+- **Intelligent Configuration Analysis**: Automated analysis and troubleshooting answered by your own Elchi AI gateway (any model it serves), continued as a conversation
 - **Interactive Dependency Graphs**: React Flow visual diagrams for resource relationships
 
 ### Edge Security & API Discovery

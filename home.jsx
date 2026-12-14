@@ -43,7 +43,7 @@ const STR = {
     whatP: 'Elchi is a self-hosted control plane with a web UI for fleets of Envoy proxies. In Elchi you edit listeners, routes, clusters and certificates in typed forms instead of hand-writing xDS or YAML; Elchi validates each change and publishes it to the proxies that the Elchi agent runs on each Linux host. Elchi Shield (WAF), Elchi API Discovery and Elchi GSLB are add-ons.',
 
     // Logos
-    logosItems: ['Kubernetes', 'Envoy', 'Grafana', 'OpenStack', 'LDAP / AD', 'Let\'s Encrypt', 'OpenRouter'],
+    logosItems: ['Kubernetes', 'Envoy', 'Grafana', 'OpenStack', 'LDAP / AD', 'Let\'s Encrypt', 'OpenAI', 'Anthropic'],
 
     // Features
     featuresH2: 'What Elchi does, feature by feature.',
@@ -106,7 +106,7 @@ const STR = {
     ],
     cmpMore: 'Detailed comparisons',
     cmpUnique: [
-      ['AI-Assisted Analysis', 'On-demand AI review of configuration and logs, answered by your own AI gateway and metered there.'],
+      ['AI-Assisted Analysis', 'Ask about a resource or its logs and keep the conversation going; answered by your own AI gateway and metered there.'],
       ['Proto-Driven Models', 'Elchi\'s typed models come from each version\'s protos, so its editors follow the proxy API closely.'],
       ['Version Routing', 'Each proxy is served by the Elchi control plane of its own version.'],
       ['Multi-Tenancy & Audit', 'Projects isolate teams; 4-tier RBAC, two-factor authentication and an audit log of every change.'],
@@ -199,7 +199,7 @@ const STR = {
     whatP: 'Elchi, Envoy proxy filoları için web arayüzlü ve kendi altyapınızda çalışan bir control plane’dir. Elchi’de xDS veya YAML’ı elle yazmak yerine listener, route, cluster ve sertifikaları tipli formlarda düzenlersiniz; Elchi her değişikliği doğrular ve Elchi agent’ının her Linux host’ta çalıştırdığı proxy’lere yayınlar. Elchi Shield (WAF), Elchi API Discovery ve Elchi GSLB eklenti ürünlerdir.',
 
     // Logos
-    logosItems: ['Kubernetes', 'Envoy', 'Grafana', 'OpenStack', 'LDAP / AD', 'Let\'s Encrypt', 'OpenRouter'],
+    logosItems: ['Kubernetes', 'Envoy', 'Grafana', 'OpenStack', 'LDAP / AD', 'Let\'s Encrypt', 'OpenAI', 'Anthropic'],
 
     // Features
     featuresH2: 'Özellik özellik Elchi.',
@@ -262,7 +262,7 @@ const STR = {
     ],
     cmpMore: 'Ayrıntılı karşılaştırmalar',
     cmpUnique: [
-      ['AI Destekli Analiz', 'Yapılandırma ve logların istek üzerine AI incelemesi; kendi AI gateway\'inizden cevaplanır, orada ölçülür.'],
+      ['AI Destekli Analiz', 'Bir kaynak ya da logları hakkında sorun, sohbete devam edin; kendi AI gateway\'inizden cevaplanır, orada ölçülür.'],
       ['Proto Tabanlı Modeller', 'Elchi’nin tipli modelleri her sürümün proto’larından gelir; editörler proxy API’sini yakından izler.'],
       ['Sürüm Yönlendirme', 'Her proxy, kendi sürümünün Elchi control plane’inden beslenir.'],
       ['Çok Kiracılılık ve Denetim', 'Projeler ekipleri ayırır; 4 katmanlı RBAC, iki faktörlü kimlik doğrulama ve her değişikliğin denetim kaydı.'],

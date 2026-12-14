@@ -132,6 +132,18 @@ When the gateway admits a keyed request, it sets `x-elchi-consumer: <consumer na
 - The **Usage** tab filters by consumer and breaks usage down by consumer; requests of gateways that require no key are grouped as **no key**. See [Usage and costs](/ai-gateway/usage-and-costs).
 - The **Request log** filters by consumer: [Request log](/ai-gateway/request-log).
 
+## A consumer for Elchi's own analyses
+
+Elchi's [AI analyses](/administration/ai-analysis) call a gateway marked **Use
+from elchi** with the key of one of its consumers, so they are keyed, limited,
+priced and logged like any other application. A consumer of its own (for
+example `elchi-analyses`) keeps their usage apart on the **Usage** tab and lets
+you cap it with a quota. Its allowlists also decide what the analyses offer:
+the model pickers list only the models this consumer may ask (the gateway would
+refuse the others with 403), and a change to the consumer applies to them at
+once. The gateway's **Use from elchi** section names the consumer its key
+belongs to.
+
 ## Delete a consumer
 
 **Delete** on the consumer's page or the delete icon in the list: `Its keys stop working on every edge with the deploy. Its usage history stays.` Every key of the consumer goes with it.

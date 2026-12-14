@@ -132,6 +132,13 @@ export const FAQ_GROUPS = [
           'Evet. Hassas veri politikası her veri tipini prompt’larda ve MCP araç argümanları ile sonuçlarında, tüm proje için ya da gateway başına işaretler veya engeller. Engellenen bir istek sağlayıcıya ulaşmadan 403 sensitive_data alır; bitemeyen bir tarama isteği geçirmek yerine reddeder. Kararlar bulunan tipleri ve sayıları kaydeder, değerleri asla.'],
       },
       {
+        doc: '/docs/administration/ai-analysis',
+        en: ['Does Elchi use an AI provider of its own for its AI analyses?',
+          'No. Its configuration and log analyses go through one of your AI gateways that you mark Use from elchi, with the key of one of its consumers: your providers, quotas, prices, request log and sensitive-data rules apply, and the usage shows on the gateway under that consumer. Secrets are redacted before anything is sent, and an analysis continues as a conversation for a day.'],
+        tr: ['Elchi AI analizleri için kendi AI sağlayıcısını mı kullanır?',
+          'Hayır. Yapılandırma ve log analizleri, Use from elchi olarak işaretlediğiniz AI gateway\'lerinizden biri üzerinden, tüketicilerinden birinin anahtarıyla gider: sağlayıcılarınız, kotalarınız, fiyatlarınız, istek kaydınız ve hassas veri kurallarınız uygulanır, kullanım gateway\'de o tüketici altında görünür. Gönderilmeden önce secret\'lar gizlenir; bir analiz bir gün boyunca sohbet olarak sürer.'],
+      },
+      {
         doc: '/docs/ai-gateway/mcp/overview',
         en: ['Can coding agents such as Claude Code use MCP tools through it?',
           'Yes. An agent connects once to /mcp on an AI listener with its consumer key and sees only the tools it was granted, across all MCP servers of the gateway. Each call is authorized, counted against the consumer’s MCP call quota and logged; the servers’ shared credentials stay in the control plane and the proxy. The listener page prints the claude mcp add line to copy.'],

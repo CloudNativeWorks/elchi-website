@@ -60,8 +60,8 @@ const STR = {
         {
           tag: 'AI analyses through your AI gateway',
           t: 'AI-Powered Analysis',
-          d: 'Mark one of your AI gateways "Use from elchi" and pick any model it serves (OpenRouter, OpenAI, Bedrock, … behind it). Ask for a review of a resource and its dependencies, or of selected logs, and get findings and patches on demand; secrets are redacted before anything leaves elchi, and usage is metered by the gateway.',
-          bullets: ['Configuration review with dependencies', 'Log analysis', 'Troubleshooting suggestions', 'Usage & cost tracking'],
+          d: 'Mark one of your AI gateways "Use from elchi" and ask about a resource and its dependencies, or about selected logs. The answer streams in as findings and patches, and the analysis continues as a conversation: ask follow-ups, of the same model or another one the gateway serves. Secrets are redacted before anything leaves elchi; the gateway keys, limits and meters every call under its consumer.',
+          bullets: ['Configuration review with dependencies', 'Log analysis', 'Follow-up questions, streamed answers', 'Metered by your gateway, any model it serves'],
         },
         {
           tag: 'Auto Endpoint Management',
@@ -179,8 +179,8 @@ const STR = {
         {
           tag: 'AI gateway üzerinden AI analizleri',
           t: 'AI Destekli Analiz',
-          d: 'AI gateway\'lerinizden birini "Use from elchi" olarak işaretleyin ve sunduğu herhangi bir modeli seçin (arkasında OpenRouter, OpenAI, Bedrock, …). Bir kaynağın ve bağımlılıklarının ya da seçtiğiniz logların incelenmesini isteyin, bulgular ve yamaları anında alın; secret\'lar elchi\'den çıkmadan önce gizlenir, kullanım gateway\'de ölçülür.',
-          bullets: ['Bağımlılıklarla yapılandırma incelemesi', 'Log analizi', 'Sorun giderme önerileri', 'Kullanım ve maliyet takibi'],
+          d: 'AI gateway\'lerinizden birini "Use from elchi" olarak işaretleyin; bir kaynak ve bağımlılıkları ya da seçtiğiniz loglar hakkında soru sorun. Cevap, bulgular ve yamalar olarak akarak gelir; analiz bir sohbet olarak sürer: aynı modele ya da gateway\'in sunduğu başka bir modele takip soruları sorun. Secret\'lar elchi\'den çıkmadan önce gizlenir; gateway her çağrıyı tüketicisinin anahtarı, sınırları ve ölçümüyle karşılar.',
+          bullets: ['Bağımlılıklarla yapılandırma incelemesi', 'Log analizi', 'Takip soruları, akan cevaplar', 'Gateway\'inizde ölçülür, sunduğu her model'],
         },
         {
           tag: 'Otomatik Endpoint Yönetimi',

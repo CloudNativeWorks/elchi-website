@@ -435,7 +435,7 @@ function RequestFlow() {
   );
 }
 
-const INTEGRATIONS = ['Kubernetes', 'Docker', 'Envoy', 'Grafana', 'Prometheus', 'OpenStack', 'OpenRouter', 'LDAP / AD', 'Syslog', 'ELK Stack', 'Let\'s Encrypt', 'Google Trust Services'];
+const INTEGRATIONS = ['Kubernetes', 'Docker', 'Envoy', 'Grafana', 'Prometheus', 'OpenStack', 'OpenAI', 'Anthropic', 'AWS Bedrock', 'LDAP / AD', 'Syslog', 'ELK Stack', 'Let\'s Encrypt', 'Google Trust Services'];
 
 function Integrations() {
   const t = STR[getLocale()].integrations;
