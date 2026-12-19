@@ -7,6 +7,8 @@ sidebar_position: 4
 
 Every variant tag in `--backend-version` is a full release-asset name (`elchi-vX.Y.Z-vA.B.C-envoyP.Q.R`), downloaded from the public [elchi-archive releases](https://github.com/CloudNativeWorks/elchi-archive/releases) — the binaries are mirrored there from the private `elchi-backend` repo by the `build-elchi-backend` workflow. Multiple variants are comma-separated and each gets its own systemd template unit + `/etc/elchi/<variant>/` config dir + `/var/lib/elchi/<variant>/` HOME dir.
 
+Every backend key, its default and how this installer sets it: [Backend configuration reference](/administration/configuration-reference).
+
 ## Topology & SSH
 
 | Flag | Description | Default |
@@ -24,11 +26,11 @@ Every variant tag in `--backend-version` is a full release-asset name (`elchi-vX
 
 | Flag | Description | Default |
 |---|---|---|
-| `--backend-version=<csv>` | One or more variant tags (release-asset basenames). Each variant runs side-by-side. Alias: `--backend-variants=`. | elchi-v1.6.22-v0.14.0-envoy1.39.3 |
-| `--ui-version=<vX.Y.Z>` | UI bundle version (`elchi-dist-vX.Y.Z.tar.gz`). Mirrored to the public elchi-archive releases by the build-elchi-ui workflow. | v1.5.38 |
-| `--envoy-version=<vX.Y.Z>` | Front-door Envoy proxy binary version. | v1.39.3 |
+| `--backend-version=<csv>` | One or more variant tags (release-asset basenames). Each variant runs side-by-side. Alias: `--backend-variants=`. | elchi-v1.10.4-v0.15.0-envoy1.39.4 |
+| `--ui-version=<vX.Y.Z>` | UI bundle version (`elchi-dist-vX.Y.Z.tar.gz`). Mirrored to the public elchi-archive releases by the build-elchi-ui workflow. | v1.9.4 |
+| `--envoy-version=<vX.Y.Z>` | Front-door Envoy proxy binary version. | v1.39.4 |
 | `--coredns-version=<vX.Y.Z>` | Custom CoreDNS-with-elchi-plugin version (used only when GSLB is enabled). | v0.1.4 |
-| `--collector-version=<vX.Y.Z>` | elchi-collector binary version (ALS gRPC sink → ClickHouse / Mongo). Mirrored to the public elchi-archive releases by the build-elchi-collector workflow. | v0.1.15 |
+| `--collector-version=<vX.Y.Z>` | elchi-collector binary version (ALS gRPC sink → ClickHouse / Mongo). Mirrored to the public elchi-archive releases by the build-elchi-collector workflow. | v0.2.0 |
 | `--no-collector` | Skip the elchi-collector install entirely (cluster runs without ALS ingestion; envoy data-plane logs are not captured). | — |
 
 ## Backend instance count per node

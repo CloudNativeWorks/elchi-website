@@ -107,16 +107,24 @@ The port is guarded in **both directions**:
 
 | | Plain Linux (installer rule) | Elchi OS |
 |---|---|---|
-| Who may **connect** to 10088 | Only processes running as the gateway's user `elchi`. Everyone else gets `reject with tcp reset`. | Only the gateway service's own processes, matched by its **cgroup** (`system.slice/elchi-ai-gateway.service`), not by user. The WAF and the agent also run as `elchi` and cannot connect. Everyone else gets a reset. |
+| Who may **connect** to 10088 | Only the gateway service's own processes, matched by its **cgroup** (`system.slice/elchi-ai-gateway.service`), not by user. The WAF and the agent also run as `elchi` and cannot connect. Everyone else gets `reject with tcp reset`. | The same. |
 | Who may **answer** from 10088 | Only Envoy's user (`--envoy-user`, default `envoyuser`). SYN-ACKs from any other socket are dropped. | Only `envoyuser`. Other SYN-ACKs are dropped. |
-| When the connect rule exists | Always, from the table | Added by `elchi-ai-gateway-guard open` at each gateway start, removed by `… closed` at each stop. While the gateway is stopped, nobody can connect. |
+| When the connect rule exists | Added by `/etc/elchi/bin/elchi-ai-gateway-guard open` at each gateway start, removed by `… closed` at each stop. While the gateway is stopped, nobody can connect. | Added by `elchi-ai-gateway-guard open` at each gateway start, removed by `… closed` at each stop. |
 
-The installer's output rules, written with numeric user ids:
+The connect rule is added at each start because nft turns a cgroup path into the cgroup's inode when the rule is loaded, and systemd makes the service's cgroup anew on every start.
+
+A cgroup match needs cgroup v2, nft 0.9.7 or later and kernel 5.13 or later (Ubuntu 22.04, Debian 12 and RHEL 9 have them). Where one is missing, the guard opens the egress to the gateway's user instead, and the WAF and the agent share that user. It logs a warning saying so: `journalctl -t elchi-ai-gateway-guard`.
+
+The installer's table, written with numeric user ids. The guard inserts the accept rule into `mcp_egress` while the gateway runs:
 
 ```nft
+chain mcp_egress {
+  socket cgroupv2 level 2 "system.slice/elchi-ai-gateway.service" accept   # inserted by the guard
+  meta l4proto tcp reject with tcp reset
+}
 chain output {
   type filter hook output priority -10; policy accept;
-  ip daddr 127.0.0.1 tcp dport 10088 meta skuid != <elchi-uid> reject with tcp reset
+  ip daddr 127.0.0.1 tcp dport 10088 jump mcp_egress
   ip saddr 127.0.0.1 tcp sport 10088 meta skuid <envoy-uid> accept
   ip saddr 127.0.0.1 tcp sport 10088 tcp flags & (syn | ack) == syn | ack drop
   ip saddr 127.0.0.1 tcp sport 10088 meta skuid != <envoy-uid> drop

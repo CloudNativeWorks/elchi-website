@@ -36,7 +36,7 @@ Matching follows these rules:
 
 ### Limits
 
-- **Every endpoint of a cluster disabled.** If you disable all of a cluster's endpoints, Envoy enters **panic mode** and keeps sending traffic to them. It answers 503 instead when the cluster sets `common_lb_config.healthy_panic_threshold: 0` or `zone_aware_lb_config.fail_traffic_on_panic: true`. The [preview](#preview-a-change) of a disable says which, in `empty_clusters`.
+- **Every endpoint of a cluster disabled.** If you disable all of a cluster's endpoints, the cluster answers **503** (`no_healthy_upstream`, response flag `UH`). Envoy would otherwise enter panic mode and keep sending traffic to the disabled hosts, so while the disable stands the control plane serves that cluster with panic mode off (`common_lb_config.healthy_panic_threshold: 0`). The saved cluster does not change; enabling an endpoint gives the cluster its own setting back. The [preview](#preview-a-change) of a disable lists these clusters in `empty_clusters`.
 - **Bootstrap clusters.** A cluster that a bootstrap carries in `static_resources` is read by Envoy at start, not over xDS, so a disable does not reach it there. The usage names such bootstraps in `bootstraps`.
 - **Dynamic forward proxy and ORIGINAL_DST.** Their upstreams are not `lb_endpoints`, so they are not affected.
 
@@ -159,7 +159,7 @@ Every control plane serving the project's proxies must run an elchi release with
 | `usages` | Where the endpoint is used (as above). |
 | `listeners` | The listeners, per Envoy version, whose configuration is pushed again. |
 | `incomplete` | Part of the walk to the listeners could not be read; some may be missing. |
-| `empty_clusters` | For a disable: clusters it leaves without an endpoint to balance to. `outcome` is `panic_traffic_continues` (Envoy's panic mode keeps sending traffic) or `no_healthy_upstream` (it answers 503). |
+| `empty_clusters` | For a disable: clusters it leaves without an endpoint to balance to. `outcome` is `no_healthy_upstream`: they answer 503 while the disable stands. (`panic_traffic_continues`, returned by earlier versions, is no longer used.) |
 | `pending_changes` | Saved, unpublished resources the push would also take live, per Envoy version. |
 | `pending_unknown` | Whether other saved changes go live could not be told. The change is then refused like one with pending changes, unless you send `allow_pending_changes`. |
 

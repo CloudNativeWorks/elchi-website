@@ -17,11 +17,12 @@ Settings is a set of tabs, each an entry point to one management area. Most map 
 | **Users** | Create/manage users, roles, and base projects. Hidden when the UI runs in demo mode. | [Authentication & Access](/administration/auth-and-access#roles-rbac) |
 | **Groups** | Group membership for resource permissions. | [Authentication & Access](/administration/auth-and-access) |
 | **Projects** | The tenancy boundary — create/manage projects and members (Owner-only). | [Authentication & Access](/administration/auth-and-access#projects) |
-| **Tokens** | API/client tokens and the per-project discovery token. | [Authentication & Access](/administration/auth-and-access#tokens) |
+| **Tokens** | API/client tokens, the per-project discovery token, and project API tokens for the automation API. | [Authentication & Access](/administration/auth-and-access#tokens) · [Automation API tokens](../automation-api/tokens.md) |
 | **Clouds** | OpenStack cloud registration. | [Cloud & OpenStack](/administration/cloud-openstack) |
 | **LDAP** | Directory (LDAP/AD) login configuration, per project. | [Authentication & Access](/administration/auth-and-access#ldap--active-directory) |
 | **GSLB** | GSLB zone defaults and the DNS zone secret. | [GSLB Nodes & CoreDNS](/gslb/nodes-coredns) |
 | **API Discovery** | Runtime config for the discovery collector. | [API Discovery](/api-discovery/overview) |
+| **Edge Configuration** | The process config files of the project's edges (shield, AI gateway, the agent): which keys the project sets, and what each edge has. | [Edge Configuration](/administration/edge-configuration) |
 | **Audit Forwarding** | Forward the audit trail to a SIEM over syslog. | [Audit & Syslog Forwarding](/observability/audit-and-syslog) |
 | **License** | License activation and status. | [Licensing](/administration/licensing) |
 | **Maintenance** | Backup/restore and maintenance tooling. | [Backup & Restore](/administration/backup-restore) |

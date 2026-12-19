@@ -1,5 +1,5 @@
 ---
-title: "Run Multiple Envoy Versions, Zero-Downtime Upgrades"
+title: "Run Several Envoy Versions, Zero-Downtime Upgrades"
 description: "Run several Envoy versions side by side with one Elchi control plane per version, then upgrade listeners by hot restart without dropping connections."
 sidebar_position: 3
 tags: [guide]

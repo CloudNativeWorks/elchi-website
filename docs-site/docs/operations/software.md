@@ -1,7 +1,7 @@
 ---
-title: "Software: Update Envoy, the Agent, the WAF and the AI Gateway Across Clients"
+title: "Software: Update Envoy, Agent, WAF, AI Gateway"
 sidebar_label: "Software"
-description: One page to move Envoy, elchi-client, elchi-shield and elchi-ai-gateway to a version on selected clients — Elchi OS and plain Linux alike — one at a time or several in parallel, with stop on failure and automatic put-back.
+description: "Move Envoy, elchi-client, elchi-shield and elchi-ai-gateway to a version on selected clients, one by one or in parallel, with stop on failure and put-back."
 sidebar_position: 3.5
 tags: [operations]
 ---

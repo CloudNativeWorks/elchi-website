@@ -21,7 +21,7 @@ The `elchi-stack` chart starts from safe defaults: it ships no built-in password
 
 Since chart 2.0.0 every credential lives in one Secret, `elchi-stack-secrets`, and the chart generates any value you leave empty: the JWT secret (48 characters), the MongoDB and ClickHouse passwords (32), the collector hash salt (48), the GSLB secret (48) and the Grafana password (24). The Secret is kept on `helm upgrade` and on `helm uninstall`, so nothing rotates by accident. The full resolution order is in [Credentials](/installation/helm-platform/configuration#credentials).
 
-The JWT secret (`global.jwt.secret`) signs the session and API tokens the controller issues and derives the key that protects the license. Changing it logs every user out and invalidates the license key derivation, so set it once. To supply your own, generate a random value and pass it at install time:
+The JWT secret (`global.jwt.secret`) signs the session and API tokens the controller issues, and it also seals the licence key, ACME account keys and DNS credentials, and HA pair heartbeat keys (the full list is in the [configuration reference](/administration/configuration-reference#sessions-and-the-jwt-secret)). Changing it logs every user out and leaves everything it sealed unreadable, so set it once. To rotate it, re-encrypt with `elchi-backend elchi-reencrypt` before you `helm upgrade` with the new value: see [Rotate `ELCHI_JWT_SECRET` safely](/administration/configuration-reference#rotate-the-jwt-secret). To supply your own, generate a random value and pass it at install time:
 
 ```bash
 JWT_SECRET=$(openssl rand -base64 32)   # 44 characters

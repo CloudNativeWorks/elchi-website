@@ -1,6 +1,6 @@
 ---
 title: "Personal Tokens for MCP Servers"
-description: "Let each user reach an MCP server with their own token through the AI gateway: the x-elchi-mcp-token headers, the server's token header, and what happens when the token is missing."
+description: "Let each user reach an MCP server with their own token through the AI gateway: the x-elchi-mcp-token headers, the server's header, and a missing token."
 sidebar_position: 4
 tags: [ai-gateway, mcp]
 ---

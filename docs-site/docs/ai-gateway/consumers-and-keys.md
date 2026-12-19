@@ -42,7 +42,7 @@ When no gateway requires a key yet, the **Access** section says `No gateway requ
 | Listed as | Its prefix: `sk-elchi-` and the next 4 characters (`sk-elchi-AbCd…`), with when and by whom it was created. |
 | Several keys | A consumer may have any number of keys. Rotate without downtime: create a new key, move the application to it, revoke the old one. |
 | One owner | A key belongs to one consumer. |
-| Revoke | The delete icon next to a key, then **Revoke**. The edges refuse it (**401**) once the configuration without it is deployed. A revoked key cannot be restored. |
+| Revoke | The delete icon next to a key, then **Revoke**. The edges refuse it (**401**) once the configuration without it is deployed. A revoked key cannot be restored, not even by restoring an older backup: the import leaves it out and says so. |
 
 A project's whole configuration (every consumer's key hashes included) must fit in 3 MiB on the edge; a save that makes it larger is refused with `the configuration is N bytes and an edge takes at most … : fewer consumers, keys or gateways`.
 

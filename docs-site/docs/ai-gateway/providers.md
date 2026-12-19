@@ -1,7 +1,7 @@
 ---
 title: "AI Gateway Providers"
 sidebar_label: "Providers"
-description: Every provider type the AI gateway accepts, its credential, endpoint and defaults, a client's own provider key, request changes, model lists, checks and provider status.
+description: "Every provider type the AI gateway accepts: credentials, endpoints and defaults, a client's own key, request changes, model lists, checks and status."
 sidebar_position: 4
 tags: [ai-gateway, providers, llm]
 ---
@@ -178,13 +178,13 @@ curl https://llm.example.com/v1/chat/completions \
 
 ## Model lists, Check now and Try
 
-These three actions run **on the control plane**, with the stored credential, for `openai` and `anthropic` providers only. Only Owners and Admins can run them.
+These three actions run **on the control plane**, with the stored credential and the provider's own headers (**Headers**, for example a proxy's token), for `openai` and `anthropic` providers only. Only Owners and Admins can run them.
 
 | Action | Where | What it calls | Cost |
 |---|---|---|---|
 | Model suggestions | the gateway form's model name field | `GET /<prefix>/models` (`/v1/models` for `anthropic`) | no tokens |
 | **Check now** | the provider's page, **Status** section | the same model list | no tokens |
-| **Try** | next to a model name in the gateway form | one chat request (`/<prefix>/chat/completions`, or `/v1/messages` for `anthropic`) with `max_tokens: 16` and the prompt `ping` | a few tokens |
+| **Try** | next to a model name in the gateway form | one chat request (`/<prefix>/chat/completions`, or `/v1/messages` for `anthropic`) with `max_tokens: 16` and the prompt `ping`. A model that refuses `max_tokens` (OpenAI's o-series, gpt-5) is asked once more with `max_completion_tokens: 16` | a few tokens |
 
 What they show:
 

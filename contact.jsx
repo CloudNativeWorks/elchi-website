@@ -73,7 +73,7 @@ const STR = {
       steps: [
         {
           h: 'Tell us about your fleet',
-          p: 'Roughly how many hosts run Envoy, whether they are VMs, Kubernetes or both, which Envoy versions you use, and which add-ons you are looking at: API Security (Shield), API Discovery or GSLB.',
+          p: 'Roughly how many hosts run Envoy, whether they are VMs, Kubernetes or both, which Envoy versions you use, and which add-ons you are looking at: API Security (Shield), AI Gateway, API Discovery or GSLB.',
         },
         {
           h: 'We reply by e-mail',
@@ -136,7 +136,7 @@ const STR = {
       steps: [
         {
           h: 'Filonuzu anlatın',
-          p: 'Yaklaşık kaç sunucuda Envoy çalıştığını, bunların VM mi Kubernetes mi (ya da ikisi) olduğunu, hangi Envoy sürümlerini kullandığınızı ve hangi ek ürünlerle ilgilendiğinizi yazın: API Security (Shield), API Discovery veya GSLB.',
+          p: 'Yaklaşık kaç sunucuda Envoy çalıştığını, bunların VM mi Kubernetes mi (ya da ikisi) olduğunu, hangi Envoy sürümlerini kullandığınızı ve hangi ek ürünlerle ilgilendiğinizi yazın: API Security (Shield), AI Gateway, API Discovery veya GSLB.',
         },
         {
           h: 'E-posta ile cevap veririz',

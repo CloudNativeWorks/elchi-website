@@ -33,7 +33,24 @@ Runs in the `fast_pre_checks` stage at the header phase — no body buffering.
 | `forbidden` | string[] | empty | Header names that cause a **block** when present. |
 | `required` | string[] | empty | Header names that cause a **block** when absent. |
 | `max_header_value_bytes` | int64 | `0` (off) | Cap on a single header value's size; `0` disables. Falls back to the policy-level `max_header_bytes` (default `8192`) when unset here. |
-| `enforce_valid_host` | bool | `false` | Block requests with a missing/invalid Host/authority. |
+| `enforce_valid_host` | bool | `false` | Block requests with an empty Host/authority. Envoy forwards an empty `Host:` (a request with no Host line at all it answers 400 itself). An empty host matches no host-bound domain, so set this on a catch-all (`"*"`) domain for it to judge such requests. |
+
+### Host integrity (always on)
+
+A request whose host is not one host is refused with `403`, rule
+`header.host_mismatch`, before the policy is resolved — in every mode
+(`block`, `detect`, `shadow`, `off`) and for a host no policy covers:
+
+- **two Host lines**: Envoy folds them into one comma-separated Host
+  (`api.example.com,other.example.com`) and forwards that. No host-bound
+  policy matches such a value, so before elchi-shield v1.6.0 the request went
+  through uninspected while the backend could act on the first host;
+- **`:authority` and `Host` naming different hosts** (before v1.6.0 this was
+  enforced only under a policy in `block` mode).
+
+A request in absolute form (`GET http://other.example.com/...`) is consistent:
+Envoy makes that host the authority, and the shield judges the host the
+backend receives.
 
 ### `checks.body`
 
@@ -73,8 +90,8 @@ Valid values:
 | `sensitive_data` | the `detect_sensitive_data` body hook |
 
 :::warning[Structural protections are not skippable]
-The body **truncation guard**, the content **decode** stage, and the process-wide
-body-memory **budget** are structural — they always run and honor no
+The host integrity gate, the body **truncation guard**, the content **decode**
+stage, and the process-wide body-memory **budget** are structural — they always run and honor no
 `skip_checks` entry. Only the six named built-in checks above can be exempted.
 See [Body Inspection & Limits](/shield/policies/body-inspection).
 :::

@@ -26,7 +26,7 @@ const STR = {
           name: 'Free tier',
           kind: 'No license needed',
           blurb: 'What an install runs before any license is activated. Enough to evaluate the platform end to end.',
-          list: ['Elchi Core with one managed client (edge node)', 'Every Core feature: all Envoy resource types, xDS, several Envoy versions, draft/save/publish, the edge agent, RBAC, observability, ACME certificates', 'No activation and no license API access needed'],
+          list: ['Elchi Core with one managed client (edge node)', 'Every Core feature: all Envoy resource types, xDS, several Envoy versions, draft/save/publish, the edge agent, RBAC, observability, ACME certificates', 'AI analyses, the page assistant and fault triage need the AI Gateway add-on: they run through an AI Gateway marked “Use from elchi” and the LLM provider behind it', 'No activation and no license API access needed'],
           cta: 'Install with the quickstart',
           href: '/docs/getting-started/quickstart',
         },
@@ -44,7 +44,7 @@ const STR = {
           name: 'Core + add-ons',
           kind: 'Licensed per product',
           blurb: 'Elchi Core plus any of the add-on products, each licensed individually on top of it.',
-          list: ['API Security: Shield, the ext_proc sidecar with its built-in WAF', 'API Discovery: the API inventory built from Envoy access logs', 'GSLB: health-checked DNS for Envoy edges'],
+          list: ['API Security: Shield, the ext_proc sidecar with its built-in WAF', 'AI Gateway: the LLM and MCP gateway on your Envoy edges', 'API Discovery: the API inventory built from Envoy access logs', 'GSLB: health-checked DNS for Envoy edges'],
           cta: 'Ask for a quote',
           contact: true,
         },
@@ -105,7 +105,7 @@ const STR = {
           name: 'Ücretsiz seviye',
           kind: 'Lisans gerekmez',
           blurb: 'Bir kurulumun, herhangi bir lisans etkinleştirilmeden önce çalıştırdığı seviye. Platformu uçtan uca denemek için yeterlidir.',
-          list: ['Bir yönetilen client (edge node) ile Elchi Core', 'Core’un tüm özellikleri: tüm Envoy kaynak tipleri, xDS, birden çok Envoy sürümü, taslak/kaydet/yayınla, edge agent, RBAC, gözlemlenebilirlik, ACME sertifikaları', 'Etkinleştirme ya da lisans API erişimi gerekmez'],
+          list: ['Bir yönetilen client (edge node) ile Elchi Core', 'Core’un tüm özellikleri: tüm Envoy kaynak tipleri, xDS, birden çok Envoy sürümü, taslak/kaydet/yayınla, edge agent, RBAC, gözlemlenebilirlik, ACME sertifikaları', 'AI analizleri, sayfa asistanı ve arıza analizi AI Gateway eklentisini gerektirir: “Use from elchi” işaretli bir AI Gateway ve arkasındaki LLM sağlayıcısı üzerinden çalışır', 'Etkinleştirme ya da lisans API erişimi gerekmez'],
           cta: 'Quickstart ile kurun',
           href: '/docs/getting-started/quickstart',
         },
@@ -123,7 +123,7 @@ const STR = {
           name: 'Core + eklentiler',
           kind: 'Ürün başına lisanslanır',
           blurb: 'Elchi Core ve üzerine ayrı ayrı lisanslanan eklenti ürünlerden istedikleriniz.',
-          list: ['API Security: yerleşik WAF’ıyla ext_proc sidecar’ı Shield', 'API Discovery: Envoy access log’larından oluşturulan API envanteri', 'GSLB: Envoy edge’leri için sağlık kontrollü DNS'],
+          list: ['API Security: yerleşik WAF’ıyla ext_proc sidecar’ı Shield', 'AI Gateway: Envoy edge’lerinizde LLM ve MCP gateway’i', 'API Discovery: Envoy access log’larından oluşturulan API envanteri', 'GSLB: Envoy edge’leri için sağlık kontrollü DNS'],
           cta: 'Teklif isteyin',
           contact: true,
         },
@@ -171,7 +171,7 @@ const STR = {
 };
 
 const ADDONS = ['api-security', 'ai-gateway', 'api-discovery', 'gslb'];
-// One colour, one meaning (see product.jsx): Shield = coral, Discovery = flow, GSLB = moss.
+// One colour, one meaning (see product.jsx): Shield = coral, AI Gateway = ochre, Discovery = flow, GSLB = moss.
 const PF_TONE = { 'api-security': 'coral', 'ai-gateway': 'ochre', 'api-discovery': 'flow', gslb: 'moss' };
 const noArrow = (s) => s.replace(/\s*→$/, '');
 

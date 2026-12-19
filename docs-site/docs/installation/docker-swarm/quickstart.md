@@ -1,5 +1,5 @@
 ---
-title: "Docker Swarm Quick Start for the Elchi Control Plane"
+title: "Docker Swarm Quick Start for Elchi"
 sidebar_label: "Docker Swarm: Quick Start"
 description: Bring the Elchi control plane up on Docker Swarm with one command — the bootstrap one-liner, what it does, and how to inspect a dry run.
 sidebar_position: 2
@@ -51,7 +51,7 @@ The installer prints the access URLs and the Grafana credentials, for example:
   Grafana:      https://<main-address>/grafana/   (user: admin, pass: elchi-XXXXXXXX)
   Backend API:  https://<main-address>/  (envoy edge :443)
   GSLB zone:    elchi.local
-  Variants:     v1.6.22-v0.14.0-envoy1.39.3
+  Variants:     v1.10.4-v0.15.0-envoy1.39.4
   Manage:       docker stack services elchi
   Teardown:     deploy/docker/uninstall.sh
 └────────────────────────────────────────────────────────

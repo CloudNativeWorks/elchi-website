@@ -1,6 +1,6 @@
 ---
 title: "MCP Through the AI Gateway"
-description: "How Elchi AI Gateway serves MCP servers' tools to agents at /mcp on an AI listener: one connection per agent, per-consumer grants and call quotas, credentials kept in the control plane and the proxy, a call log and a sensitive-data scan."
+description: "Elchi AI Gateway serves MCP tools to agents at /mcp: one connection per agent, per-consumer grants and quotas, central credentials, a call log and a scan."
 sidebar_position: 1
 tags: [ai-gateway, mcp]
 ---

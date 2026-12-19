@@ -37,7 +37,7 @@ const STR = {
       eyebrow: 'ADVANCED FEATURES',
       title1: 'Which add-ons and integrations',
       title2: 'extend it?',
-      subtitle: 'API security and API inventory in or beside the request path, a gateway for LLM and MCP traffic, AI-assisted review, Kubernetes endpoint sync, ACME certificates and DNS-based GSLB.',
+      subtitle: 'API security and API inventory in or beside the request path, a gateway for LLM and MCP traffic, AI analyses and a page assistant that drafts changes and investigates faults, Kubernetes endpoint sync, ACME certificates and DNS-based GSLB.',
       items: [
         {
           tag: 'API Security Inventory',
@@ -64,6 +64,12 @@ const STR = {
           bullets: ['Configuration review with dependencies', 'Log analysis', 'Follow-up questions, streamed answers', 'Metered by your gateway, any model it serves'],
         },
         {
+          tag: 'Page assistant, builds & fault triage',
+          t: 'AI Assistant & Fault Triage',
+          d: 'An assistant next to every page (⌘J) answers about what you are looking at and proposes changes; they open as unsaved drafts in the editor or the page’s own dialog, for you to review and save. Ask it to build a listener stack or an upstream: Elchi composes every resource itself, shows a review and runs the build as a job when you submit it. Ask why 5xx rose: Elchi reads the evidence itself (when the rise began, recent changes, NACKs, live hosts, access-log flags), ranks the change that fits and opens its previous version as a draft. Elchi never saves, publishes or activates anything for it.',
+          bullets: ['Answers and drafts on every page', 'Builds run as jobs after your review', 'Fault triage from metrics, changes, NACKs & logs', 'Through your AI gateway marked Use from elchi'],
+        },
+        {
           tag: 'Auto Endpoint Management',
           t: 'Kubernetes Discovery',
           d: 'An in-cluster discovery agent reports your Kubernetes nodes, and Elchi keeps Endpoint resources in sync with the node IPs (NodePort-style), across several clusters.',
@@ -72,8 +78,8 @@ const STR = {
         {
           tag: 'Automated SSL/TLS',
           t: 'ACME Certificate Management',
-          d: 'Automated certificate lifecycle management with ACME protocol support for Let\'s Encrypt and Google Trust Services. DNS-01 challenge verification with auto-renewal.',
-          bullets: ['Let\'s Encrypt integration', 'Google Trust Services', 'DNS provider management', 'Automatic renewal'],
+          d: 'Automated certificate lifecycle management over ACME from Let\'s Encrypt, Google Trust Services, ZeroSSL or Buypass. DNS-01 challenge verification with auto-renewal.',
+          bullets: ['Let\'s Encrypt & Buypass', 'Google Trust Services & ZeroSSL (EAB)', 'DNS provider management', 'Automatic renewal'],
         },
         {
           tag: 'DNS-Based Traffic Management',
@@ -97,17 +103,20 @@ const STR = {
         { t: 'Log Management', d: 'Search a listener\'s Envoy and access logs on the proxy hosts by time range, with a histogram, field filters and exact paging.', list: ['Time-range search','Histogram','Field filters','Exact paging'] },
         { t: 'Backup & Restore', d: 'Export a project\'s configuration, services and certificates to one JSON file, validate it, and import it into the same or another installation.', list: ['Project-scoped export','Validation before import','Dependency-aware restore','Version cleanup tools'] },
         { t: 'Version Upgrade', d: 'Move a listener and the resources it depends on from one Envoy version to another, then cut over with a hot restart.', list: ['Dependency-aware cloning','Target client version check','Hot-restart cut-over','Zero dropped requests'] },
+        { t: 'Software Rollouts', d: 'Move Envoy, the agent, Shield and the AI gateway to a version the release archive offers, on the clients you pick, from one page. Each client checks the release signature and checksum itself, an HA pair installs its standby first, and a binary that does not stay up is replaced by the previous one.', list: ['Envoy, agent, WAF & AI gateway','1–25 clients at a time, stop on failure','HA pairs: standby first','Rolled back if it does not stay up'] },
         { t: 'Log Export', d: 'Ship logs to external systems with Filebeat (Elasticsearch or Logstash) or rsyslog, configured per client from the UI.', list: ['Syslog integration','Elasticsearch & Logstash output','Centralized logging','Audit log forwarding'] },
         { t: 'Metrics Visualization', d: 'View Envoy metrics on the platform and through Grafana. Charts compare against an hour, a day or a week ago, and each chart downloads as CSV or PNG.', list: ['Built-in dashboards','Grafana integration','Period comparison','CSV / PNG export'] },
         { t: 'LDAP Authentication', d: 'Sign users in against your LDAP or Active Directory, with TLS to the directory server.', list: ['LDAP integration','Active Directory support','Centralized auth','TLS-secured LDAP'] },
-        { t: 'ACME Certificates', d: 'Automated certificate lifecycle management with ACME protocol support for Let\'s Encrypt and Google Trust Services with DNS-01 challenge.', list: ['Let\'s Encrypt integration','Google Trust Services','DNS provider management','Automatic renewal'] },
+        { t: 'ACME Certificates', d: 'Automated certificate lifecycle management over ACME from Let\'s Encrypt, Google Trust Services, ZeroSSL or Buypass, with the DNS-01 challenge.', list: ['Let\'s Encrypt & Buypass','Google Trust Services & ZeroSSL (EAB)','DNS provider management','Automatic renewal'] },
         { t: 'API Discovery & Inventory', d: 'Continuously discover every API your proxies expose, score each endpoint for threat and exposure, and catch drift, missing auth, and PII leaks before they become incidents.', list: ['Two-axis risk scoring','Drift & baseline snapshots','PII & consumer analytics','OpenAPI spec coverage & export'] },
         { t: 'Threat Intelligence & GeoIP', d: 'Enrich traffic analytics with reputation feeds and GeoIP databases. Flag malicious sources and resolve clients to country, ASN, and geography across dashboards.', list: ['Custom threat feeds','GeoIP / ASN resolution','Bot & scanner detection','Reputation-based flags'] },
         { t: 'Background Job Engine', d: 'Long-running operations run asynchronously, each with its phase and logs. Track snapshot updates, Shield policy rollout, ACME verification, and version upgrades with retry support.', list: ['Async job tracking','Live phase & logs','Stuck-job detection','One-click retry'] },
         { t: 'Two-Factor Authentication', d: 'TOTP-based multi-factor authentication with QR enrollment and backup codes. Admins can enforce 2FA and reset it for locked-out users.', list: ['TOTP / authenticator apps','Backup codes','Admin reset & enforcement','Per-user enrollment'] },
         { t: 'Edge HA Pairs', d: 'Pair two Elchi OS appliances so they share VIPs active/passive. The boxes elect the active member themselves, the standby runs the same Envoys warm, and a failed active is replaced in about two seconds on plain L2 (over BGP, with BFD on the neighbours).', list: ['Active/passive VIP failover','Planned failover in ~50 ms','Maintenance mode & standby-first upgrades','Floating next-hops, BGP & BFD'] },
+        { t: 'Edge Configuration', d: 'Manage the config files of Shield, the AI gateway and the agent on every edge, key by key: what the project sets, what each edge actually holds, and which edges drifted or refused a version. A push updates one edge at a time and puts the previous file back on an edge that does not come up.', list: ['Project & per-client values','Fleet states: up to date, changed on the box, refused','Security-weakening values flagged','One edge at a time, with rollback'] },
         { t: 'Registry HA & Topology', d: 'Run multiple controllers and control-planes that share one MongoDB, with leader election for scheduled work and a live topology view. Standby nodes hydrate from registry snapshots.', list: ['Instance monitoring','Leader election status','Multi-controller HA','Stale instance cleanup'] },
         { t: 'Live Traffic View', d: 'Watch a listener as it runs. Requests sampled from the access log flow from the clients through connection managers, domains, routes and clusters to the endpoints — each placed where Envoy ended it — with rates, p99 and 5xx origin from metrics every 5 seconds.', list: ['Sampled requests, played in order','Per-node rates & latency','Shield blocks & 5xx origin','Side panel linking to Logs'] },
+        { t: 'Endpoint Control & Blue/Green', d: 'Disable an upstream IP or hostname everywhere it is used, on every Envoy version, and enable it again; the dialog first shows every place and listener it reaches. Switch an EDS cluster to another endpoints resource, and back, for a blue/green release. A cluster left with no endpoint answers 503 instead of falling back to the drained hosts.', list: ['Drain by IP or hostname, per port','Emptied clusters answer 503','Blue/green switch & switch back','Same actions in the automation API'] },
         { t: 'Reports', d: 'Answers about the whole project in one place: what needs a look first, which listener serves which domain and where it goes, TLS and Shield coverage per filter chain, unused resources, the fleet and recent changes.', list: ['Problems, worst first','Traffic map & domains','Security & certificates','CSV / JSON export'] },
       ],
     },
@@ -119,7 +128,7 @@ const STR = {
       items: [
         'Complete Audit Trail & Syslog Forwarding',
         'Configurable Data Retention',
-        'Traffic Metadata Only, No Request Bodies',
+        'API Discovery: Traffic Metadata Only, No Bodies',
         'Encrypted ACME & DNS-Provider Credentials',
         'Role-Based Access Control',
         'Enforceable Two-Factor Authentication',
@@ -131,7 +140,7 @@ const STR = {
       eyebrow: 'ÖZELLİKLER',
       title1: 'Elchi özellikleri,',
       title2: "xDS'ten WAF'a.",
-      subtitle: 'Elchi Core ve eklentilerinin yaptıkları, alanlara göre: Envoy yapılandırması, trafiğin korunması ve gözlemlenmesi, filonun işletilmesi. Her madde onu anlatan doküman sayfasına bağlanır.',
+      subtitle: 'Elchi Core ve eklentilerinin yaptıkları, alanlara göre: Envoy yapılandırması, trafiğin korunması ve gözlemlenmesi, filonun işletilmesi. Her madde onu anlatan doküman sayfasına bağlanır; dokümanlar İngilizcedir.',
       btnDemo: 'Başlayın →',
       btnArch: 'Mimariyi inceleyin',
     },
@@ -156,7 +165,7 @@ const STR = {
       eyebrow: 'GELİŞMİŞ ÖZELLİKLER',
       title1: 'Hangi eklentiler ve entegrasyonlar',
       title2: 'onu genişletir?',
-      subtitle: 'İstek yolunda ya da yanında API güvenliği ve API envanteri, LLM ve MCP trafiği için bir gateway, AI destekli inceleme, Kubernetes endpoint senkronu, ACME sertifikaları ve DNS tabanlı GSLB.',
+      subtitle: 'İstek yolunda ya da yanında API güvenliği ve API envanteri, LLM ve MCP trafiği için bir gateway, AI analizleri ve değişiklik taslağı hazırlayıp arızaları inceleyen bir sayfa asistanı, Kubernetes endpoint senkronu, ACME sertifikaları ve DNS tabanlı GSLB.',
       items: [
         {
           tag: 'API Güvenlik Envanteri',
@@ -183,6 +192,12 @@ const STR = {
           bullets: ['Bağımlılıklarla yapılandırma incelemesi', 'Log analizi', 'Takip soruları, akan cevaplar', 'Gateway\'inizde ölçülür, sunduğu her model'],
         },
         {
+          tag: 'Sayfa asistanı, build\'ler ve arıza analizi',
+          t: 'AI Asistanı ve Arıza Analizi',
+          d: 'Her sayfanın yanındaki asistan (⌘J) baktığınız şey hakkındaki soruları yanıtlar ve değişiklik önerir; öneriler editörde ya da sayfanın kendi penceresinde kaydedilmemiş taslak olarak açılır, siz inceleyip kaydedersiniz. Bir listener yığını ya da upstream kurmasını isteyin: Elchi her kaynağı kendisi oluşturur, bir inceleme gösterir ve siz onayladığınızda build\'i bir iş olarak çalıştırır. 5xx\'in neden arttığını sorun: Elchi kanıtı kendisi okur (artışın ne zaman başladığı, son değişiklikler, NACK\'ler, canlı host\'lar, access log bayrakları), uyan değişikliği sıralar ve önceki sürümünü taslak olarak açar. Elchi onun için hiçbir şeyi kaydetmez, yayınlamaz ya da etkinleştirmez.',
+          bullets: ['Her sayfada yanıtlar ve taslaklar', 'Build\'ler incelemenizden sonra iş olarak çalışır', 'Metrik, değişiklik, NACK ve loglardan arıza analizi', 'Use from elchi işaretli AI gateway\'iniz üzerinden'],
+        },
+        {
           tag: 'Otomatik Endpoint Yönetimi',
           t: 'Kubernetes Keşfi',
           d: "Cluster içindeki keşif ajanı Kubernetes node'larınızı bildirir; Elchi, Endpoint kaynaklarını node IP'leriyle (NodePort tarzı) birden fazla cluster genelinde senkron tutar.",
@@ -191,8 +206,8 @@ const STR = {
         {
           tag: 'Otomatik SSL/TLS',
           t: 'ACME Sertifika Yönetimi',
-          d: "Let's Encrypt ve Google Trust Services için ACME protokol desteğiyle otomatik sertifika yaşam döngüsü yönetimi. Otomatik yenilemeyle DNS-01 challenge doğrulaması.",
-          bullets: ["Let's Encrypt entegrasyonu", 'Google Trust Services', 'DNS sağlayıcı yönetimi', 'Otomatik yenileme'],
+          d: "Let's Encrypt, Google Trust Services, ZeroSSL veya Buypass'tan ACME ile otomatik sertifika yaşam döngüsü yönetimi. Otomatik yenilemeyle DNS-01 challenge doğrulaması.",
+          bullets: ["Let's Encrypt ve Buypass", 'Google Trust Services ve ZeroSSL (EAB)', 'DNS sağlayıcı yönetimi', 'Otomatik yenileme'],
         },
         {
           tag: 'DNS Tabanlı Trafik Yönetimi',
@@ -216,17 +231,20 @@ const STR = {
         { t: 'Log Yönetimi', d: "Bir listener'ın Envoy ve access log'larını proxy sunucularında zaman aralığına göre arayın; histogram, alan filtreleri ve kesin sayfalama ile.", list: ['Zaman aralığıyla arama','Histogram','Alan filtreleri','Kesin sayfalama'] },
         { t: 'Yedekleme ve Geri Yükleme', d: "Bir projenin yapılandırmasını, servislerini ve sertifikalarını tek bir JSON dosyasına aktarın, doğrulayın ve aynı ya da başka bir kuruluma geri yükleyin.", list: ['Proje bazlı dışa aktarım','İçe aktarmadan önce doğrulama','Bağımlılık sıralı geri yükleme','Sürüm temizleme araçları'] },
         { t: 'Sürüm Yükseltme', d: 'Bir listener\'ı ve bağlı olduğu kaynakları bir Envoy sürümünden diğerine taşıyın, ardından hot restart ile geçiş yapın.', list: ['Bağımlılık farkında kopyalama',"Hedef client sürüm kontrolü",'Hot restart ile geçiş','İstek kaybı olmadan'] },
+        { t: 'Yazılım Dağıtımı', d: "Envoy'u, agent'ı, Shield'ı ve AI gateway'i sürüm arşivinin sunduğu bir sürüme, seçtiğiniz client'larda tek sayfadan taşıyın. Her client sürüm imzasını ve checksum'ı kendisi doğrular, bir HA çifti önce standby'ı kurar; ayakta kalamayan bir binary'nin yerine öncekisi konur.", list: ['Envoy, agent, WAF ve AI gateway','Aynı anda 1–25 client, hatada dur','HA çiftleri: önce standby','Ayakta kalmazsa geri alınır'] },
         { t: 'Log Aktarımı', d: 'Logları Filebeat (Elasticsearch veya Logstash) ya da rsyslog ile harici sistemlere gönderin; client başına arayüzden yapılandırılır.', list: ['Syslog entegrasyonu','Elasticsearch ve Logstash çıkışı','Merkezi loglama','Denetim kaydı iletimi'] },
         { t: 'Metrik Görselleştirme', d: 'Envoy metriklerini platformda ve Grafana üzerinden görüntüleyin. Grafikler bir saat, bir gün ya da bir hafta öncesiyle karşılaştırılır; her grafik CSV ya da PNG olarak indirilir.', list: ['Yerleşik gösterge panoları','Grafana entegrasyonu','Dönem karşılaştırma','CSV / PNG dışa aktarma'] },
         { t: 'LDAP Kimlik Doğrulama', d: 'Kullanıcıları dizin sunucusuna TLS ile bağlanarak LDAP ya da Active Directory üzerinden doğrulayın.', list: ['LDAP entegrasyonu','Active Directory desteği','Merkezi kimlik doğrulama','TLS ile güvenli LDAP'] },
-        { t: 'ACME Sertifikaları', d: "DNS-01 challenge ile Let's Encrypt ve Google Trust Services için ACME protokol desteğiyle otomatik sertifika yaşam döngüsü yönetimi.", list: ["Let's Encrypt entegrasyonu",'Google Trust Services','DNS sağlayıcı yönetimi','Otomatik yenileme'] },
+        { t: 'ACME Sertifikaları', d: "DNS-01 challenge ile Let's Encrypt, Google Trust Services, ZeroSSL veya Buypass'tan ACME üzerinden otomatik sertifika yaşam döngüsü yönetimi.", list: ["Let's Encrypt ve Buypass",'Google Trust Services ve ZeroSSL (EAB)','DNS sağlayıcı yönetimi','Otomatik yenileme'] },
         { t: 'API Discovery & Envanter', d: "Proxy'lerinizin sunduğu her API'yi sürekli keşfedin, her endpoint'i tehdit ve maruziyet açısından puanlayın; sapmaları, eksik kimlik doğrulamayı ve PII sızıntılarını olaya dönüşmeden yakalayın.", list: ['İki eksenli risk puanlaması',"Sapma & temel snapshot'leri",'PII & tüketici analitiği','OpenAPI spec kapsamı & dışa aktarımı'] },
         { t: 'Tehdit İstihbaratı & GeoIP', d: 'Trafik analitiğini itibar beslemeleri ve GeoIP veritabanlarıyla zenginleştirin. Kötü amaçlı kaynakları işaretleyin ve istemcileri gösterge panolarında ülke, ASN ve coğrafyaya çözümleyin.', list: ['Özel tehdit beslemeleri','GeoIP / ASN çözümleme','Bot & tarayıcı tespiti','İtibar tabanlı işaretler'] },
         { t: 'Arka Plan İş Motoru', d: 'Uzun süren operasyonlar asenkron çalışır, her birinin fazı ve logları görünür. Snapshot güncellemelerini, Shield policy dağıtımını, ACME doğrulamasını ve sürüm yükseltmelerini yeniden deneme desteğiyle takip edin.', list: ['Asenkron iş takibi','Canlı faz & loglar','Takılan iş tespiti','Tek tıkla yeniden deneme'] },
         { t: 'İki Faktörlü Kimlik Doğrulama', d: "QR kaydı ve yedek kodlarla TOTP tabanlı çok faktörlü kimlik doğrulama. Yöneticiler 2FA'yı zorunlu kılabilir ve kilitlenen kullanıcılar için sıfırlayabilir.", list: ['TOTP / authenticator uygulamaları','Yedek kodlar','Yönetici sıfırlama & zorunlu kılma','Kullanıcı bazlı kayıt'] },
         { t: 'Edge HA Çiftleri', d: "İki Elchi OS cihazını VIP'leri aktif/pasif paylaşacak şekilde eşleyin. Aktif üyeyi cihazlar kendileri seçer, standby aynı Envoy'ları sıcak çalıştırır ve çöken aktifin yerini düz L2'de yaklaşık iki saniyede alır (BGP üzerinde, komşularda BFD açıkken).", list: ['Aktif/pasif VIP failover','~50 ms planlı failover',"Bakım modu ve standby-önce yükseltme","Floating next-hop, BGP ve BFD"] },
+        { t: 'Edge Configuration', d: "Shield'ın, AI gateway'in ve agent'ın her edge'deki yapılandırma dosyalarını anahtar anahtar yönetin: projenin ne belirlediğini, her edge'in gerçekte ne tuttuğunu, hangi edge'lerin değiştiğini ya da bir sürümü reddettiğini görün. Gönderim edge'leri tek tek günceller; ayağa kalkmayan edge'e önceki dosyası geri konur.", list: ['Proje ve client bazında değerler','Filo durumları: güncel, değişmiş, reddetmiş','Güvenliği zayıflatan değerler işaretlenir','Tek tek edge, geri almalı'] },
         { t: 'Registry HA & Topoloji', d: "Tek bir MongoDB'yi paylaşan birden fazla Controller ve Control-Plane'i, zamanlanmış işler için leader election ve canlı topoloji görünümüyle çalıştırın. Standby node'lar registry snapshot'larından beslenir.", list: ['Instance izleme','Leader election durumu',"Çok Controller'lı HA",'Eski instance temizliği'] },
         { t: 'Canlı Trafik Görünümü', d: "Bir listener'ı çalışırken izleyin. Access log'dan örneklenen istekler client'lardan connection manager, domain, route ve cluster'lar üzerinden endpoint'lere akar — her biri Envoy'un bitirdiği yerde durur — oranlar, p99 ve 5xx kaynağı 5 saniyede bir metriklerden gelir.", list: ['Örneklenen istekler, sırasıyla','Düğüm bazında oran & gecikme',"Shield blokları & 5xx kaynağı","Log'lara bağlanan yan panel"] },
+        { t: 'Endpoint Control ve Blue/Green', d: "Bir upstream IP'yi ya da hostname'i kullanıldığı her yerde, her Envoy sürümünde devre dışı bırakın ve yeniden açın; pencere önce ulaştığı her yeri ve listener'ı gösterir. Blue/green sürüm için bir EDS cluster'ını başka bir endpoints kaynağına geçirin ve geri alın. Endpoint'i kalmayan cluster, drain edilen host'lara dönmek yerine 503 döner.", list: ['IP ya da hostname ile, port bazında drain','Boşalan cluster 503 döner','Blue/green geçiş ve geri dönüş','Aynı işlemler automation API’de'] },
         { t: 'Raporlar', d: "Projenin tamamı hakkında yanıtlar tek yerde: önce neye bakılmalı, hangi listener hangi domain'e hizmet veriyor ve nereye gidiyor, filter chain bazında TLS ve Shield kapsamı, kullanılmayan kaynaklar, filo ve son değişiklikler.", list: ['Sorunlar, en kötüsü önce','Trafik haritası & domain\'ler','Güvenlik & sertifikalar','CSV / JSON dışa aktarma'] },
       ],
     },
@@ -238,7 +256,7 @@ const STR = {
       items: [
         'Eksiksiz Denetim İzi ve Syslog İletimi',
         'Yapılandırılabilir Veri Saklama Süresi',
-        'Yalnızca Trafik Meta Verisi, İstek Gövdesi Yok',
+        'API Discovery: Yalnızca Trafik Meta Verisi, Gövde Yok',
         'Şifreli ACME ve DNS Sağlayıcı Kimlik Bilgileri',
         'Rol Tabanlı Erişim Kontrolü',
         'Zorunlu Kılınabilir İki Faktörlü Doğrulama',
@@ -266,6 +284,7 @@ const FEATURE_DOCS = {
     '/docs/shield/overview',
     '/docs/ai-gateway/overview',
     '/docs/administration/ai-analysis',
+    '/docs/administration/ai-assistant',
     '/docs/installation/discovery-agent/overview',
     '/docs/traffic-and-certificates/acme/overview',
     '/docs/guides/gslb-dns-failover-envoy',
@@ -279,6 +298,7 @@ const FEATURE_DOCS = {
     '/docs/observability/service-logs',
     '/docs/administration/backup-restore',
     '/docs/envoy-configuration/versions-and-upgrades',
+    '/docs/operations/software',
     '/docs/operations/clients',
     '/docs/observability/metrics-and-logs',
     '/docs/administration/auth-and-access',
@@ -288,8 +308,10 @@ const FEATURE_DOCS = {
     '/docs/observability/background-jobs',
     '/docs/administration/auth-and-access',
     '/docs/ha-pairs/overview',
+    '/docs/administration/edge-configuration',
     '/docs/administration/registry-and-ha',
     '/docs/observability/live-traffic',
+    '/docs/operations/endpoint-control',
     '/docs/observability/reports',
   ],
 };
@@ -299,7 +321,8 @@ const DOC_LINK = { en: (t) => `${t} docs`, tr: (t) => `${t} dokümanı` };
 function DocLink({ section, i, title }) {
   const href = FEATURE_DOCS[section][i];
   if (!href) return null;
-  return <a className="fx-doc" href={href}>{DOC_LINK[getLocale()](title)}<Arrow/></a>;
+  // The docs are in English: say so to crawlers on the Turkish page (the hero says it to readers).
+  return <a className="fx-doc" href={href} hrefLang={getLocale() === 'en' ? undefined : 'en'}>{DOC_LINK[getLocale()](title)}<Arrow/></a>;
 }
 
 /* The section headings were stored as two lines; join them back into one sentence
@@ -381,9 +404,9 @@ function CoreFeatures() {
 }
 
 /* ====================== ADVANCED ======================
-   The two security products stand as plates with a small picture each; the other four follow
+   The two security products stand as plates with a small picture each; the other six follow
    as open entries on the water band. Dot colour carries meaning: flow = traffic, coral = Shield. */
-const ADV_DOT = ['flow', 'coral', 'lake', 'moss', 'moss', 'flow'];
+const ADV_DOT = ['flow', 'coral', 'lake', 'moss', 'lake', 'moss', 'flow', 'moss'];
 
 function AdvancedFeatures() {
   const t = STR[getLocale()].advanced;

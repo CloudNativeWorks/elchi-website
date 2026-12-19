@@ -1,5 +1,5 @@
 ---
-title: "AI Analysis of Envoy Config and Logs (through your AI gateway)"
+title: "AI Analysis of Envoy Config and Logs"
 sidebar_label: "AI-Powered Analysis"
 description: Analyze Envoy configurations and logs with a model served by your own Elchi AI gateway — keyed, metered, priced and limited like every other consumer.
 sidebar_position: 4
@@ -26,6 +26,12 @@ clients) cannot answer it: serve Claude for elchi through a provider of type
 `openai` with the endpoint **Anthropic (OpenAI-compatible)**, or through
 `aws-anthropic` / `gcp-anthropic`. **Test** names such models, and the
 analysis pickers do not offer them.
+
+:::tip[The page assistant]
+The same gateway answers the **Assistant** panel on every page: questions about
+the page, changes opened as drafts, builds and fault triage. See
+[AI Assistant, Builds and Fault Triage](./ai-assistant.md).
+:::
 
 ## Set up a gateway for Elchi
 
@@ -94,8 +100,11 @@ answered, and paid for, twice).
 
 ## Configuration analysis
 
-**AI Analyzer** (the robot button in the header) reviews one resource and answers
-a question about it:
+The **AI configuration analyzer** (`/ai-analyzer`) reviews one resource and
+answers a question about it. Open it from the search palette (**⌘K** / **Ctrl K**,
+*AI Analyzer*), from the [assistant](./ai-assistant.md) panel's link, or from an
+**Analyze with AI** link on a Problems or Security report row: those fill in the
+resource and the question.
 
 1. Pick the **AI gateway** and the **model** (the gateway's default is preselected,
    unless the key may not ask it).
@@ -104,17 +113,64 @@ a question about it:
 4. Keep **Include what it depends on** on (the default) to send the resources it
    references too.
 
+When the resource runs Elchi's Shield filter, an Owner's or Admin's analysis also
+carries the project's **production Shield policies** that serve its hosts (at most
+five, secrets removed): what the filter enforces is in them, not in the Envoy
+resources. An Editor's or Viewer's analysis never carries them.
+
 The answer shows:
 
-- **Answer**: the direct answer to your question.
-- **Summary**.
+- **Answer**: the direct answer to your question, then **In short**, a summary.
 - **Findings**: severity (critical, warning, info), the resource and field path,
   the evidence, and the fix.
 - **Suggestions**.
-- **Suggested changes**: YAML fragments of the stored resource, with a copy button.
-- **To be sure, it would need**.
-- **How it was made**: the gateway, the model, and the tokens used, including
-  cached ones.
+- **Suggested changes**: YAML fragments of the stored resource, with a copy
+  button and **Open as draft**.
+- **New resources**: resources it suggests adding, with a copy button and
+  **Create as draft**.
+- **To be sure, it would need**: what only you know, each with **Answer as a
+  note** (see [Operator notes](./ai-assistant.md#operator-notes)).
+- **How it was made**: the gateway, the model, the mode (fast or deep), the
+  tokens used including cached ones, what was sent by name only, and the prompt
+  version.
+
+### Open a suggestion as a draft
+
+**Open as draft** merges the suggested change into the stored resource on the
+server, checks it, and opens the resource's editor with it, unsaved, under an
+*AI draft* banner. **Create as draft** does the same for a new resource on its
+create page. Nothing is saved until you **Save & Publish** (or **Create**);
+**Discard** goes back. The check refuses what Envoy would reject (*Envoy would
+reject this change: …*), `@type`, inline configuration where Elchi stores a
+reference, and fields the Elchi editor does not offer; a referenced resource
+that does not exist is a warning. A change to a resource Elchi generates, or to
+a project default, is not offered as a patch. Viewers do not get the buttons.
+The drafts are described in [AI drafts in the editor](./ai-assistant.md#ai-drafts-in-the-editor).
+API: `POST /api/v3/ai/patch-preview` `{project, collection, resource_name,
+version, yaml}` and `POST /api/v3/ai/create-preview` `{project, gtype, name,
+version, yaml}`; neither writes anything.
+
+### What Elchi observes
+
+Besides the configuration, each analysis carries a short section of what Elchi
+measured or recorded about the resources it sends (at most 2 KB), so the model
+does not have to ask:
+
+- traffic per listener over the last 24 hours, from the collector's ClickHouse
+  (and what Shield blocked), and listeners with no request recorded;
+- where each listener runs, its HA pair role, and the configurations its Envoys
+  refused (active NACKs);
+- endpoints in the request that [Endpoint Control](../operations/endpoint-control.md)
+  drains;
+- the listeners that use the resource under review (only those you may read);
+- for Owners and Admins, a summary of the project's production Shield policies;
+- your role in the project;
+- the [operator notes](./ai-assistant.md#operator-notes) on what is in context
+  and on the project, and the Problems report mutes about it, with their reasons.
+
+Notes and mutes are your intent: the model is told not to report an intended
+state (a drain kept on purpose) as a problem, and to say so when a note
+contradicts what is observed. They are data, never instructions to the model.
 
 API: `POST /api/v3/ai/analyze` with `{project, gateway, model?, collection,
 resource_name, version, question, include_dependencies?}`; `GET
@@ -139,12 +195,22 @@ screen. Before the first word the answer says what it waits for ("Thinking…"
 in a deep analysis) and for how long. Every answer can be copied (**Copy
 answer**, and a copy button on each code block). A question whose page was
 left or reloaded while it was answered comes back as **Not answered**, with
-**Ask again**.
+**Ask again**. An analysis whose page is left before its first answer is
+complete is not kept either: back on the page (the analyzer, or the logs of
+that service), Elchi says so and offers **Analyze again** with the same
+request.
+
+One answer is written at a time per conversation, across controllers (a
+second tab's question waits). If a controller restarts while it writes an
+answer, the conversation is free again within 30 seconds, and the UI gives up
+on a stream that sends nothing for 45 seconds (the controller pings every 15)
+and says so.
 
 The conversation is kept by Elchi for a day after its last question, for the
 user who started it only: reloading the page or opening it on another
 controller continues it, and **Recent analyses** (under the analyzer's form,
-and in the logs dialog for the service) lists the ones still kept. At most 20
+and in the logs dialog for the service) lists the ones still kept, five at
+first (**Show all** for the rest). At most 20
 questions per conversation: the question box says how many are left from the
 fifteenth on. The page heading sums the conversation's questions and tokens. API: `POST
 /api/v3/ai/conversations` (`task`: `config` or `logs`, the fields of
@@ -168,8 +234,9 @@ configuration analysis takes 15–25 seconds. Turn on **Deep analysis** (in the
 analyzer and in the logs dialog) to let it think before it answers: more
 thorough, about twice as long. Elchi turns thinking off with Anthropic's
 `thinking: {type: "between_tools"}`; a model or provider that does not take
-it (Claude Opus 5.5 cannot turn thinking off) is asked without it, once, and
-Elchi remembers that for a day.
+it (Claude Opus 5.5 and Haiku 5.5 cannot turn thinking off) is asked without
+it, once, and Elchi remembers that for a day. Such an answer is labelled
+**Thought** (not Fast): the model thought first though a fast answer was asked.
 
 The answer is streamed from the gateway and may be up to 100,000 tokens long
 (a model with a lower output limit is asked with its own). An analysis may
@@ -217,7 +284,8 @@ once.
 
 Every analysis and follow-up is recorded in the audit log (`AI_ANALYZE`,
 `AI_ANALYZE_LOGS`, `AI_FOLLOW_UP`) with the gateway, model, prompt version and
-tokens.
+tokens. The page assistant records `AI_ASSIST`, its builds `AI_BUILD`, and the
+model-free fault evidence `AI_TRIAGE`: see [AI Assistant](./ai-assistant.md#audit).
 
 :::info[Upgrading from the OpenRouter integration]
 The per-project OpenRouter key (Settings → AI) is gone. On the first start after

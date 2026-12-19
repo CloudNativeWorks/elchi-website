@@ -14,10 +14,12 @@ curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/elchi-archive/main
   | sudo bash -s -- \
       --main-address=elchi.example.com \
       --gslb-zone=gslb.example.com \
-      --ui-version=v1.5.45 \
-      --backend-version=elchi-v1.6.27-v0.14.0-envoy1.39.3 \
-      --envoy-version=v1.39.3
+      --ui-version=v1.9.4 \
+      --backend-version=elchi-v1.10.4-v0.15.0-envoy1.40.2 \
+      --envoy-version=v1.40.2
 ```
+
+The version flags are optional. Without them the installer uses its own defaults: backend `elchi-v1.10.4-v0.15.0-envoy1.39.4`, UI `v1.9.4` and Envoy `v1.39.4`. The example above pins the Envoy 1.40.2 variant instead. Supported Envoy versions are 1.39.4 and 1.40.2; a variant tag reads `elchi-v<backend>-v0.15.0-envoy<Envoy version>`.
 
 ## 3-VM cluster, multi-version backend, key-based SSH
 
@@ -28,9 +30,9 @@ curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/elchi-archive/main
       --ssh-user=ubuntu --ssh-key=/root/.ssh/cluster_key \
       --main-address=elchi.example.com \
       --gslb-zone=gslb.example.com \
-      --ui-version=v1.5.45 \
-      --backend-version=elchi-v1.6.27-v0.14.0-envoy1.39.3,elchi-v1.6.27-v0.14.0-envoy1.39.4 \
-      --envoy-version=v1.39.3
+      --ui-version=v1.9.4 \
+      --backend-version=elchi-v1.10.4-v0.15.0-envoy1.39.4,elchi-v1.10.4-v0.15.0-envoy1.40.2 \
+      --envoy-version=v1.40.2
 ```
 
 :::info[GSLB zone (default elchi.local)]
@@ -62,7 +64,7 @@ curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/elchi-archive/main
       --ssh-bootstrap \
       --main-address=elchi.example.com \
       --gslb-zone=gslb.example.com \
-      --backend-version=elchi-v1.6.27-v0.14.0-envoy1.39.3
+      --backend-version=elchi-v1.10.4-v0.15.0-envoy1.40.2
 ```
 
 `--ssh-bootstrap` mints a fresh ed25519 key on M1, then prompts the operator *once per remote node* for that node's password. Each password is used only for that node's `ssh-copy-id` and is discarded immediately after. M1 itself is local — no password prompt for it. Subsequent SSH (orchestration, upgrades, uninstall) all use the generated key.

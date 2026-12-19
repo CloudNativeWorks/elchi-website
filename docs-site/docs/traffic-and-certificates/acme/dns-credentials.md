@@ -113,7 +113,7 @@ Content-Type: application/json
   "domains": ["example.com", "*.example.com"],
   "secret_name": "example-tls",
   "acme_account_id": "<account id>",
-  "versions": ["v1.39.3"],
+  "versions": ["v1.39.4"],
   "environment": "production",
   "dns_credential_id": "<credential id>"
 }

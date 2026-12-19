@@ -93,7 +93,7 @@ Open **Providers** and scroll to **Prices** (USD per million tokens). **Add pric
 | **Model** | `model` | The model name **as the provider is asked for it** (see below). |
 | **Input / M** | `inputPerMTok` | Required; 0 for free. |
 | **Output / M** | `outputPerMTok` | Required; 0 for free. |
-| **Cached input / M** | `cachedInputPerMTok` | Optional; empty charges cached input at the input rate. |
+| **Cached input / M** | `cachedInputPerMTok` | Optional; empty charges cached input at the input rate, `0` makes it free (a provider that does not charge cached tokens). |
 
 Rules:
 

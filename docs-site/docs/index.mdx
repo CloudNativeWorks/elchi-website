@@ -1,7 +1,7 @@
 ---
-title: "Elchi Docs: Guides & Reference for Envoy Fleets"
+title: "Envoy Load Balancing, WAF and GSLB Guides"
 sidebar_label: Elchi Documentation
-description: "Elchi docs: install and operate the Elchi Envoy control plane, configure listeners and clusters over xDS, and add WAF, API discovery and GSLB."
+description: "Elchi docs: install and run the Elchi ADC on Envoy: load balancing, TLS, WAF, GSLB and HA pairs, plus AI Gateway and API Discovery."
 slug: /
 sidebar_position: 0
 hide_table_of_contents: true
@@ -9,11 +9,15 @@ hide_table_of_contents: true
 
 # Elchi Documentation
 
-Elchi is a **visual control plane for Envoy proxy fleets**: a central xDS control
-plane with a typed, validated editor for every Envoy resource, plus edge agents that
-deploy and operate Envoy on your hosts (VMs, bare metal or appliances), with GSLB,
-ACME certificates, API discovery and API security (a WAF with the OWASP Core Rule
-Set) built in. New here? Read **[What is Elchi?](/getting-started/introduction)**.
+Elchi is an **enterprise application delivery platform** managed from one control
+plane: L4/L7 load balancing, TLS with ACME certificates, a WAF and API security
+(Shield, with the OWASP Core Rule Set), DNS-based GSLB and active/passive HA pairs
+with shared VIPs, on Linux VMs and Elchi OS appliances. Envoy is the data-plane
+engine: you edit every Envoy resource in a typed, validated editor, and Elchi
+publishes the change over xDS to edge agents that run Envoy on your hosts. Elchi
+Core is the base product; API Security (Shield), AI Gateway (LLM and MCP traffic),
+API Discovery and GSLB are add-ons on top of it. New here? Read
+**[What is Elchi?](/getting-started/introduction)**.
 
 ## Start here
 
@@ -37,7 +41,7 @@ Pick the deployment substrate that fits — all bring up the same control plane:
 - **[The Dashboard](/getting-started/dashboard)** — the landing screen: resource counts, error summary, health at a glance.
 - **[Configuring](/envoy-configuration/config-model)** — the resource model: build, validate, publish. Or generate config with the **[Scenario wizard](/envoy-configuration/scenario-workflows)**.
 - **[API Security (Shield)](/shield/overview)** — API-security enforcement at the edge: the [WAF](/shield/engines/coraza-waf), auth, rate limiting, DLP.
-- **[AI Gateway](/ai-gateway/overview)** — LLM providers and MCP tools behind your Envoy listeners: central provider keys, per-app keys and quotas, failover, sensitive data, usage and cost.
+- **[AI Gateway](/ai-gateway/overview)** — LLM providers and MCP tools behind your Envoy listeners: central provider keys, per-app keys and quotas, failover, sensitive data, usage and cost. The same gateway answers Elchi's own [page assistant, builds and fault triage](/administration/ai-assistant).
 - **[GSLB](/gslb)**, **[Certificates (ACME)](/traffic-and-certificates/acme)** — traffic and certificates.
 - **[API Discovery](/api-discovery/overview)** — a live, risk-scored inventory of every API your gateways serve.
 - **[Fleet Operations](/operations/overview)** — manage running Envoy services and connected edge clients.

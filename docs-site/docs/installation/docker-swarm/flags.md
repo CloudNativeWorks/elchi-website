@@ -7,6 +7,8 @@ tags: [installation, docker]
 
 The complete flag reference for `deploy/docker/install.sh` (and, verbatim, the `get.sh` bootstrap and `upgrade.sh`, which just re-exec `install.sh`). Run `install.sh --help` for the built-in list. Defaults for the component image tags live in [`versions.env`](https://github.com/CloudNativeWorks/elchi-archive/blob/main/deploy/docker/versions.env), the single source of truth; a flag or environment variable always overrides whatever is pinned there.
 
+Every backend key, its default and how this installer sets it: [Backend configuration reference](/administration/configuration-reference).
+
 ## Core
 
 | Flag | Default | Purpose |
@@ -22,10 +24,10 @@ Component image tags. `versions.env` holds the defaults; these flags override pe
 
 | Flag | Default | Purpose |
 |---|---|---|
-| `--backend-version=<csv>` | `v1.6.22-v0.14.0-envoy1.39.3` | Backend variant tag(s), comma-separated. One control-plane + Envoy cluster is generated per variant; the embedded Envoy version must be unique per variant. |
-| `--ui-version=<tag>` | `v1.5.38` | UI image tag. |
+| `--backend-version=<csv>` | `v1.10.4-v0.15.0-envoy1.39.4` | Backend variant tag(s), comma-separated, in the form `v<backend>-v0.15.0-envoy<Envoy version>` (Envoy 1.39.4 and 1.40.2 are supported). One control-plane + Envoy cluster is generated per variant; the embedded Envoy version must be unique per variant. |
+| `--ui-version=<tag>` | `v1.9.4` | UI image tag. |
 | `--coredns-version=<tag>` | `v0.1.4` | CoreDNS GSLB image tag. |
-| `--collector-version=<tag>` | `v0.1.15` | elchi-collector image tag. |
+| `--collector-version=<tag>` | `v0.2.0` | elchi-collector image tag. |
 | `--image-repo=<repo>` | `jhonbrownn` | Docker Hub namespace / registry for the Elchi images (point at a private mirror for air-gapped installs). |
 
 ## TLS

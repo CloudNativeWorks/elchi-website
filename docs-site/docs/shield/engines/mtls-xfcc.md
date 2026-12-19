@@ -31,6 +31,10 @@ Configure under `policy.engines.xfcc`.
 `require_present: true` **or** at least one allow-list dimension (`uris`/`dns_names`/`subjects`/`hashes`) is required. The allow-list dimensions are **OR'd** — a certificate matching any one of them is allowed.
 :::
 
+:::warning[An allow-list alone does not require a certificate]
+The allow-list is checked only when a client certificate is forwarded. With an allow-list and `require_present: false`, a request that carries no certificate **passes**. Set `require_present: true` too, unless the listener itself refuses connections without a client certificate (its TLS context requires one and has a trusted CA). The policy editor warns about this combination.
+:::
+
 ## Example
 
 ```yaml

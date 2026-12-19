@@ -27,9 +27,9 @@ function sectionsEn() {
       id: 'product',
       title: 'What Elchi is',
       body: <>
-        <p>Elchi is a visual control plane for Envoy proxy fleets. You configure listeners, routes, clusters, endpoints, filters and certificates in a UI whose editors are generated from each Envoy version’s protobufs. Each change is validated twice, goes through draft, save and publish steps with an audit log, and reaches the running Envoys over xDS without a restart.</p>
-        <p>Several Envoy versions run side by side, and listeners can be upgraded from one version to the next without dropping requests. Security and visibility are part of the same control plane: <strong>Shield</strong>, an ext_proc sidecar with a built-in WAF in the request path, and API discovery derived from real traffic.</p>
-        <p>The product family is <strong>Elchi Core</strong>, the base of every deployment, and the licensed add-ons <strong>API Security</strong>, <strong>API Discovery</strong> and <strong>GSLB</strong>. The platform runs as three processes (Registry, Controller and Control Plane), with a lightweight agent, the Elchi client, on every edge host. Everything installs in your own infrastructure.</p>
+        <p>Elchi is an enterprise application delivery platform built on Envoy: L4/L7 load balancing, TLS, a WAF and API security, GSLB and HA pairs, managed from one control plane. You configure listeners, routes, clusters, endpoints, filters and certificates in a UI whose editors are generated from each Envoy version’s protobufs. Each change is validated twice, goes through draft, save and publish steps with an audit log, and reaches the running Envoys over xDS without a restart.</p>
+        <p>Several Envoy versions run side by side, and listeners can be upgraded from one version to the next without dropping requests. Security and visibility are part of the same control plane: <strong>Shield</strong>, an ext_proc sidecar with a built-in WAF in the request path, and API discovery derived from real traffic. An AI assistant on every page answers questions about it, opens the changes it proposes as unsaved drafts and investigates faults from evidence Elchi reads itself, through your own AI gateway; Elchi never saves or publishes anything for it.</p>
+        <p>The product family is <strong>Elchi Core</strong>, the base of every deployment, and the licensed add-ons <strong>API Security</strong>, <strong>AI Gateway</strong>, <strong>API Discovery</strong> and <strong>GSLB</strong>. The platform runs as three processes (Registry, Controller and Control Plane), with a lightweight agent, the Elchi client, on every edge host (Linux VMs, active/passive HA pairs, Elchi OS appliances). Everything installs in your own infrastructure.</p>
         <p><a href={locHref('features')}>Features</a> · <a href={locHref('architecture')}>Architecture</a> · <a href={locHref('plans')}>Plans &amp; licensing</a> · <a href={locHref('faq')}>FAQ</a></p>
       </>,
     },
@@ -83,9 +83,9 @@ function sectionsTr() {
       id: 'urun',
       title: 'Elchi nedir',
       body: <>
-        <p>Elchi, Envoy proxy filoları için görsel bir control plane’dir. Listener, route, cluster, endpoint, filtre ve sertifikaları, editörleri her Envoy sürümünün protobuf’larından üretilen bir arayüzde yapılandırırsınız. Her değişiklik iki kez doğrulanır, audit log ile taslak, kaydet ve yayınla adımlarından geçer ve çalışan Envoy’lara yeniden başlatma olmadan xDS ile ulaşır.</p>
-        <p>Birden fazla Envoy sürümü yan yana çalışır; listener’lar bir sürümden diğerine istek düşürmeden yükseltilebilir. Güvenlik ve görünürlük aynı control plane’in parçasıdır: istek yolunda yerleşik WAF’lı bir ext_proc sidecar olan <strong>Shield</strong> ve gerçek trafikten çıkarılan API keşfi.</p>
-        <p>Ürün ailesi, her kurulumun temeli olan <strong>Elchi Core</strong> ile ayrı lisanslanan <strong>API Security</strong>, <strong>API Discovery</strong> ve <strong>GSLB</strong> ek ürünlerinden oluşur. Platform üç süreç olarak çalışır (Registry, Controller ve Control Plane); her edge sunucuda hafif bir agent, Elchi client bulunur. Hepsi sizin altyapınıza kurulur.</p>
+        <p>Elchi, Envoy üzerine kurulu kurumsal bir uygulama dağıtım platformudur: L4/L7 yük dengeleme, TLS, WAF ve API güvenliği, GSLB ve HA çiftleri tek bir control plane’den yönetilir. Listener, route, cluster, endpoint, filtre ve sertifikaları, editörleri her Envoy sürümünün protobuf’larından üretilen bir arayüzde yapılandırırsınız. Her değişiklik iki kez doğrulanır, audit log ile taslak, kaydet ve yayınla adımlarından geçer ve çalışan Envoy’lara yeniden başlatma olmadan xDS ile ulaşır.</p>
+        <p>Birden fazla Envoy sürümü yan yana çalışır; listener’lar bir sürümden diğerine istek düşürmeden yükseltilebilir. Güvenlik ve görünürlük aynı control plane’in parçasıdır: istek yolunda yerleşik WAF’lı bir ext_proc sidecar olan <strong>Shield</strong> ve gerçek trafikten çıkarılan API keşfi. Her sayfadaki AI asistanı sayfa hakkındaki soruları yanıtlar, önerdiği değişiklikleri kaydedilmemiş taslak olarak açar ve arızaları Elchi’nin kendi okuduğu kanıttan, kendi AI gateway’iniz üzerinden inceler; Elchi onun için hiçbir şeyi kaydetmez ya da yayınlamaz.</p>
+        <p>Ürün ailesi, her kurulumun temeli olan <strong>Elchi Core</strong> ile ayrı lisanslanan <strong>API Security</strong>, <strong>AI Gateway</strong>, <strong>API Discovery</strong> ve <strong>GSLB</strong> ek ürünlerinden oluşur. Platform üç süreç olarak çalışır (Registry, Controller ve Control Plane); her edge sunucuda (Linux VM’ler, active/passive HA çiftleri, Elchi OS appliance’ları) hafif bir agent, Elchi client bulunur. Hepsi sizin altyapınıza kurulur.</p>
         <p><a href={locHref('features')}>Özellikler</a> · <a href={locHref('architecture')}>Mimari</a> · <a href={locHref('plans')}>Paketler &amp; lisanslama</a> · <a href={locHref('faq')}>SSS</a></p>
       </>,
     },
@@ -136,7 +136,7 @@ function sectionsTr() {
 const STR = {
   en: {
     title: 'About Elchi.',
-    lede: 'Elchi is a visual control plane for Envoy proxy fleets, built by CloudNativeWorks, an infrastructure software company from Türkiye.',
+    lede: 'Elchi is an enterprise application delivery platform on Envoy, built by CloudNativeWorks, an infrastructure software company from Türkiye.',
     contact: 'Book a demo',
     docs: 'Read the docs',
     toc: 'On this page',
@@ -146,7 +146,7 @@ const STR = {
   },
   tr: {
     title: 'Elchi hakkında.',
-    lede: 'Elchi, Envoy proxy filoları için görsel bir control plane’dir; Türkiye’den bir altyapı yazılımı şirketi olan CloudNativeWorks tarafından geliştirilir.',
+    lede: 'Elchi, Envoy üzerinde kurumsal bir uygulama dağıtım platformudur; Türkiye’den bir altyapı yazılımı şirketi olan CloudNativeWorks tarafından geliştirilir.',
     contact: 'Demo talep et',
     docs: 'Dokümanları okuyun',
     toc: 'Bu sayfada',

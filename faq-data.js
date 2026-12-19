@@ -11,9 +11,9 @@ export const FAQ_GROUPS = [
       {
         doc: '/docs/getting-started/introduction',
         en: ['What is Elchi?',
-          'Elchi is a visual control plane for Envoy proxy fleets. You configure listeners, routes, clusters, endpoints, filters and certificates in a UI whose editors are generated from each Envoy version’s protobufs, validate the change, and publish it; Elchi pushes it to your Envoys over xDS. Lightweight edge agents run Envoy on your hosts, and add-on products bring API security (Shield), API discovery and GSLB into the same control plane.'],
+          'Elchi is an enterprise application delivery platform managed from one control plane: L4/L7 load balancing, TLS with ACME certificates, a WAF and API security (Shield, with the OWASP Core Rule Set), DNS-based GSLB and active/passive HA pairs with shared VIPs, on Linux VMs and Elchi OS appliances. Envoy is the data-plane engine: you edit listeners, routes, clusters and the rest in editors generated from each Envoy version’s protobufs, and Elchi validates every change and publishes it to the edge agents over xDS. Elchi Core is the base product; API Security (Shield), AI Gateway (LLM and MCP traffic), API Discovery and GSLB are add-ons on top of it.'],
         tr: ['Elchi nedir?',
-          'Elchi, Envoy proxy filoları için görsel bir control plane’dir. Listener, route, cluster, endpoint, filtre ve sertifikaları, editörleri her Envoy sürümünün protobuf’larından üretilen bir arayüzde yapılandırır, değişikliği doğrular ve yayınlarsınız; Elchi bunu xDS ile Envoy’larınıza iletir. Hafif edge agent’lar Envoy’u kendi sunucularınızda çalıştırır; ek ürünler API güvenliğini (Shield), API keşfini ve GSLB’yi aynı control plane’e getirir.'],
+          'Elchi, tek control plane’den yönetilen kurumsal bir uygulama dağıtım platformudur: L4/L7 yük dengeleme, ACME sertifikalarıyla TLS, WAF ve API güvenliği (OWASP Core Rule Set ile Shield), DNS tabanlı GSLB ve VIP paylaşan active/passive HA çiftleri; Linux VM’lerde ve Elchi OS appliance’larında. Data plane motoru Envoy’dur: listener, route, cluster ve diğer kaynakları her Envoy sürümünün protobuf’larından üretilen editörlerde düzenlersiniz; Elchi her değişikliği doğrular ve xDS ile edge agent’lara yayınlar. Temel ürün Elchi Core’dur; API Security (Shield), AI Gateway (LLM ve MCP trafiği), API Discovery ve GSLB onun üzerine eklenen ürünlerdir.'],
       },
       {
         doc: '/docs/getting-started/architecture',
@@ -39,9 +39,9 @@ export const FAQ_GROUPS = [
       {
         doc: '/docs/automation-api/overview',
         en: ['Can I automate Elchi from scripts and CI pipelines?',
-          'Yes. The automation API is a versioned REST API with project API tokens. It can take an upstream endpoint out of rotation across a whole project and put it back, and switch an EDS cluster to another endpoints resource for a blue/green release.'],
+          'Yes. The automation API is a versioned REST API with project API tokens. It can take an upstream endpoint out of rotation across a whole project and put it back, and switch an EDS cluster to another endpoints resource for a blue/green release. The same actions are in the UI under Operations → Endpoint Control and Cluster Endpoints.'],
         tr: ['Elchi’yi script’lerden ve CI pipeline’larından otomatikleştirebilir miyim?',
-          'Evet. Automation API, proje API token’larıyla çalışan sürümlü bir REST API’dir. Bir upstream endpoint’i tüm projede trafikten çıkarıp geri alabilir ve blue/green sürüm için bir EDS cluster’ını başka bir endpoints kaynağına geçirebilir.'],
+          'Evet. Automation API, proje API token’larıyla çalışan sürümlü bir REST API’dir. Bir upstream endpoint’i tüm projede trafikten çıkarıp geri alabilir ve blue/green sürüm için bir EDS cluster’ını başka bir endpoints kaynağına geçirebilir. Aynı işlemler arayüzde Operations → Endpoint Control ve Cluster Endpoints altındadır.'],
       },
     ],
   },
@@ -70,6 +70,20 @@ export const FAQ_GROUPS = [
         tr: ['Elchi internetsiz (air-gapped) bir ağda çalışabilir mi?',
           'Evet. Docker Swarm kurucusu, kaydedilmiş bir imaj paketinden tamamen çevrimdışı kurulumu destekler; çevrimdışı lisans dosyası platformu lisans API’sine bağlanmadan etkinleştirir. API keşif verileri kendi ClickHouse’unuzda kalır.'],
       },
+      {
+        doc: '/docs/operations/endpoint-control',
+        en: ['Can I take a server out of rotation, or switch to a green backend, from the UI?',
+          'Yes. Operations → Endpoint Control disables an upstream IP or hostname, on every port or one, everywhere the project uses it and on every Envoy version: Envoy sends it no new requests and open connections finish on their own. A cluster left with no endpoint answers 503 instead of falling back to the drained hosts, and the dialog asks you to confirm that first. Operations → Cluster Endpoints switches an EDS cluster to another endpoints resource, and back, for a blue/green release; a target that would leave Envoy with no host cannot be picked. The automation API makes the same changes.'],
+        tr: ['Bir sunucuyu trafikten çıkarmayı ya da green backend’e geçmeyi arayüzden yapabilir miyim?',
+          'Evet. Operations → Endpoint Control bir upstream IP’yi ya da hostname’i, tüm portlarda ya da tek portta, projenin onu kullandığı her yerde ve her Envoy sürümünde devre dışı bırakır: Envoy ona yeni istek göndermez, açık bağlantılar kendiliğinden biter. Endpoint’i kalmayan bir cluster drain edilen host’lara dönmek yerine 503 döner; pencere bunu önce onaylamanızı ister. Operations → Cluster Endpoints, blue/green sürüm için bir EDS cluster’ını başka bir endpoints kaynağına geçirir ve geri alır; Envoy’u host’suz bırakacak bir hedef seçilemez. Automation API aynı değişiklikleri yapar.'],
+      },
+      {
+        doc: '/docs/operations/software',
+        en: ['How are Envoy, the agent and Shield upgraded across the fleet?',
+          'From Administration → Software: pick Envoy, the agent, the WAF (Shield) or the AI gateway, a version the release archive offers, and the clients. The rollout runs as a background job, 1 to 25 clients at a time, and can stop at the first failure. Each client verifies the release signature and checksum itself, the two members of an HA pair never install at the same time (the standby goes first), and a binary that does not stay up is replaced by the previous one. It works the same on Elchi OS appliances and on Linux hosts.'],
+        tr: ['Envoy, agent ve Shield filo genelinde nasıl yükseltilir?',
+          'Administration → Software sayfasından: Envoy’u, agent’ı, WAF’ı (Shield) ya da AI gateway’i, sürüm arşivinin sunduğu bir sürümü ve client’ları seçin. Dağıtım arka planda bir iş olarak, aynı anda 1 ile 25 client arasında çalışır ve ilk hatada durabilir. Her client sürüm imzasını ve checksum’ı kendisi doğrular; bir HA çiftinin iki üyesi asla aynı anda kurmaz (önce standby), ayakta kalamayan bir binary’nin yerine öncekisi konur. Elchi OS appliance’larında ve Linux sunucularda aynı şekilde çalışır.'],
+      },
     ],
   },
   {
@@ -89,6 +103,13 @@ export const FAQ_GROUPS = [
           'Shield runs outside Envoy. Envoy’s ext_proc filter streams each request to the Shield sidecar over a local Unix socket, so the WAF is a separate process with its own memory limit, its own release cycle and its own failure domain: a crash in Shield does not take Envoy down, and Envoy’s failure_mode_allow setting decides whether traffic continues without it. The cost is a gRPC round trip per inspected message, and the body is buffered only on routes whose policy inspects it. A Wasm WAF runs inside Envoy’s worker threads in a sandboxed VM: it avoids the extra hop but shares Envoy’s process and resources, and it is loaded and updated through the Envoy configuration. Shield also runs authentication, rate limiting, bot detection and DLP in the same pass as the OWASP Core Rule Set.'],
         tr: ['Shield, Wasm tabanlı bir WAF ile nasıl karşılaştırılır?',
           'Shield Envoy’un dışında çalışır. Envoy’un ext_proc filter’ı her isteği yerel bir Unix soketi üzerinden Shield sidecar’ına akıtır; böylece WAF kendi bellek sınırı, kendi sürüm döngüsü ve kendi hata alanı olan ayrı bir süreçtir: Shield’daki bir çökme Envoy’u düşürmez ve trafiğin onsuz devam edip etmeyeceğine Envoy’un failure_mode_allow ayarı karar verir. Bedeli, incelenen her mesaj için bir gRPC gidiş-dönüşüdür; gövde yalnızca policy’si gövde inceleyen route’larda buffer’lanır. Wasm tabanlı bir WAF Envoy’un worker thread’lerinde, sandbox’lı bir VM içinde çalışır: ek atlamadan kaçınır ama Envoy’un sürecini ve kaynaklarını paylaşır, Envoy yapılandırması üzerinden yüklenir ve güncellenir. Shield ayrıca kimlik doğrulama, rate limiting, bot tespiti ve DLP’yi OWASP Core Rule Set ile aynı geçişte çalıştırır.'],
+      },
+      {
+        doc: '/docs/shield/staging',
+        en: ['How does a Shield change reach production without breaking traffic?',
+          'Every edit goes to staging first. Each edge runs staging beside production on live traffic and reports what it would newly block or let through; staging never answers a request. Before an edge serves a set it runs a built-in CRS check and your golden requests, and a failing required one makes it keep the set it runs. Activate makes staging production for the whole project, and a guard compares each activation with the set it replaced: by default it reports, and when you turn it on it reverts. This needs elchi-shield 1.5.0 or later on the edges.'],
+        tr: ['Bir Shield değişikliği trafiği bozmadan production’a nasıl ulaşır?',
+          'Her düzenleme önce staging’e gider. Her edge staging’i canlı trafikte production’ın yanında çalıştırır ve neyi yeni engelleyeceğini ya da geçireceğini bildirir; staging hiçbir isteğe cevap vermez. Bir edge bir seti sunmadan önce yerleşik CRS kontrolünü ve golden request’lerinizi çalıştırır; zorunlu biri başarısız olursa çalıştırdığı seti korur. Activate staging’i tüm proje için production yapar; bir guard her aktivasyonu yerine geçtiği setle karşılaştırır: varsayılan olarak yalnızca bildirir, açtığınızda geri alır. Bunun için edge’lerde elchi-shield 1.5.0 ya da sonrası gerekir.'],
       },
       {
         doc: '/docs/api-discovery/overview',
@@ -134,9 +155,16 @@ export const FAQ_GROUPS = [
       {
         doc: '/docs/administration/ai-analysis',
         en: ['Does Elchi use an AI provider of its own for its AI analyses?',
-          'No. Its configuration and log analyses go through one of your AI gateways that you mark Use from elchi, with the key of one of its consumers: your providers, quotas, prices, request log and sensitive-data rules apply, and the usage shows on the gateway under that consumer. Secrets are redacted before anything is sent, and an analysis continues as a conversation for a day.'],
+          'No. Its configuration and log analyses go through one of your AI gateways that you mark Use from elchi, with the key of one of its consumers: your providers, quotas, prices, request log and sensitive-data rules apply, and the usage shows on the gateway under that consumer. The page assistant and fault triage use the same gateway. Secrets are redacted before anything is sent, and an analysis continues as a conversation for a day.'],
         tr: ['Elchi AI analizleri için kendi AI sağlayıcısını mı kullanır?',
-          'Hayır. Yapılandırma ve log analizleri, Use from elchi olarak işaretlediğiniz AI gateway\'lerinizden biri üzerinden, tüketicilerinden birinin anahtarıyla gider: sağlayıcılarınız, kotalarınız, fiyatlarınız, istek kaydınız ve hassas veri kurallarınız uygulanır, kullanım gateway\'de o tüketici altında görünür. Gönderilmeden önce secret\'lar gizlenir; bir analiz bir gün boyunca sohbet olarak sürer.'],
+          'Hayır. Yapılandırma ve log analizleri, Use from elchi olarak işaretlediğiniz AI gateway\'lerinizden biri üzerinden, tüketicilerinden birinin anahtarıyla gider: sağlayıcılarınız, kotalarınız, fiyatlarınız, istek kaydınız ve hassas veri kurallarınız uygulanır, kullanım gateway\'de o tüketici altında görünür. Sayfa asistanı ve arıza analizi de aynı gateway’i kullanır. Gönderilmeden önce secret\'lar gizlenir; bir analiz bir gün boyunca sohbet olarak sürer.'],
+      },
+      {
+        doc: '/docs/administration/ai-assistant',
+        en: ['Can the AI assistant change my configuration on its own?',
+          'No. Elchi never saves, publishes, activates, starts or confirms anything for it. A change it proposes is checked against the resource’s Envoy type and opens unsaved in the page’s editor, dialog or form, and you decide what happens next. A build it prepares runs as a job only after you review and submit it. Asked about a fault such as a 5xx rise, Elchi reads the evidence itself (when the rise began, recent changes, NACKs, live hosts and access-log flags), ranks the change that fits and offers its previous version as a draft.'],
+        tr: ['AI asistanı yapılandırmamı kendi başına değiştirebilir mi?',
+          'Hayır. Elchi onun için hiçbir şeyi kaydetmez, yayınlamaz, etkinleştirmez, başlatmaz ya da onaylamaz. Önerdiği bir değişiklik kaynağın Envoy tipine göre kontrol edilir ve sayfanın editöründe, penceresinde ya da formunda kaydedilmemiş olarak açılır; sonrasına siz karar verirsiniz. Hazırladığı bir build ancak siz inceleyip onayladıktan sonra bir iş olarak çalışır. 5xx artışı gibi bir arıza sorulduğunda Elchi kanıtı kendisi okur (artışın ne zaman başladığı, son değişiklikler, NACK’ler, canlı host’lar ve access log bayrakları), uyan değişikliği sıralar ve önceki sürümünü taslak olarak sunar.'],
       },
       {
         doc: '/docs/ai-gateway/mcp/overview',

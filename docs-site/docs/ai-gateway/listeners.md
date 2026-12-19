@@ -1,7 +1,7 @@
 ---
 title: "AI Listeners"
 sidebar_label: "AI Listeners"
-description: Creating the Envoy listeners that serve the AI gateways — HTTPS and plain HTTP entries, the 308 redirect, binding gateways and a default gateway, deploying, live changes and removal.
+description: "Create the Envoy listeners that serve AI gateways: HTTPS and plain HTTP entries, the 308 redirect, gateway binding and default, deploys and live changes."
 sidebar_position: 6
 tags: [ai-gateway, listeners, envoy, tls]
 ---
@@ -44,6 +44,7 @@ What the form refuses before it saves, and what the API refuses the same way:
 | Neither entry on | `Serve HTTPS, plain HTTP or both.` |
 | Both entries on one port | `HTTPS and plain HTTP need ports of their own.` |
 | Port 10088 | `Port 10088 is the AI listeners' own MCP egress (on loopback): choose another.` |
+| One of the edge's own ports (9001–9003, 9064, 6060, 30000–39999) | `Port <n> is one of the edge's own (9001–9003, 9064, 6060, the proxies' admin ports 30000–39999): choose another.` The WAF and the gateway listen on these, and so do the request log, the engine's admin, pprof and the proxies' admin. A listener there would fail to bind, or take the port from them. |
 | Redirect without HTTPS | `Plain HTTP can redirect only to this listener's HTTPS: turn HTTPS on.` |
 | A served gateway without hosts that is not the default | `Gateway <name> has no hosts: it is reachable here only as the default gateway.` |
 | A default that is not served | `The default gateway must be one this listener serves.` |
@@ -113,7 +114,7 @@ If you turn the AI gateway toggle on in an HTTP connection manager of your own, 
 
 ## The MCP egress entry
 
-When the project has MCP servers (and every edge of the project runs a gateway version that supports MCP), each AI listener gets a third entry, `<listener>-mcp`, on **`127.0.0.1:10088`**: the loopback egress through which the engine calls MCP servers. It accepts only loopback sources (`127.0.0.0/8`), and the installer's firewall lets only the `elchi` group connect to it and only Envoy's user answer on it. That is why port 10088 is refused for a listener's own ports. The entry is added and removed automatically with the project's MCP servers. See [MCP overview](/ai-gateway/mcp/overview).
+When the project has MCP servers (and every edge of the project runs a gateway version that supports MCP), each AI listener gets a third entry, `<listener>-mcp`, on **`127.0.0.1:10088`**: the loopback egress through which the engine calls MCP servers. It accepts only loopback sources (`127.0.0.0/8`), and the gateway's firewall lets only the gateway service's own processes connect to it (its cgroup; not the WAF or the agent, which run as the same user) and only Envoy's user answer on it. That is why port 10088 is refused for a listener's own ports. The entry is added and removed automatically with the project's MCP servers. See [MCP overview](/ai-gateway/mcp/overview).
 
 ## REST API
 

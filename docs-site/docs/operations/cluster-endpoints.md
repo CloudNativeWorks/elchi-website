@@ -35,7 +35,8 @@ Owners, admins and editors see the row actions; viewers see the list only.
 The dialog first shows what the switch reaches:
 - **Endpoints**: the addresses before and after.
 - **Pushed to**: the listeners whose configuration is pushed again.
-- Warnings: every endpoint of the target is disabled, or Kubernetes discovery keeps it.
+- Warnings: Kubernetes discovery keeps the target.
+- When no endpoint of the target takes traffic (they are [disabled](./endpoint-control.md), or the rest is configured unhealthy), the cluster would answer 503 until one is enabled: the dialog asks you to tick **Switch anyway** before it switches.
 - **Saved, unpublished changes go live too**: the listeners have resource changes that were saved but not published. Tick **Push them with this switch** to take them live with it; the button stays off until you do. Or publish or revert them first.
 - **Reason** (optional): kept in the audit log and the switch history.
 

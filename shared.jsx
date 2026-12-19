@@ -273,7 +273,7 @@ function Footer() {
             </div>
           </div>
           <div>
-            <h5>{t.products}</h5>
+            <p className="footer-h">{t.products}</p>
             <ul>
               {PRODUCT_SLUGS.map((slug) => (
                 <li key={slug}><a href={locHref(`products/${slug}`)}>{PRODUCTS[slug][locale].metaName}</a></li>
@@ -282,7 +282,7 @@ function Footer() {
             </ul>
           </div>
           <div>
-            <h5>{t.platform}</h5>
+            <p className="footer-h">{t.platform}</p>
             <ul>
               <li><a href={locHref('features')}>{t.features}</a></li>
               <li><a href={locHref('architecture')}>{t.architecture}</a></li>
@@ -293,7 +293,7 @@ function Footer() {
             </ul>
           </div>
           <div>
-            <h5>{t.resources}</h5>
+            <p className="footer-h">{t.resources}</p>
             <ul>
               <li><a href={docsHref}>{t.documentation}</a></li>
               <li><a href="https://charts.elchi.io" target="_blank" rel="noopener">{t.helm}</a></li>
@@ -303,7 +303,7 @@ function Footer() {
             </ul>
           </div>
           <div>
-            <h5>{t.company}</h5>
+            <p className="footer-h">{t.company}</p>
             <ul>
               <li><a href={locHref('about')}>{t.about}</a></li>
               <li><a href={locHref('contact')}>{t.contact}</a></li>

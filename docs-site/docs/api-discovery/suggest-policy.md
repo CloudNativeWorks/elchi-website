@@ -27,6 +27,16 @@ to the [Shield policy editor](/shield/ui/policy-editor):
   discovered endpoints without leaving the policy you are editing; the suggested
   routes and engines are **merged** into it.
 
+## Where the suggestion goes
+
+A host belongs to one policy of the project. The **Suggest Shield Policy** dialog builds the suggestion as it opens and chooses the destination from its hosts:
+
+- **A policy already serves the hosts:** the suggestion is added to that policy, which is preselected. A new policy with the same host could not be saved, so *Create a new policy* is off.
+- **The hosts belong to two or more policies:** the protections cannot all go into one of them, nor into a new one. The dialog lists each policy with its hosts: select the endpoints of one policy's hosts and suggest again.
+- **No policy serves them:** a new draft policy. If a policy already has the suggested name, the dialog says so; give the draft another name before saving.
+
+A suggested secret (for example a JWT HMAC secret) arrives as a `CHANGE_ME…` placeholder. The editor warns until it is replaced.
+
 ## What it suggests
 
 The draft is derived from what Discovery actually observed, so the protections fit
@@ -69,7 +79,8 @@ explicitly permitted.
 3. Select them and **Suggest Shield Policy** (or **Import from Discovery** inside
    an existing policy).
 4. Review the draft and its rationale in the [policy editor](/shield/ui/policy-editor).
-5. **Create & Deploy** in `detect` mode; watch, tune, then switch to `block`.
+5. **Create in staging** in `detect` mode, then **Activate** to publish it to the edges
+   (see [Staging and Activate](/shield/staging)); watch, tune, then switch to `block`.
 
 ## See also
 

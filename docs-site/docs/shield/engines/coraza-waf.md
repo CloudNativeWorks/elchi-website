@@ -6,7 +6,7 @@ sidebar_position: 1
 tags: [shield, engine]
 ---
 
-The `coraza` engine is Shield's flagship content-inspection engine: a full ModSecurity-style WAF that protects against injection attacks (SQLi, XSS, command injection, path traversal, protocol abuse and the rest of the OWASP attack classes) using the **OWASP Core Rule Set embedded directly in the Shield binary** — there are no rule files to ship. It is a **body-phase** engine, and it is the **only engine that inspects responses** as well as requests (CRS phase 3/4 outbound rules).
+The `coraza` engine is Shield's flagship content-inspection engine: a full ModSecurity-style WAF that protects against injection attacks (SQLi, XSS, command injection, path traversal, protocol abuse and the rest of the OWASP attack classes) using the **OWASP Core Rule Set** — the release embedded in the Shield binary, or a CRS bundle the project pins (see [CRS version](#configuration)); there are no rule files to ship by hand. It is a **body-phase** engine, and it is the **only engine that inspects responses** as well as requests (CRS phase 3/4 outbound rules).
 
 :::info
 This is Elchi's WAF. There is no separate WAF product: the OWASP CRS runs in Shield, governed by Shield [policies](/shield/policies/policy-model) with their modes and fail postures. See [How Shield Works](/shield/how-it-works) for where it sits in the request path.
@@ -21,10 +21,10 @@ This is Elchi's WAF. There is no separate WAF product: the OWASP CRS runs in Shi
 
 ## Configuration
 
-Body-phase WAF. The OWASP Core Rule Set is embedded in the binary — set `include_owasp: true` to load it from memory.
+Body-phase WAF. Set `include_owasp: true` to load the OWASP Core Rule Set: the project's pinned CRS bundle, or the release embedded in the binary when nothing is pinned.
 
 :::info[CRS version]
-Every Shield binary embeds an OWASP CRS release (the `coraza-coreruleset` pin) — what an edge enforces when the project pins nothing. A project can instead pin a **CRS bundle** the Elchi archive publishes (**Shield → CRS Bundles**): every edge downloads it, its own Shield verifies and compiles it, and only when all of them have it does the config select it. Shield reports the version it enforces (`/configz` `active_crs_version`), and the **WAF Studio pins its CRS Rule Library to it**, warning when the fleet runs mixed versions. Rule ids are stable across CRS minors, so existing tuning keeps working. This version axis is independent of the WASM WAF's own CRS.
+Every Shield binary embeds an OWASP CRS release (the `coraza-coreruleset` pin) — what an edge enforces when the project pins nothing. A project can instead pin a **CRS bundle** the Elchi archive publishes (**Shield → CRS Bundles**): every edge downloads it, its own Shield verifies and compiles it, and only when all of them have it does the config select it. Shield reports the version it enforces (`/configz` `active_crs_version`), and the **WAF Studio pins its CRS Rule Library to it**, warning when the fleet runs mixed versions. The control plane also checks that the bundle each edge loaded and keeps on disk is still the one the archive published (**CRS Bundles → Edges → Integrity**) and reports an edge that drifts; it repairs nothing on its own (**Reinstall** downloads the bundle to that edge again). Rule ids are stable across CRS minors, so existing tuning keeps working. This version axis is independent of the WASM WAF's own CRS.
 
 ### Changing the CRS version safely
 

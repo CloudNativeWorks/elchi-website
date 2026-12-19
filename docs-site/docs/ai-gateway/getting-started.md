@@ -1,6 +1,6 @@
 ---
 title: "Get Started with the AI Gateway"
-description: "The shortest complete path to a first LLM request through Elchi AI Gateway: a provider, a gateway, a consumer key and an AI listener, in the UI or through the REST API."
+description: "The shortest path to a first LLM request through Elchi AI Gateway: a provider, a gateway, a consumer key and an AI listener, in the UI or the REST API."
 sidebar_position: 2
 tags: [ai-gateway]
 ---

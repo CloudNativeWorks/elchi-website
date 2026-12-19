@@ -1,7 +1,7 @@
 ---
 title: "AI Gateway Troubleshooting"
 sidebar_label: "Troubleshooting"
-description: Symptom, cause and fix for Elchi AI Gateway problems, from pushes that never reach an edge to 4xx/5xx answers, empty usage and MCP tool calls, with the exact place to check each.
+description: "Symptom, cause and fix for Elchi AI Gateway problems: pushes that never reach an edge, 4xx/5xx answers, empty usage and MCP calls, and where to check."
 sidebar_position: 15
 tags: [ai-gateway, troubleshooting]
 ---
@@ -43,7 +43,7 @@ The agent stages the files and runs `elchi-ai-gateway validate` on them before i
 | Symptom | Cause | Fix |
 |---|---|---|
 | Job failed with `ai gateway rejected the config: …` | The edge's gateway validates differently from the control plane. Usually the edge's gateway is older than the configuration's schema. | Upgrade the gateway on the edge. Read the reason, then **Sync**. |
-| `/configz` `reload.failures` grows and `reload.last_error` is set; `config_version` does not change | The extproc refused the rendered configuration. The previous one keeps serving. A refused set is not retried until conf.d changes. | Fix the reason in the UI and save. The journal line is `config reload failed; last-good keeps serving` with `reason`. |
+| `/configz` `reload.failures` grows and `reload.last_error` is set; `config_version` does not change | The extproc refused the rendered configuration. The previous one keeps serving. A refused set is not retried until conf.d changes (once after a fallback at start, see Operations). The 5-minute re-scan finding the same refused set again is not a new failure. | Fix the reason in the UI and save. The journal line is `config reload failed; last-good keeps serving` with `reason`. |
 | `render.last_error` is set | The configuration could not be rendered (`config render failed; keeping last-good`) | The reason names the field. Fix it in the UI. |
 | `restored_last_good: true` | conf.d was unusable at start, or the extproc refused it at start. The gateway runs the last accepted configuration from `/var/lib/elchi/ai-gateway/last-good.json`. The journal says `serving the persisted last-good config`. | Fix the configuration, or **Sync**. On Elchi OS, `show health` warns `serving the last accepted configuration: the pushed one was refused (…)`. |
 | `state: degraded` and no last-good | Nothing valid to run: the extproc is not running, and AI listeners answer nothing | Push a valid configuration (**Sync**). `show health` says `serving NO configuration: …`. |

@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 
 /* The sheet's model viewport: a still of the scene (the poster, prerendered into the HTML so it is
-   the first paint) and the real-time 3D scene (hero-3d.jsx), which loads only when the browser is
-   idle or the visitor first interacts — and not at all on small screens, reduced motion, Save-Data
-   or low-end devices, where the poster stays. The chapter control (captions) follows the scene's clock. */
+   the first paint) and the real-time 3D scene (hero-3d.jsx), which loads only once the page has
+   loaded, the hero is on screen and the browser is idle — never on the first pointermove or scroll,
+   so the 1 MB chunk is not parsed inside an interaction (INP) — and not at all on small screens,
+   reduced motion, Save-Data or low-end devices, where the poster stays. The chapter control (captions) follows the scene's clock. */
 const Hero3D = lazy(() => import('./hero-3d.jsx'));
 
 const LOOP = 24;
@@ -54,8 +55,6 @@ const yieldToMain = () =>
     ? globalThis.scheduler.yield()
     : new Promise((r) => setTimeout(r, 0));
 
-const INTERACTIONS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'];
-
 // `paused` (the film player is open): the scene stops drawing, and if it has not mounted yet it
 // waits until the player closes, so the video never competes with WebGL.
 export function HeroStage({ locale = 'en', paused = false }) {
@@ -74,18 +73,27 @@ export function HeroStage({ locale = 'en', paused = false }) {
     if (!paused && pendingMount) { setPendingMount(false); setMounted(true); }
   }, [paused, pendingMount]);
 
-  // decide, then load the 3D after idle or the first interaction: code, then CPU prep, then mount
+  // decide, then load the 3D once the page has loaded and settled, the hero is visible and the
+  // browser is idle (with a timeout, so a busy page still gets it): code, then CPU prep, then mount.
+  // Leaving the viewport before that cancels the wait; coming back schedules it again.
   useEffect(() => {
     if (!wants3D()) return undefined;
     let cancelled = false;
     let started = false;
+    let loaded = false;
+    let visible = false;
+    let scheduled = false;
     let idleId = 0;
     let timer = 0;
-    const off = () => INTERACTIONS.forEach((ev) => window.removeEventListener(ev, start, { passive: true }));
+    const cancelIdle = () => {
+      clearTimeout(timer);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idleId); else clearTimeout(idleId);
+      scheduled = false;
+    };
     async function start() {
       if (started || cancelled) return;
       started = true;
-      off();
+      io.disconnect();
       const m = await import('./hero-3d.jsx');
       if (cancelled) return;
       await yieldToMain();
@@ -94,21 +102,28 @@ export function HeroStage({ locale = 'en', paused = false }) {
       if (cancelled) return;
       if (pausedRef.current) setPendingMount(true); else setMounted(true);
     }
-    INTERACTIONS.forEach((ev) => window.addEventListener(ev, start, { passive: true, once: true }));
-    const whenIdle = () => {
-      idleId = window.requestIdleCallback
-        ? window.requestIdleCallback(start, { timeout: 4000 })
-        : setTimeout(start, 2500);
+    const schedule = () => {
+      if (started || cancelled || scheduled || !loaded || !visible) return;
+      scheduled = true;
+      // after the page has settled, so the 3D never competes with the first paint
+      timer = setTimeout(() => {
+        idleId = window.requestIdleCallback
+          ? window.requestIdleCallback(start, { timeout: 4000 })
+          : setTimeout(start, 2500);
+      }, 1200);
     };
-    // after the page has loaded and settled, so the 3D never competes with the first paint
-    const afterLoad = () => { timer = setTimeout(whenIdle, 1200); };
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) schedule(); else if (!started) cancelIdle();
+    }, { threshold: 0 });
+    io.observe(hostRef.current);
+    const afterLoad = () => { loaded = true; schedule(); };
     if (document.readyState === 'complete') afterLoad(); else window.addEventListener('load', afterLoad, { once: true });
     return () => {
       cancelled = true;
-      off();
+      io.disconnect();
       window.removeEventListener('load', afterLoad);
-      clearTimeout(timer);
-      if (window.cancelIdleCallback) window.cancelIdleCallback(idleId); else clearTimeout(idleId);
+      cancelIdle();
     };
   }, []);
 

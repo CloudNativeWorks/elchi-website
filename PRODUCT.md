@@ -14,7 +14,7 @@ The license buyer (infrastructure or security management) is reached through the
 
 ## Product Purpose
 
-elchi.io is the marketing and documentation site for Elchi, a visual control plane for Envoy. The site explains the platform and its add-on products, shows the real product, and links to the docs (`docs-site/`, Docusaurus) and the video tutorials.
+elchi.io is the marketing and documentation site for Elchi, an enterprise application delivery platform on Envoy: Elchi Core (load balancing and the Envoy control plane) plus the add-ons AI Gateway, API Security (Shield WAF), API Discovery and GSLB, with HA pairs and Elchi OS for the edges. The site explains the platform and its add-on products, shows the real product, and links to the docs (`docs-site/`, Docusaurus) and the video tutorials.
 
 Success: a convinced engineer gets in touch for a demo or an enterprise license (contact page, info@profelis.com.tr). Confirmed with the user. Installing the free tier and reading the docs are supporting paths, not the main goal.
 

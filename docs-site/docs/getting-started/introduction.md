@@ -1,7 +1,7 @@
 ---
 title: "What Is Elchi? Envoy Control Plane Introduction"
 sidebar_label: Introduction
-description: "Elchi is a visual control plane for Envoy proxy fleets: typed config validated and pushed over xDS, edge agents on VMs, WAF, API discovery and GSLB."
+description: "Elchi is an enterprise application delivery platform on Envoy: Elchi Core load balancing plus the AI Gateway, API Security, API Discovery and GSLB add-ons."
 sidebar_position: 1
 ---
 
@@ -9,7 +9,7 @@ sidebar_position: 1
 
 ![From a client connection to live Envoy config](/img/docs/flow.png)
 
-**Elchi is a visual control plane for Envoy proxy fleets.** You build every Envoy resource (listeners, routes, clusters, endpoints, secrets, filters) in forms generated from Envoy's own protobuf definitions; Elchi validates each change, stores it, and pushes it to running proxies over xDS, which apply it without a restart. It is built by CloudNativeWorks.
+**Elchi is an enterprise application delivery platform built on Envoy.** Elchi Core is the base product: L4/L7 load balancing and the control plane for your Envoy edges, which run on Linux VMs, as active/passive HA pairs or on Elchi OS appliances. AI Gateway, API Security (Shield, with the WAF), API Discovery and GSLB are add-ons on top of it. You build every Envoy resource (listeners, routes, clusters, endpoints, secrets, filters) in forms generated from Envoy's own protobuf definitions; Elchi validates each change, stores it, and pushes it to running proxies over xDS, which apply it without a restart. It is built by CloudNativeWorks.
 
 ## What it replaces
 

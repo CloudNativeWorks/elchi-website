@@ -131,7 +131,7 @@ export function Lightbox({ ids, index, theme, onTheme, onIndex, onClose }) {
       <div className="lightbox-top" onClick={e => e.stopPropagation()}>
         <div>
           <span className="mono lightbox-count">{index + 1} / {ids.length}</span>
-          <h4>{s[loc][0]}</h4>
+          <h3>{s[loc][0]}</h3>
           <p>{s[loc][1]}</p>
         </div>
         <ThemeSwitch theme={theme} onChange={onTheme}/>
@@ -156,7 +156,7 @@ export function ShotCard({ id, theme, onClick, active }) {
         <span className="ss-cat mono">{SHOT_CATS[loc][s.cat]}</span>
       </div>
       <div className="ss-meta">
-        <h4>{s[loc][0]}</h4>
+        <h3>{s[loc][0]}</h3>
         <p>{s[loc][1]}</p>
       </div>
     </button>
@@ -256,7 +256,7 @@ export function ProductShots({ ids, eyebrow, title }) {
           {ids.length > 1 && <div className="ps-list">
             {ids.map(id => (
               <button key={id} className={`ps-item ${id === main ? 'active' : ''}`} onClick={() => setMain(id)}>
-                <h4>{shotById[id][loc][0]}</h4>
+                <h3>{shotById[id][loc][0]}</h3>
                 <p>{shotById[id][loc][1]}</p>
               </button>
             ))}

@@ -24,11 +24,13 @@ Supporting stores and observability:
 
 - **MongoDB** (`27017`) — the **system of record**: xDS config, users, projects, tokens, and the `api_inventory` endpoint catalog.
 - **ClickHouse** (`9000` native / `8123` HTTP) — high-volume event storage: the collector's `api_events_raw` (API discovery) and Shield's security-audit events.
-- **VictoriaMetrics** (`8428`) + **Grafana** (`3000`) — long-term metrics store and dashboards.
+- **VictoriaMetrics** (`8428`) + **Grafana** (`3000`) — long-term metrics store and dashboards. The Controller also reads it for the AI assistant's fault triage.
 - **OTel Collector** (`4317`/`4318` OTLP, `13133` health) — the telemetry ingest hub for Envoy stats and Shield metrics.
 - **elchi-collector** (`18090` ALS gRPC, `18091` HTTP) — the passive **Envoy ALS v3** access-log sink behind [API Discovery](/api-discovery/overview).
 
 The connection table below gives the exposure classification (loopback / internal / external) of every listener.
+
+Every setting of the three processes (addresses, MongoDB, ClickHouse, VictoriaMetrics, the JWT secret, logging) is listed in the [Backend Configuration Reference](../administration/configuration-reference.md).
 
 ## The edge node
 
@@ -77,6 +79,7 @@ flowchart LR
   S -->|audit events| CH
   S -->|metrics OTLP| OT
   OT -->|remote-write| VM
+  C -. fault triage reads stats .-> VM
 ```
 
 **One public front door.** Externally, the whole central platform is reached through a single front Envoy TLS listener on `:443`. That one port carries the UI, the REST API, each edge client's `CommandStream` gRPC, Envoy xDS/ADS, and ALS; the registry's **ext_proc** filter inspects each incoming stream and sets the `x-target-cluster` header, which routes it to the right internal service (Controller `8099`/`50051`, Control-Plane `18000`, collector `18090`). The internal ports in the diagram and table below are therefore never internet-exposed themselves.
@@ -96,6 +99,7 @@ The table below is the exhaustive reference for the same connections. Ports are 
 | MongoDB wire | `27017` | Controller, Control-Plane, collector → MongoDB | credentials via `MONGODB_HOSTS` / `MONGODB_USERNAME` / `MONGODB_PASSWORD` | System-of-record reads/writes; `api_inventory` |
 | OTLP gRPC/HTTP | `4317` / `4318` | Envoy stats-sink, elchi-shield → OTel Collector | internal | Metrics push |
 | HTTP | `8428` | OTel Collector → VictoriaMetrics | internal | Metrics remote-write |
+| HTTP | `8428` | Controller → VictoriaMetrics | internal (`VICTORIAMETRICS_URL`) | Read only: the AI assistant's [fault triage](../administration/ai-assistant.md#fault-triage-why-did-5xx-rise) reads the proxies' Envoy stats (a service's errors per minute) |
 | HTTPS | `8053` | Controller → GSLB nodes (CoreDNS) | `X-Elchi-Secret` | Notify-on-change (push) |
 | HTTPS | `8099` (`/dns/snapshot`) | GSLB node (CoreDNS) → Controller | `X-Elchi-Secret` header (not JWT) | Zone DNS record snapshot (poll) |
 | DNS UDP/TCP | `53` | Resolvers/clients → GSLB nodes (CoreDNS) | none (public authoritative) | GSLB DNS answers |

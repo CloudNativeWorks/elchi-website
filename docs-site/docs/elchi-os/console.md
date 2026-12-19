@@ -238,7 +238,7 @@ For sites without egress. Copy the file to `/home/admin/` (or `/tmp/`, a 512 MB 
 
 | Command | Effect |
 | --- | --- |
-| `import proxy-binary <path> <version> [sha256]` | Install an x86-64 Envoy binary, e.g. `import proxy-binary /tmp/proxy-v1.39.3 v1.39.3`. The version must be `vX.Y.Z` and exactly the version the listener's resource names; with a sha256 the file is verified. It lands in `/var/lib/elchi/envoys/vX.Y.Z/envoy`. |
+| `import proxy-binary <path> <version> [sha256]` | Install an x86-64 Envoy binary, e.g. `import proxy-binary /tmp/proxy-v1.40.2 v1.40.2`. The version must be `vX.Y.Z` and exactly the version the listener's resource names; with a sha256 the file is verified. It lands in `/var/lib/elchi/envoys/vX.Y.Z/envoy`. |
 | `import waf-bundle <path>` | Install a WAF bundle |
 | `import os-update <path>` | Stage an OS upgrade bundle; `SHA256SUMS` and `SHA256SUMS.asc` must be next to it |
 | `import component <name> <path> <version> [sha256]` | Install an `elchi-client`, `elchi-shield` or `elchi-ai-gateway` binary brought by hand |

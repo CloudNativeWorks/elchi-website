@@ -1,6 +1,6 @@
 ---
 title: Elchi OS Overview
-description: "Elchi OS is an edge appliance image bundling the Elchi agent, the Shield WAF and the AI gateway: what it includes, image formats, platforms, sizing, and when to use it."
+description: "Elchi OS is an edge appliance image with the Elchi agent, Shield WAF and AI gateway: what it includes, image formats, platforms, sizing and when to use it."
 sidebar_position: 1
 tags: [elchi-os, installation, operations]
 ---

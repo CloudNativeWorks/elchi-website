@@ -1,7 +1,7 @@
 ---
 title: "Sensitive Data in LLM Requests"
 sidebar_label: "Sensitive Data"
-description: Find credentials, payment numbers and personal data in LLM requests on the edge, flag or block them before any provider sees them, and record every decision without the values.
+description: "Find credentials, payment numbers and personal data in LLM requests on the edge, flag or block them before any provider, and log decisions without values."
 sidebar_position: 10
 tags: [ai-gateway, security, dlp]
 ---

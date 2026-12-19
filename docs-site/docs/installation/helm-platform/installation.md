@@ -41,7 +41,7 @@ global:
   mainAddress: "elchi.example.com"
   tlsEnabled: true
   versions:
-    - tag: v1.8.4-v0.14.0-envoy1.40.2
+    - tag: v1.10.9-v0.15.0-envoy1.40.2
 ```
 
 Only `global.mainAddress` is required. Credentials — the JWT secret, the MongoDB and ClickHouse

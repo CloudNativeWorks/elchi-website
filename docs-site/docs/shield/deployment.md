@@ -17,7 +17,7 @@ All of a project's Shield policies are **merged into a single full-sync bundle**
 
 Deploys are **automatic and asynchronous**:
 
-- **Create / Save / Delete** in the [Policy Editor](/shield/ui/policy-editor) queues a `SHIELD_DEPLOY` background job that pushes the merged bundle to **every connected edge** in the project. The UI toast links to the job's per-client results (applied version, reload confirmation, precise config errors). If a deploy for the project is already queued, the change is deduplicated into it.
+- **Create / Save / Delete** in the [Policy Editor](/shield/ui/policy-editor) changes **staging**. Production — what the edges enforce — changes only when you **Activate** staging; see [Staging, Activate and the Guard](/shield/staging). Either way a `SHIELD_DEPLOY` background job pushes the bundle to **every connected edge** in the project: production, plus staging as a candidate the edge compares on live traffic. If a deploy for the project is already queued, the change is deduplicated into it.
 - **Reconnect** — when an edge comes (back) online, a connect-triggered deploy brings that one client up to the project's desired state, so edges that were offline during a change heal automatically.
 - **Sync** — the button on the policy list re-pushes the project's merged policy set to all connected edges on demand (e.g. after recovering an edge, or to force convergence).
 
@@ -68,6 +68,22 @@ Two kinds of configuration live in this tree, and only one is managed by deploys
 :::warning
 An empty `conf.d` means "no policy": Shield stays up and applies the default posture (`--default-allow`) instead of blackholing traffic — but it also reports **not ready** on `/readyz`, because a security sidecar with no policy protects nothing. That is why clearing a project pushes the explicit `mode: "off"` marker file rather than an empty directory.
 :::
+
+## The edges' ClickHouse user
+
+The edges write Shield's audit events and its staging tables (the shadow report,
+the heartbeat and the guard's decisions) to ClickHouse with their own
+least-privilege user, `elchi_edge`. The installers grant it insert, create-table
+and add-column rights on exactly these tables: `elchi_shield_audit`,
+`elchi_shield_audit_1m`, `elchi_shield_stage`, `elchi_shield_stage_diff`,
+`elchi_shield_activation` and `elchi_shield_guard`, plus the AI gateway's own.
+It cannot read request content or paths.
+
+An installation set up before the staging tables were added to that list gets
+them at its next upgrade: Docker `upgrade.sh`, standalone `get.sh --upgrade`,
+or `helm upgrade` for the chart. Until then its edges run staging, but the
+[staging report](/shield/staging) shows *0 edges comparing* and no golden-request
+results.
 
 ## Verifying a rollout
 

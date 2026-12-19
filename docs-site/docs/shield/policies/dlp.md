@@ -60,6 +60,30 @@ kinds are usable in both a DLP `block`/`redact` list and the simpler
 `checks.body.detect_sensitive_data` hook (which blocks on the first hit).
 :::
 
+### How values are found
+
+Shield finds sensitive data with **elchi-dlp**, the same engine the AI gateway uses (elchi-shield v1.6.0 or later; earlier versions used regular expressions). One keyword pass and number tokenizers read the body, so a 64 KiB JSON body is checked in about a millisecond, roughly nine times faster than before. Each candidate is validated by its structure:
+- card issuer ranges and Luhn;
+- IBAN mod-97 and the country's length;
+- the TCKN check digits;
+- PEM blocks with a body;
+- JWTs that decode;
+- phone numbers by country;
+- email domains on the public suffix list.
+
+Words around a value are weighed as well.
+
+What a policy does is unchanged: the same kinds, block before redaction, a card keeping its last 4 digits, and the `named` / `any` modes below. What changes is how often an unrelated value is taken for sensitive data:
+
+- **What was found is still found.** Everything the regular expressions found in real data is found at the same place: lists and CSV exports of cards, national ids and phone numbers, numbers written next to each other, the `0090` and `+90` forms.
+- **Fewer false findings.** A number shaped like a card under an order, reference or id field is not a card. A placeholder secret (a PEM header cut off at `MIIE...`, a token of a sequence like `ghp_0123456789abc…`) is no one's.
+- **Test values still work.** You can try a policy with the usual examples and they are found: the Visa test card `4111 1111 1111 1111`, addresses at `example.com`, AWS's `AKIAIOSFODNN7EXAMPLE`, jwt.io's sample token, the test TCKN `10000000146`, `0532 123 45 67`, SSN `123-45-6789`.
+- **A little more is found.**
+  - a private key with its whole block, so redaction hides its body, not only its header line;
+  - a lower-case IBAN;
+  - another country's national phone number that a word such as *tel* names.
+- **SSN** is a 3-2-4 number with one separator whose parts could be issued (no area 000, 666 or 9xx).
+
 ### Turkish national id and phone
 
 Two PII kinds are context-gated: `tr_national_id` (Turkish national id, T.C. kimlik no, checksum-validated) and `phone`. A random 11-digit id passes the TCKN checksum often enough that matching every one would mask unrelated numbers, so both default to **named** mode — a TCKN acts only under a national-id key or label, and a compact `05XXXXXXXXX` mobile only under a phone-like key or label. Set `tr_national_id_mode` / `phone_mode` to `any` to match unnamed values as well, at the cost of more false positives.

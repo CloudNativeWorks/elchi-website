@@ -19,6 +19,8 @@ An MCP server is a project-wide record: where the server is, the credential Envo
 
 Because URL and credential are sealed together, a stored credential is only ever sent to the URL it was entered for. Change the URL and you must enter the credential again.
 
+Editors and Viewers see only the URL's origin (`https://mcp.example.com/…`). Some hosted MCP services carry their secret in the path, so Owners and Admins, who edit the server, are the only ones who see the whole URL.
+
 ## Add a server (UI)
 
 1. Open **Infrastructure → AI Gateway → MCP servers** and click **New MCP server**. (project Owners and Admins only. The button is disabled until the project has a provider: "Add a provider first".)
@@ -92,7 +94,7 @@ curl -s -X POST "$ELCHI/api/v3/ai-gateway/mcp-servers/github/discover" \
 #   -d '{"project": "'$PROJECT'", "personal_token": "Bearer ghp_..."}'
 ```
 
-Answer: `{"data": [{"name": "search_code", "description": "..."}, ...]}`. A server that refuses or does not answer: HTTP 502 with the server's reason in `message` (for example `initialize: the server answered 401: ...`).
+Answer: `{"data": [{"name": "search_code", "description": "..."}, ...]}`. A server that refuses or does not answer: HTTP 502 with the step and the reason in `message`. The reason is the HTTP status, plus the server's own JSON-RPC error message when it sent one (for example `initialize: the server answered 401: token expired`). Any other body is never shown: an MCP URL may name an internal service, and its pages must not be readable through the control plane. A failed exchange says only its kind (`connection refused`, `no answer in time`, a TLS failure); the full error is in the controller's log.
 
 ## Add or edit a server (API)
 

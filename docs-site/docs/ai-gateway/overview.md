@@ -1,6 +1,6 @@
 ---
 title: "AI Gateway Overview"
-description: "Elchi AI Gateway puts one governed entry point for LLM providers and MCP tools on your edges: provider keys stay in the control plane, consumers get their own keys and quotas, and every request is measured."
+description: "Elchi AI Gateway: one governed entry for LLM providers and MCP tools on your edges. Provider keys stay central, consumers get keys and quotas, all measured."
 sidebar_position: 1
 tags: [ai-gateway]
 ---

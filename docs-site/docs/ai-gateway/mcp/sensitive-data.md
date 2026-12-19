@@ -1,6 +1,6 @@
 ---
 title: "Sensitive Data on MCP"
-description: "How the AI gateway's sensitive-data policy scans MCP tool arguments and tool results, what a blocked argument, result, server request or notification becomes, and what is never scanned."
+description: "How the AI gateway's sensitive-data policy scans MCP tool arguments and results, what a blocked call or notification becomes, and what is never scanned."
 sidebar_position: 5
 tags: [ai-gateway, mcp, security]
 ---

@@ -14,14 +14,17 @@ Work top to bottom. Each item links to the page with the actual how-to; this is 
 ### Security & access
 
 - [ ] **TLS enabled.** Set `global.tlsEnabled: true` and a real `global.mainAddress` (the office example does — `values_office.yaml` ships `tlsEnabled: true`, `port: "443"`). The chart default is `tlsEnabled: false`, which is for local bring-up only.
-- [ ] **Strong JWT secret.** The chart ships a **placeholder** `global.jwt.secret` marked *"important! change this value"*. Rotate it to a strong, unique secret before exposing the platform. See [Security](/installation/helm-platform/security).
+- [ ] **Strong JWT secret, kept.** No installer ships a built-in JWT secret. The Helm chart generates one when `global.jwt.secret` is empty (48 characters) and keeps it across upgrades; an explicit value needs 32+ characters. The Docker and standalone installers mint one once and keep it too. Set your own value at install time if you want one, then leave it alone. See [Security](/installation/helm-platform/security).
+  - **Rotate only with re-encryption.** `ELCHI_JWT_SECRET` signs the session tokens and also seals the license key, the ACME account keys and DNS-provider credentials, and the HA pairs' heartbeat keys. Changing it on its own leaves the license inactive, the ACME data unreadable and every HA pair unmanageable. Re-encrypt those stores with `elchi-backend elchi-reencrypt` *before* the controller restarts with the new secret ([Rotate `ELCHI_JWT_SECRET` safely](/administration/configuration-reference#rotate-the-jwt-secret)):
+    - **Standalone:** `sudo elchi-stack rotate-secret jwt` on M1 does it all: it re-encrypts first, then writes the new secret and restarts the backend on every node.
+    - **Helm and Docker Swarm:** no helper. In a running controller container (old secret still in its config), run `ELCHI_REENCRYPT_OLD_SECRET=<old> ELCHI_REENCRYPT_NEW_SECRET=<new> ./elchi-backend elchi-reencrypt --config <config>`, where `<config>` is `/root/.configs/config-prod.yaml` on Helm and `/config/config-prod.yaml` on Docker Swarm (add `--dry-run` first to see what it would change). Then roll out the new secret: Helm, set `global.jwt.secret` and `helm upgrade`; Docker, write it to `/etc/elchi/secrets/ELCHI_JWT_SECRET` and re-run `upgrade.sh`. The command can be rerun; `--check` reports what a secret can read.
 - [ ] **CORS locked down.** `global.cors.allowedOrigins` defaults to `"*"`. Set it to your actual UI origin(s) for production.
 - [ ] **RBAC roles assigned.** Confirm real users have the least-privilege roles they need — see [Auth & Access](/administration/auth-and-access).
 - [ ] **Edge hardening applied.** Loopback-only binds, systemd sandboxing, and file permissions on each edge — see [Bare-Metal Hardening](/installation/bare-metal/hardening).
 
 ### High availability & data durability
 
-- [ ] **HA replicas in place.** Keep the default **4** controllers / **4** control-planes (`global.elchiBackend.controllerDefaultReplicas` / `controlPlaneDefaultReplicas`). Understand how leader election + standby hydration make them resilient — [Registry & HA](/administration/registry-and-ha).
+- [ ] **HA replicas in place.** The chart defaults to **1** controller and **1** control-plane, sized for a first try; run **3 or more** of each in production (`global.elchiBackend.controllerDefaultReplicas` / `controlPlaneDefaultReplicas`). Understand how leader election + standby hydration make them resilient — [Registry & HA](/administration/registry-and-ha).
 - [ ] **External, persistent datastores.** The bundled single-replica MongoDB/ClickHouse/VictoriaMetrics PVCs are get-started defaults. For production, use **external replicated stores** (the office example sets `installMongo: false` with an external replica set). Confirm every datastore has persistence and a storage class — [Storage](/installation/helm-platform/storage), [Production Deployment](/installation/helm-platform/production).
 - [ ] **Capacity sized from measured traffic.** Don't ship the default PVCs blind — size ClickHouse especially from a measured day of traffic. [Sizing & Capacity](/administration/sizing-and-capacity).
 - [ ] **Backups scheduled.** MongoDB (the system of record) has a running, *tested* backup/restore job — [Backup & Restore](/administration/backup-restore).
@@ -30,6 +33,7 @@ Work top to bottom. Each item links to the page with the actual how-to; this is 
 
 - [ ] **Monitoring wired.** Shield and collector metrics are reaching Prometheus/VictoriaMetrics (scrape and/or OTLP push) — [Metrics & Logs](/observability/metrics-and-logs).
 - [ ] **Alerts configured.** At minimum the Tier-1/Tier-2 rules from [Recommended Alerts](/observability/alerting): config-reload failures, audit drops/export errors, fail-close spikes, goroutine leaks.
+- [ ] **VictoriaMetrics URL set for fault triage.** The AI assistant's [fault triage](/administration/ai-assistant#fault-triage-why-did-5xx-rise) reads the proxies' error series from `VICTORIAMETRICS_URL`; the installers set it, and with an external VictoriaMetrics it must point there. Without it, triage reports that metrics are not configured. See [VictoriaMetrics](/administration/configuration-reference#victoriametrics).
 - [ ] **Audit sink configured.** Shield audit goes to ClickHouse (`--audit-clickhouse-dsn`) or OTLP (`--audit-otel-endpoint`); with **neither set, audit is off** (there is no local-file sink). Verify `elchi_shield_audit_enabled == 1` on edges where you expect audit.
 
 ### Shield edge correctness

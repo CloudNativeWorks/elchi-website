@@ -404,7 +404,8 @@ p { margin: 0; color: var(--slate-600); }
 }
 .footer .container { max-width: 1408px; padding: 0 40px; }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 52px; }
-.footer h5 { margin: 0 0 16px; font: italic 500 17px/1 var(--font-map); color: #dfe9ef; }
+/* column titles are plain <p>, not headings: they label link lists, not sections */
+.footer .footer-h { margin: 0 0 16px; font: italic 500 17px/1 var(--font-map); color: #dfe9ef; }
 .footer p { color: #a9bccb; }
 .footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .footer ul a { font-size: 15px; color: #c7d5df; }

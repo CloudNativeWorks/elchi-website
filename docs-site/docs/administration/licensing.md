@@ -21,6 +21,8 @@ Elchi licensing has two dimensions:
 
 Without a license the platform runs the **free tier: Elchi Core with a single managed client** — ideal for evaluation. When a client connects beyond the licensed cap, the connection is rejected with a `license limit reached` error; removing a license (or an expired/invalid one) reverts the platform to the free tier.
 
+The [AI analyses](/administration/ai-analysis), the [page assistant and fault triage](/administration/ai-assistant) are answered by a project AI gateway marked **Use from elchi**, served on an AI listener deployed to a client, so they need the [AI Gateway](/ai-gateway/overview) add-on. Elchi does not ship or broker an AI provider.
+
 Each member of an [HA pair](/ha-pairs/overview) is a client, so a full pair uses **two** client slots (a pair in HA mode, with one member, uses one). A pair member that is temporarily away (rebooting or disconnected) keeps its slot, and it is let back in when it returns even if the cap is reached.
 
 :::note

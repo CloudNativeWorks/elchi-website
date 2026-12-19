@@ -49,7 +49,7 @@ export default async function createConfig(): Promise<Config> {
   return {
     // Also the <title> suffix of every page ("Page | Elchi Docs").
     title: 'Elchi Docs',
-    tagline: 'Enterprise Envoy management platform',
+    tagline: 'Enterprise application delivery platform on Envoy',
     url: 'https://www.elchi.io',
     // Served from GH Pages under /docs/ next to the Vite marketing site.
     baseUrl: '/docs/',
@@ -150,8 +150,9 @@ gtag('consent','default',{ad_storage:g,ad_user_data:g,ad_personalization:g,analy
           // changefreq/priority carry no information (Google ignores them): omitted.
           // Tag listings, the search page, the blog archive and the auto-generated
           // /category/* index pages are link lists with no content of their own;
-          // keep them out so the sitemap lists only pages worth indexing. (Tag pages
-          // and the archive are also noindex: src/theme/*Tags*Page, BlogArchivePage.)
+          // keep them out so the sitemap lists only pages worth indexing. (Tag pages,
+          // the category indexes and the archive are also noindex: src/theme/*Tags*Page,
+          // DocCategoryGeneratedIndexPage, BlogArchivePage.)
           sitemap: {
             changefreq: null,
             priority: null,

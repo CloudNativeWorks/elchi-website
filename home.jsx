@@ -40,7 +40,7 @@ const STR = {
 
     // What is Elchi (the definitional paragraph)
     whatH2: 'What is Elchi?',
-    whatP: 'Elchi is a self-hosted control plane with a web UI for fleets of Envoy proxies. In Elchi you edit listeners, routes, clusters and certificates in typed forms instead of hand-writing xDS or YAML; Elchi validates each change and publishes it to the proxies that the Elchi agent runs on each Linux host. Elchi Shield (WAF), Elchi API Discovery and Elchi GSLB are add-ons.',
+    whatP: 'Elchi is a self-hosted control plane with a web UI for fleets of Envoy proxies. In Elchi you edit listeners, routes, clusters and certificates in typed forms instead of hand-writing xDS or YAML; Elchi validates each change and publishes it to the proxies that the Elchi agent runs on each Linux host. Elchi Shield (WAF), Elchi AI Gateway (LLM and MCP traffic), Elchi API Discovery and Elchi GSLB are add-ons. An AI assistant on every page answers questions, drafts changes for you to review and investigates faults from the evidence Elchi reads itself.',
 
     // Logos
     logosItems: ['Kubernetes', 'Envoy', 'Grafana', 'OpenStack', 'LDAP / AD', 'Let\'s Encrypt', 'OpenAI', 'Anthropic'],
@@ -56,8 +56,8 @@ const STR = {
       { t: 'Quick Start Scenarios', d: 'Guided wizards that build a complete set of resources for common setups, such as an HTTP or TCP proxy, plus your own reusable scenarios.', icon: 'spark' },
       { t: 'Lightweight Edge Agent', d: 'A lightweight agent on every edge host. Auto-registration, health monitoring, log export to Syslog/ELK.', icon: 'agent' },
       { t: 'Full xDS Protocol Support', d: 'Complete implementation of xDS (ADS, CDS, EDS, LDS, RDS, VHDS). Delta xDS for efficient updates.', icon: 'xds' },
-      { t: 'Two-Step Validation', d: 'Validation in the editor and again on the server ensures configurations are correct before deployment.', icon: 'check' },
-      { t: 'Save & Publish Workflow', d: 'Draft mode for safe configuration changes. Save incrementally and publish bulk updates atomically. Every change is recorded in the audit log.', icon: 'flow' },
+      { t: 'AI Assistant & Fault Triage', d: 'An assistant on every page (⌘J) answers about it and opens the changes it proposes as unsaved drafts. Asked why 5xx rose, Elchi reads metrics, recent changes, NACKs and access logs itself and names the likely change.', icon: 'spark' },
+      { t: 'Save & Publish Workflow', d: 'Draft mode for safe configuration changes, validated in the editor and again on the server. Save incrementally and publish bulk updates atomically. Every change is recorded in the audit log.', icon: 'flow' },
       { t: 'Multi-Version Support', d: 'Run several Envoy versions from one Elchi. Each proxy is served by a control plane built for its own version, and a listener moves to a newer version by hot restart.', icon: 'version' },
       { t: 'Project-Based Multi-Tenancy', d: 'Organize configurations by teams, environments, or customers. 4-tier RBAC (Owner, Admin, Editor, Viewer).', icon: 'lock' },
     ],
@@ -106,7 +106,7 @@ const STR = {
     ],
     cmpMore: 'Detailed comparisons',
     cmpUnique: [
-      ['AI-Assisted Analysis', 'Ask about a resource or its logs and keep the conversation going; answered by your own AI gateway and metered there.'],
+      ['AI Assistant & Fault Triage', 'Ask on any page; changes open as drafts you review, and a 5xx rise is traced to the likely change from evidence Elchi reads itself. Answered by your own AI gateway.'],
       ['Proto-Driven Models', 'Elchi\'s typed models come from each version\'s protos, so its editors follow the proxy API closely.'],
       ['Version Routing', 'Each proxy is served by the Elchi control plane of its own version.'],
       ['Multi-Tenancy & Audit', 'Projects isolate teams; 4-tier RBAC, two-factor authentication and an audit log of every change.'],
@@ -127,7 +127,7 @@ const STR = {
       { name: 'Registry', port: 'routing', accent: '#22d3ee', desc: 'Service discovery and routing hub',
         items: ['Controller registration', 'Client location tracking', 'Version-based routing', 'Automatic cleanup'] },
       { name: 'Controller', port: 'API', accent: '#a78bfa', desc: 'API and management layer',
-        items: ['Client management & dispatch', 'xDS resources (CDS, LDS, RDS, EDS)', 'RBAC & authentication', 'Persistent config store', 'AI config analysis', 'K8s discovery'] },
+        items: ['Client management & dispatch', 'xDS resources (CDS, LDS, RDS, EDS)', 'RBAC & authentication', 'Persistent config store', 'AI assistant & fault triage', 'K8s discovery'] },
       { name: 'Control-Plane', port: 'xDS', accent: '#60a5fa', desc: 'xDS control plane',
         items: ['Client ADS', 'VHDS (Virtual Host Discovery)', 'Snapshot management', 'Live updates', 'Auto-registration', 'Health & keepalive'] },
     ],
@@ -196,7 +196,7 @@ const STR = {
 
     // What is Elchi
     whatH2: 'Elchi nedir?',
-    whatP: 'Elchi, Envoy proxy filoları için web arayüzlü ve kendi altyapınızda çalışan bir control plane’dir. Elchi’de xDS veya YAML’ı elle yazmak yerine listener, route, cluster ve sertifikaları tipli formlarda düzenlersiniz; Elchi her değişikliği doğrular ve Elchi agent’ının her Linux host’ta çalıştırdığı proxy’lere yayınlar. Elchi Shield (WAF), Elchi API Discovery ve Elchi GSLB eklenti ürünlerdir.',
+    whatP: 'Elchi, Envoy proxy filoları için web arayüzlü ve kendi altyapınızda çalışan bir control plane’dir. Elchi’de xDS veya YAML’ı elle yazmak yerine listener, route, cluster ve sertifikaları tipli formlarda düzenlersiniz; Elchi her değişikliği doğrular ve Elchi agent’ının her Linux host’ta çalıştırdığı proxy’lere yayınlar. Elchi Shield (WAF), Elchi AI Gateway (LLM ve MCP trafiği), Elchi API Discovery ve Elchi GSLB eklenti ürünlerdir. Her sayfadaki AI asistanı soruları yanıtlar, incelemeniz için değişiklik taslakları hazırlar ve arızaları Elchi’nin kendi okuduğu kanıttan inceler.',
 
     // Logos
     logosItems: ['Kubernetes', 'Envoy', 'Grafana', 'OpenStack', 'LDAP / AD', 'Let\'s Encrypt', 'OpenAI', 'Anthropic'],
@@ -212,8 +212,8 @@ const STR = {
       { t: 'Hızlı Başlangıç Senaryoları', d: 'HTTP veya TCP proxy gibi yaygın kurulumlar için eksiksiz kaynak setini adım adım oluşturan sihirbazlar; kendi senaryolarınızı da kaydedip yeniden kullanın.', icon: 'spark' },
       { t: 'Hafif Edge Agent', d: 'Her edge host’ta çalışan hafif bir agent. Otomatik kayıt, sağlık izleme, Syslog/ELK’ye log aktarımı.', icon: 'agent' },
       { t: 'Tam xDS Protokol Desteği', d: 'xDS’in (ADS, CDS, EDS, LDS, RDS, VHDS) eksiksiz uygulaması. Verimli güncellemeler için Delta xDS.', icon: 'xds' },
-      { t: 'İki Aşamalı Doğrulama', d: 'Editörde ve ardından sunucuda yapılan doğrulama, yapılandırmaların dağıtımdan önce doğru olmasını sağlar.', icon: 'check' },
-      { t: 'Kaydet ve Yayınla Akışı', d: 'Güvenli yapılandırma değişiklikleri için taslak modu. Adım adım kaydedin ve toplu güncellemeleri atomik olarak yayınlayın. Her değişiklik denetim kaydına yazılır.', icon: 'flow' },
+      { t: 'AI Asistanı ve Arıza Analizi', d: 'Her sayfadaki asistan (⌘J) sayfa hakkındaki soruları yanıtlar, önerdiği değişiklikleri kaydedilmemiş taslak olarak açar. “5xx neden arttı?” diye sorulduğunda Elchi metrikleri, son değişiklikleri, NACK’leri ve access log’ları kendisi okur, olası değişikliği gösterir.', icon: 'spark' },
+      { t: 'Kaydet ve Yayınla Akışı', d: 'Güvenli yapılandırma değişiklikleri için taslak modu; editörde ve ardından sunucuda doğrulanır. Adım adım kaydedin ve toplu güncellemeleri atomik olarak yayınlayın. Her değişiklik denetim kaydına yazılır.', icon: 'flow' },
       { t: 'Çok Sürüm Desteği', d: 'Birden fazla Envoy sürümünü tek bir Elchi’den çalıştırın. Her proxy kendi sürümü için derlenmiş bir control plane’den beslenir; bir listener hot restart ile yeni sürüme geçer.', icon: 'version' },
       { t: 'Proje Bazlı Çok Kiracılılık', d: 'Yapılandırmaları ekiplere, ortamlara veya müşterilere göre düzenleyin. 4 katmanlı RBAC (Owner, Admin, Editor, Viewer).', icon: 'lock' },
     ],
@@ -262,7 +262,7 @@ const STR = {
     ],
     cmpMore: 'Ayrıntılı karşılaştırmalar',
     cmpUnique: [
-      ['AI Destekli Analiz', 'Bir kaynak ya da logları hakkında sorun, sohbete devam edin; kendi AI gateway\'inizden cevaplanır, orada ölçülür.'],
+      ['AI Asistanı ve Arıza Analizi', 'Her sayfada sorun; değişiklikler incelediğiniz taslaklar olarak açılır, bir 5xx artışı Elchi’nin kendi okuduğu kanıttan olası değişikliğe bağlanır. Kendi AI gateway\'inizden cevaplanır.'],
       ['Proto Tabanlı Modeller', 'Elchi’nin tipli modelleri her sürümün proto’larından gelir; editörler proxy API’sini yakından izler.'],
       ['Sürüm Yönlendirme', 'Her proxy, kendi sürümünün Elchi control plane’inden beslenir.'],
       ['Çok Kiracılılık ve Denetim', 'Projeler ekipleri ayırır; 4 katmanlı RBAC, iki faktörlü kimlik doğrulama ve her değişikliğin denetim kaydı.'],
@@ -283,7 +283,7 @@ const STR = {
       { name: 'Registry', port: 'routing', accent: '#22d3ee', desc: 'Servis keşfi ve yönlendirme merkezi',
         items: ['Controller kaydı', 'Client konum takibi', 'Sürüm tabanlı yönlendirme', 'Otomatik temizleme'] },
       { name: 'Controller', port: 'API', accent: '#a78bfa', desc: 'API ve yönetim katmanı',
-        items: ['Client yönetimi ve dağıtımı', 'xDS kaynakları (CDS, LDS, RDS, EDS)', 'RBAC ve kimlik doğrulama', 'Kalıcı yapılandırma deposu', 'AI yapılandırma analizi', 'K8s keşfi'] },
+        items: ['Client yönetimi ve dağıtımı', 'xDS kaynakları (CDS, LDS, RDS, EDS)', 'RBAC ve kimlik doğrulama', 'Kalıcı yapılandırma deposu', 'AI asistanı ve arıza analizi', 'K8s keşfi'] },
       { name: 'Control-Plane', port: 'xDS', accent: '#60a5fa', desc: 'xDS control plane',
         items: ['Client ADS', 'VHDS (Virtual Host Discovery)', 'Snapshot yönetimi', 'Canlı güncellemeler', 'Otomatik kayıt', 'Sağlık ve keepalive'] },
     ],
@@ -439,7 +439,7 @@ const PF_STR = {
   en: {
     h2a: 'Elchi Core',
     h2b: 'and four add-ons.',
-    intro: 'Start with Elchi Core — the base of the Elchi platform — and license security, discovery, and traffic products as you need them.',
+    intro: 'Start with Elchi Core — the base of the Elchi platform — and license security, AI, discovery, and traffic products as you need them.',
     base: 'Base platform',
     addon: 'Add-on',
     learnMore: 'Learn more →',
@@ -448,14 +448,14 @@ const PF_STR = {
   tr: {
     h2a: 'Elchi Core',
     h2b: 've dört eklenti.',
-    intro: 'Elchi platformunun temeli Elchi Core ile başlayın; güvenlik, keşif ve trafik ürünlerini ihtiyacınız oldukça lisanslayın.',
+    intro: 'Elchi platformunun temeli Elchi Core ile başlayın; güvenlik, AI, keşif ve trafik ürünlerini ihtiyacınız oldukça lisanslayın.',
     base: 'Temel platform',
     addon: 'Eklenti',
     learnMore: 'İncele →',
     plansCta: 'Paketleri & lisanslamayı görün →',
   },
 };
-// what each add-on works on: Shield guards the request path, discovery reads it, GSLB steers it
+// what each add-on works on: Shield guards the request path, the AI gateway carries LLM traffic, discovery reads it, GSLB steers it
 const PF_TONE = { 'api-security': 'coral', 'ai-gateway': 'ochre', 'api-discovery': 'flow', gslb: 'moss' };
 
 function ProductFamily() {

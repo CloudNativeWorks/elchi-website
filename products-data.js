@@ -21,6 +21,8 @@ const PRODUCTS = {
       { href: '/docs/guides/manage-envoy-without-yaml', en: 'Guide: manage Envoy without hand-writing xDS or YAML', tr: 'Rehber: xDS ya da YAML yazmadan Envoy yönetimi' },
       { href: '/docs/guides/run-multiple-envoy-versions', en: 'Guide: run several Envoy versions and upgrade listeners', tr: 'Rehber: birden çok Envoy sürümü ve listener yükseltme' },
       { href: '/docs/guides/blue-green-envoy-eds', en: 'Guide: blue/green releases with EDS', tr: 'Rehber: EDS ile blue/green sürüm' },
+      { href: '/docs/administration/ai-assistant', en: 'The AI assistant: drafts, builds and fault triage', tr: 'AI asistanı: taslaklar, build’ler ve arıza analizi' },
+      { href: '/docs/operations/endpoint-control', en: 'Endpoint Control: drain an upstream everywhere it is used', tr: 'Endpoint Control: bir upstream’i kullanıldığı her yerde drain etme' },
       { href: '/docs/installation/client/overview', en: 'The edge agent (elchi-client)', tr: 'Edge agent (elchi-client)' },
       { href: '/docs/installation/bare-metal/overview', en: 'Bare-metal install, no Kubernetes or Docker', tr: 'Kubernetes ve Docker olmadan bare-metal kurulum' },
     ],
@@ -52,15 +54,17 @@ const PRODUCTS = {
         { t: 'Live traffic view', d: 'Watch a listener as it runs: sampled requests from the access log flow through connection managers, domains, routes, clusters and endpoints, with rates, p99 and 5xx origin from metrics every 5 seconds.' },
         { t: 'Problems at a glance', d: 'One report of everything that needs a look, worst first: configuration a proxy rejected, failed or stuck jobs, offline clients, ACME and GSLB trouble, broken references and expiring certificates.' },
         { t: 'Configuration reports', d: 'Traffic map, domains, certificates, security per filter chain, unused resources, fleet and changes — every name links to its resource, every report exports to CSV or JSON.' },
+        { t: 'AI assistant & fault triage', d: 'An assistant on every page (⌘J) answers about it and proposes changes that open as unsaved drafts for you to review. Ask why 5xx rose: Elchi reads the metrics, recent changes, NACKs, live hosts and access-log flags itself, ranks the likely change and opens its previous version as a draft. It never saves or publishes on its own.' },
+        { t: 'Endpoint Control & blue/green', d: 'Disable an IP or hostname everywhere it is used, on every Envoy version; a cluster left with no endpoint answers 503 instead of falling back to the drained hosts. Switch an EDS cluster to other endpoints and back; a target that would serve no host cannot be picked.' },
       ],
       also: {
         title: 'Also included in Core',
-        items: ['ACME certificates (Let\'s Encrypt & Google Trust, DNS-01)', 'Kubernetes endpoint discovery', 'AI-assisted config & log analysis', 'Threat intelligence & GeoIP enrichment', 'Registry HA & leader election', 'Backup, restore & maintenance tooling', 'Per-client networking & BGP management', 'OpenStack cloud integration', 'Form tools: regex tester, certificate inspector, key generators'],
+        items: ['ACME certificates (Let\'s Encrypt, Google Trust, ZeroSSL & Buypass; DNS-01)', 'Kubernetes endpoint discovery', 'AI config & log analysis, page assistant and builds, through an AI Gateway marked “Use from elchi”', 'Software rollouts: Envoy, agent, Shield and AI gateway versions from one page', 'Edge Configuration: each edge’s process config, managed and compared fleet-wide', 'Threat intelligence & GeoIP enrichment', 'Registry HA & leader election', 'Backup, restore & maintenance tooling', 'Per-client networking & BGP management', 'OpenStack cloud integration', 'Form tools: regex tester, certificate inspector, key generators'],
       },
       evaluate: [
         { q: 'How does Elchi Core reach the proxies?', a: [
           'The backend is three processes. The Controller serves the REST API and the UI, stores resources in MongoDB, and talks to the edge agents over gRPC. The Control-Plane serves xDS (ADS) to the Envoys. You run one control-plane variant per Envoy version, and the Registry sends each proxy to the variant that matches the version it reports, so a proxy only ever receives configuration built for its own version.',
-          'When you publish, the controller rebuilds the snapshot and the control plane pushes it. The Snapshot Dump view shows the exact payload a connected node was served, which is the quickest way to confirm that a publish landed.',
+          'When you publish, the controller rebuilds the snapshot and the control plane pushes it. The Registry’s snapshot view (Registry → Control Planes → Snapshot) shows the exact payload a connected node was served, which is the quickest way to confirm that a publish landed.',
         ] },
         { q: 'Does it run Envoy on VMs and bare metal, without Kubernetes?', a: [
           'Yes. Envoy runs on Linux hosts managed by elchi-client (Ubuntu 24.04, amd64). The agent registers with the controller, downloads the Envoy versions you choose, and runs each deployed listener as its own Envoy process under systemd. A listener upgrade to a newer Envoy version uses Envoy’s hot restart; in Elchi’s end-to-end test suite, an upgrade under a steady 20 requests per second dropped 0 requests.',
@@ -90,8 +94,8 @@ const PRODUCTS = {
         title: 'Questions about Elchi Core',
         items: [
           { q: 'Does a published change restart Envoy?', a: 'No. Configuration changes arrive over xDS and apply live. A restart happens only when the Envoy binary changes, for example in a listener upgrade, and then Envoy’s hot restart hands the listening sockets to the new process.' },
-          { q: 'Can I see exactly what a proxy was sent?', a: 'Yes. Snapshot Dump shows the xDS payload the control plane streamed to a connected node (Registry → Control Planes → Details).' },
-          { q: 'Can scripts and CI pipelines drive it?', a: 'Yes. The automation API is a versioned REST API with project API tokens. It can take an upstream endpoint out of rotation across a project and switch an EDS cluster to other endpoints for a blue/green release.' },
+          { q: 'Can I see exactly what a proxy was sent?', a: 'Yes. The Registry’s snapshot view shows the xDS payload the control plane streamed to a connected node (Registry → Control Planes → Snapshot).' },
+          { q: 'Can scripts and CI pipelines drive it?', a: 'Yes. The automation API is a versioned REST API with project API tokens. It can take an upstream endpoint out of rotation across a project and switch an EDS cluster to other endpoints for a blue/green release, the same actions the UI offers under Operations → Endpoint Control and Cluster Endpoints.' },
         ],
       },
     },
@@ -123,15 +127,17 @@ const PRODUCTS = {
         { t: 'Canlı trafik görünümü', d: 'Bir listener\'ı çalışırken izleyin: access log\'dan örneklenen istekler connection manager, domain, route, cluster ve endpoint\'ler üzerinden akar; oranlar, p99 ve 5xx kaynağı 5 saniyede bir metriklerden gelir.' },
         { t: 'Sorunlar tek bakışta', d: 'Bakılması gereken her şey tek raporda, en kötüsü önce: proxy\'nin reddettiği yapılandırma, başarısız ya da takılan işler, çevrimdışı client\'lar, ACME ve GSLB sorunları, kırık referanslar ve süresi dolan sertifikalar.' },
         { t: 'Yapılandırma raporları', d: 'Trafik haritası, domain\'ler, sertifikalar, filter chain bazında güvenlik, kullanılmayan kaynaklar, filo ve değişiklikler — her isim kaynağına bağlanır, her rapor CSV ya da JSON olarak dışa aktarılır.' },
+        { t: 'AI asistanı & arıza analizi', d: 'Her sayfadaki asistan (⌘J) sayfa hakkındaki soruları yanıtlar ve önerdiği değişiklikleri incelemeniz için kaydedilmemiş taslak olarak açar. “5xx neden arttı?” diye sorun: Elchi metrikleri, son değişiklikleri, NACK\'leri, canlı host\'ları ve access log bayraklarını kendisi okur, olası değişikliği sıralar ve önceki sürümünü taslak olarak açar. Kendi başına hiçbir şeyi kaydetmez ya da yayınlamaz.' },
+        { t: 'Endpoint Control & blue/green', d: 'Bir IP\'yi ya da hostname\'i kullanıldığı her yerde, her Envoy sürümünde devre dışı bırakın; endpoint\'i kalmayan cluster drain edilen host\'lara dönmek yerine 503 döner. Bir EDS cluster\'ını başka endpoint\'lere geçirip geri alın; Envoy\'u host\'suz bırakacak bir hedef seçilemez.' },
       ],
       also: {
         title: 'Core\'a dahil diğer yetenekler',
-        items: ['ACME sertifikaları (Let\'s Encrypt & Google Trust, DNS-01)', 'Kubernetes endpoint keşfi', 'AI destekli yapılandırma & log analizi', 'Tehdit istihbaratı & GeoIP zenginleştirme', 'Registry HA & leader election', 'Yedekleme, geri yükleme & bakım araçları', 'Client başına ağ ve BGP yönetimi', 'OpenStack bulut entegrasyonu', 'Form araçları: regex test, sertifika inceleme, anahtar üreticiler'],
+        items: ['ACME sertifikaları (Let\'s Encrypt, Google Trust, ZeroSSL & Buypass; DNS-01)', 'Kubernetes endpoint keşfi', 'AI destekli yapılandırma & log analizi, sayfa asistanı ve build\'ler, “Use from elchi” işaretli bir AI Gateway üzerinden', 'Yazılım dağıtımı: Envoy, agent, Shield ve AI gateway sürümleri tek sayfadan', 'Edge Configuration: her edge\'in süreç yapılandırması, filo genelinde yönetilir ve karşılaştırılır', 'Tehdit istihbaratı & GeoIP zenginleştirme', 'Registry HA & leader election', 'Yedekleme, geri yükleme & bakım araçları', 'Client başına ağ ve BGP yönetimi', 'OpenStack bulut entegrasyonu', 'Form araçları: regex test, sertifika inceleme, anahtar üreticiler'],
       },
       evaluate: [
         { q: 'Elchi Core proxy’lere nasıl ulaşır?', a: [
           'Backend üç süreçten oluşur. Controller REST API’yi ve arayüzü sunar, kaynakları MongoDB’de tutar ve edge agent’larla gRPC üzerinden konuşur. Control-Plane, Envoy’lara xDS (ADS) sunar. Her Envoy sürümü için bir control-plane varyantı çalıştırırsınız; Registry her proxy’yi bildirdiği sürüme uyan varyanta yönlendirir, böylece bir proxy yalnızca kendi sürümü için üretilmiş yapılandırmayı alır.',
-          'Yayınladığınızda controller snapshot’ı yeniden oluşturur ve control plane onu iletir. Snapshot Dump görünümü bağlı bir node’a gönderilen payload’un birebir kendisini gösterir; bir yayının ulaştığını doğrulamanın en hızlı yolu budur.',
+          'Yayınladığınızda controller snapshot’ı yeniden oluşturur ve control plane onu iletir. Registry’nin snapshot görünümü (Registry → Control Planes → Snapshot) bağlı bir node’a gönderilen payload’un birebir kendisini gösterir; bir yayının ulaştığını doğrulamanın en hızlı yolu budur.',
         ] },
         { q: 'Envoy’u Kubernetes olmadan, VM ve bare metal üzerinde çalıştırır mı?', a: [
           'Evet. Envoy, elchi-client’ın yönettiği Linux sunucularda (Ubuntu 24.04, amd64) çalışır. Agent controller’a kaydolur, seçtiğiniz Envoy sürümlerini indirir ve deploy edilen her listener’ı systemd altında ayrı bir Envoy süreci olarak çalıştırır. Bir listener’ı daha yeni bir Envoy sürümüne yükseltmek Envoy’un hot restart’ını kullanır; Elchi’nin uçtan uca test paketinde saniyede sabit 20 istek altında yapılan bir yükseltmede 0 istek kaybedildi.',
@@ -161,8 +167,8 @@ const PRODUCTS = {
         title: 'Elchi Core hakkında sorular',
         items: [
           { q: 'Yayınlanan bir değişiklik Envoy’u yeniden başlatır mı?', a: 'Hayır. Yapılandırma değişiklikleri xDS ile gelir ve canlı uygulanır. Yeniden başlatma yalnızca Envoy binary’si değiştiğinde, örneğin bir listener yükseltmesinde olur; o zaman da Envoy’un hot restart’ı dinleyen soketleri yeni sürece devreder.' },
-          { q: 'Bir proxy’ye tam olarak ne gönderildiğini görebilir miyim?', a: 'Evet. Snapshot Dump, control plane’in bağlı bir node’a akıttığı xDS payload’unu gösterir (Registry → Control Planes → Details).' },
-          { q: 'Script’ler ve CI pipeline’ları onu yönetebilir mi?', a: 'Evet. Automation API, proje API token’larıyla çalışan sürümlü bir REST API’dir. Bir upstream endpoint’i tüm projede trafikten çıkarabilir ve blue/green sürüm için bir EDS cluster’ını başka endpoint’lere geçirebilir.' },
+          { q: 'Bir proxy’ye tam olarak ne gönderildiğini görebilir miyim?', a: 'Evet. Registry’nin snapshot görünümü, control plane’in bağlı bir node’a akıttığı xDS payload’unu gösterir (Registry → Control Planes → Snapshot).' },
+          { q: 'Script’ler ve CI pipeline’ları onu yönetebilir mi?', a: 'Evet. Automation API, proje API token’larıyla çalışan sürümlü bir REST API’dir. Bir upstream endpoint’i tüm projede trafikten çıkarabilir ve blue/green sürüm için bir EDS cluster’ını başka endpoint’lere geçirebilir; arayüz aynı işlemleri Operations → Endpoint Control ve Cluster Endpoints altında sunar.' },
         ],
       },
     },
@@ -180,6 +186,7 @@ const PRODUCTS = {
       { href: '/docs/shield/how-it-works', en: 'How Shield works: the request pipeline', tr: 'Shield nasıl çalışır: istek pipeline’ı' },
       { href: '/docs/shield/envoy-wiring', en: 'Wiring Shield into Envoy', tr: 'Shield’ı Envoy’a bağlama' },
       { href: '/docs/shield/engines/coraza-waf', en: 'Coraza WAF: CRS, paranoia levels, tuning', tr: 'Coraza WAF: CRS, paranoya seviyeleri, ayar' },
+      { href: '/docs/shield/staging', en: 'Staging, Activate and the guard', tr: 'Staging, Activate ve guard' },
       { href: '/docs/administration/sizing-and-capacity', en: 'Sizing and capacity', tr: 'Boyutlandırma ve kapasite' },
     ],
     en: {
@@ -192,7 +199,7 @@ const PRODUCTS = {
       positioning: 'Add-on to Elchi Core. Deployed and configured centrally, enforced locally on every edge host — traffic never leaves the box.',
       what: {
         q: 'What is Elchi API Security?',
-        p: 'Elchi API Security is a web application firewall and API security layer for Envoy. Its engine, Shield (elchi-shield), runs as a sidecar process on every edge host and plugs into Envoy through the External Processing (ext_proc) HTTP filter. Envoy streams each request’s headers, and the body when a policy asks for it, to Shield over a local Unix domain socket, and Shield answers allow, block (403) or record-only before the request reaches your backend. A policy can combine 12 engines: JWT, JWKS, API keys, HMAC signing, RFC 9421 HTTP signatures, mTLS identity, IP reputation, rate limiting, bot detection, GraphQL limits, OpenAPI validation and Coraza with the OWASP Core Rule Set embedded in the binary. DLP runs alongside them as a built-in body check. Policies are written per host and route in the UI, delivered to the edges as files and hot-reloaded. Inspection happens on the edge host.',
+        p: 'Elchi API Security is a web application firewall and API security layer for Envoy. Its engine, Shield (elchi-shield), runs as a sidecar process on every edge host and plugs into Envoy through the External Processing (ext_proc) HTTP filter. Envoy streams each request’s headers, and the body when a policy asks for it, to Shield over a local Unix domain socket, and Shield answers allow, block (403) or record-only before the request reaches your backend. A policy can combine 12 engines: JWT, JWKS, API keys, HMAC signing, RFC 9421 HTTP signatures, mTLS identity, IP reputation, rate limiting, bot detection, GraphQL limits, OpenAPI validation and Coraza with the OWASP Core Rule Set: the release embedded in Shield, or a CRS bundle the project pins. DLP runs alongside them as a built-in body check. Policies are written per host and route in the UI, delivered to the edges as files and hot-reloaded. Every edit goes to staging first: the edges run staging beside production on live traffic and report what it would newly block, check your golden requests before they serve a set, and production changes only when you Activate. Inspection happens on the edge host.',
       },
       capsTitle: 'What Shield enforces',
       shotsTitle: 'Shield policies and security events in the UI',
@@ -201,10 +208,10 @@ const PRODUCTS = {
         { t: 'Rate limiting', d: 'Token-bucket limits keyed by IP, host, or any header — requests per second plus burst, per route.' },
         { t: 'Bot & scanner defense', d: 'Layered scoring over User-Agent heuristics, verified-crawler feeds, JA3/JA4 TLS fingerprints, and header-anomaly detection.' },
         { t: 'IP reputation & GeoIP', d: 'Threat-intel feeds with severity, static CIDR allow/deny lists, and country or ASN blocking backed by GeoIP databases.' },
-        { t: 'DLP & redaction', d: 'Detects credit cards (Luhn-validated), SSNs, JWTs, cloud keys, and tokens in requests and responses — block the call or mask the data in place.' },
-        { t: 'Built-in WAF', d: 'Coraza with the OWASP Core Rule Set embedded in the Shield binary: paranoia levels 1–4, anomaly thresholds, and per-policy rule exclusions.' },
+        { t: 'DLP & redaction', d: 'Detects credit cards (Luhn-validated), Turkish national IDs (TCKN), IBANs, phone numbers, SSNs, JWTs, cloud keys, and tokens in requests and responses — block the call or mask the data in place.' },
+        { t: 'Built-in WAF', d: 'Coraza with the OWASP Core Rule Set, embedded in Shield or pinned per project as a CRS bundle: paranoia levels 1–4, anomaly thresholds, and per-policy rule exclusions.' },
         { t: 'GraphQL & OpenAPI guard', d: 'Depth, complexity, and introspection limits for GraphQL; positive-security validation against your OpenAPI spec.' },
-        { t: 'Safe rollout', d: 'Per-policy block / detect / shadow modes with fail-open or fail-close behavior, path excludes, and sampling.' },
+        { t: 'Staging, Activate & guard', d: 'Edits are staged and compared with production on live traffic; an edge checks golden requests and the CRS before it serves a set; Activate moves production, and a guard watches each activation and can roll it back when it starts blocking many clients. Per-policy block / detect / shadow modes on top.' },
         { t: 'Forensics & telemetry', d: 'Redacted-by-construction audit events streamed to the platform\'s event store or to OpenTelemetry, a live event feed in the UI, and Prometheus metrics.' },
       ],
       evaluate: [
@@ -221,11 +228,11 @@ const PRODUCTS = {
           'Inside Shield, each policy declares fail_open or fail_close for engine errors and timeouts, and the default when no policy matches is fail-open. A missing or invalid credential is a normal block in either posture. A panic inside an engine is recovered at the stream boundary, and an invalid configuration file is rejected while the last valid one stays active.',
         ] },
         { q: 'How do we tune the WAF without blocking real users?', a: [
-          'Every policy has a mode: block, detect, shadow or off. Detect and shadow evaluate everything and record what would have been blocked without changing traffic, so a new policy can run against live requests first. The CRS paranoia level is set per policy from 1 to 4, and detection_paranoia_level runs stricter rules in record-only mode while blocking at the lower level. Noisy rules go into exclude_rule_ids.',
-          'The CRS version is compiled into the Shield binary. WAF Studio shows, for the version your edges run, which common legitimate requests each paranoia level blocks, measured with Shield’s own engine.',
+          'Every policy has a mode: block, detect, shadow or off. Detect and shadow evaluate everything and record what would have been blocked without changing traffic, so a new policy can run against live requests first. The CRS paranoia level is set per policy from 1 to 4, and detection_paranoia_level runs stricter rules in record-only mode while blocking at the lower level. Noisy rules go into exclude_rule_ids. Policy, default and CRS changes are staged first, and the Activate dialog shows what staging would newly block on live traffic, with the rules and the number of distinct clients.',
+          'The CRS version is chosen per project: the release embedded in Shield, or a CRS bundle from the Elchi archive that the edges download and compile without a Shield release. Before a new version goes out, an impact check lists the ordinary requests it would start blocking, and you can try it on one edge first. WAF Studio shows, for the version your edges run, which common legitimate requests each paranoia level blocks, measured with Shield’s own engine.',
         ] },
         { q: 'What are the limits of Shield?', a: [
-          'Shield inspects HTTP traffic that passes through Envoy’s HTTP connection manager; listeners that only run a TCP proxy are not inspected. Body inspection is opt-in per policy and capped: a body over the cap, or one that cannot be decoded (Brotli or stacked encodings), is blocked rather than passed on uninspected. The CRS version changes only with a Shield binary upgrade. Elchi publishes no general latency figure for Shield; the sizing guide reports relative throughput measured on one machine and asks you to measure on your own hardware.',
+          'Shield inspects HTTP traffic that passes through Envoy’s HTTP connection manager; listeners that only run a TCP proxy are not inspected. Body inspection is opt-in per policy and capped: a body over the cap, or one that cannot be decoded (Brotli or stacked encodings), is blocked rather than passed on uninspected. If a pinned CRS bundle changes on an edge, the control plane detects and reports the drift; it does not repair it on its own. Elchi publishes no general latency figure for Shield; the sizing guide reports relative throughput measured on one machine and asks you to measure on your own hardware.',
         ] },
       ],
       flow: {
@@ -233,7 +240,7 @@ const PRODUCTS = {
         steps: [
           { t: 'Discover', d: 'Import endpoints and risks straight from API Discovery.' },
           { t: 'Compose', d: 'Build policies per domain and route in the visual builder.' },
-          { t: 'Roll out', d: 'Start in detect, verify in shadow, then switch to block.' },
+          { t: 'Roll out', d: 'Stage the change, compare it with production on live traffic, then Activate.' },
           { t: 'Watch', d: 'Follow verdicts live in the security event feed.' },
         ],
       },
@@ -241,7 +248,7 @@ const PRODUCTS = {
         title: 'Questions about Elchi API Security',
         items: [
           { q: 'Does traffic leave the host to be inspected?', a: 'No. Envoy and Shield talk over a local socket on the same host. Only redacted audit events and metrics leave the box.' },
-          { q: 'Which CRS version does Shield run?', a: 'The one embedded in the Shield binary on each edge. Shield reports it in /configz and in the build_info metric, and WAF Studio pins its rule library to the version your edges run.' },
+          { q: 'Which CRS version does Shield run?', a: 'The release embedded in the Shield binary, unless the project pins a CRS bundle from the Elchi archive. Then every edge downloads, verifies and compiles that bundle, with no Shield upgrade. Shield reports the version it enforces in /configz, WAF Studio pins its rule library to it, and the control plane flags an edge whose bundle drifts from the archive.' },
           { q: 'Can different routes have different rules?', a: 'Yes. Policies match by host (exact, wildcard, default) and by route (exact path, regex, longest prefix), so a payments API can run a stricter paranoia level than the rest and a health check can skip inspection.' },
         ],
       },
@@ -256,7 +263,7 @@ const PRODUCTS = {
       positioning: 'Elchi Core eklentisidir. Merkezden dağıtılır ve yönetilir, her edge sunucuda yerel olarak uygulanır — trafik makineden dışarı çıkmaz.',
       what: {
         q: 'Elchi API Security nedir?',
-        p: 'Elchi API Security, Envoy için bir web application firewall ve API güvenlik katmanıdır. Motoru Shield (elchi-shield), her edge sunucuda sidecar süreci olarak çalışır ve Envoy’a External Processing (ext_proc) HTTP filter’ı üzerinden bağlanır. Envoy her isteğin header’larını, policy istediğinde de gövdesini yerel bir Unix domain socket üzerinden Shield’a iletir; Shield istek backend’e ulaşmadan allow, block (403) ya da yalnızca kayıt kararı döner. Bir policy 12 engine’i birleştirebilir: JWT, JWKS, API key, HMAC imzalama, RFC 9421 HTTP imzaları, mTLS kimliği, IP itibarı, rate limiting, bot tespiti, GraphQL sınırları, OpenAPI doğrulaması ve OWASP Core Rule Set’i binary’ye gömülü Coraza. DLP bunların yanında yerleşik bir gövde kontrolü olarak çalışır. Policy’ler arayüzde host ve route başına yazılır, edge’lere dosya olarak iletilir ve anlık yeniden yüklenir. İnceleme edge sunucunun üzerinde yapılır.',
+        p: 'Elchi API Security, Envoy için bir web application firewall ve API güvenlik katmanıdır. Motoru Shield (elchi-shield), her edge sunucuda sidecar süreci olarak çalışır ve Envoy’a External Processing (ext_proc) HTTP filter’ı üzerinden bağlanır. Envoy her isteğin header’larını, policy istediğinde de gövdesini yerel bir Unix domain socket üzerinden Shield’a iletir; Shield istek backend’e ulaşmadan allow, block (403) ya da yalnızca kayıt kararı döner. Bir policy 12 engine’i birleştirebilir: JWT, JWKS, API key, HMAC imzalama, RFC 9421 HTTP imzaları, mTLS kimliği, IP itibarı, rate limiting, bot tespiti, GraphQL sınırları, OpenAPI doğrulaması ve OWASP Core Rule Set ile Coraza: CRS, Shield’a gömülü sürüm ya da projenin sabitlediği bir CRS paketi olabilir. DLP bunların yanında yerleşik bir gövde kontrolü olarak çalışır. Policy’ler arayüzde host ve route başına yazılır, edge’lere dosya olarak iletilir ve anlık yeniden yüklenir. Her düzenleme önce staging’e gider: edge’ler staging’i canlı trafikte production’ın yanında çalıştırıp neyi yeni engelleyeceğini bildirir, bir seti sunmadan önce golden request’lerinizi kontrol eder; production yalnızca siz Activate dediğinizde değişir. İnceleme edge sunucunun üzerinde yapılır.',
       },
       capsTitle: 'Shield neleri uygular',
       shotsTitle: 'Arayüzde Shield policy’leri ve güvenlik olayları',
@@ -265,10 +272,10 @@ const PRODUCTS = {
         { t: 'Rate limiting', d: 'IP, host veya herhangi bir header\'a göre anahtarlanan token-bucket limitleri — route başına saniyelik istek + burst.' },
         { t: 'Bot & tarayıcı savunması', d: 'User-Agent sezgileri, doğrulanmış crawler beslemeleri, JA3/JA4 TLS parmak izleri ve header anomali tespiti üzerinde katmanlı puanlama.' },
         { t: 'IP itibarı & GeoIP', d: 'Önem dereceli tehdit istihbaratı beslemeleri, statik CIDR izin/engel listeleri ve GeoIP veritabanı destekli ülke veya ASN engelleme.' },
-        { t: 'DLP & maskeleme', d: 'İstek ve yanıtlarda kredi kartı (Luhn doğrulamalı), SSN, JWT, bulut anahtarları ve token tespiti — çağrıyı engelleyin ya da veriyi yerinde maskeleyin.' },
-        { t: 'Yerleşik WAF', d: 'OWASP Core Rule Set’i Shield binary’sine gömülü Coraza: 1–4 paranoya seviyeleri, anomali eşikleri ve policy başına kural istisnaları.' },
+        { t: 'DLP & maskeleme', d: 'İstek ve yanıtlarda kredi kartı (Luhn doğrulamalı), TCKN, IBAN, telefon numarası, SSN, JWT, bulut anahtarları ve token tespiti — çağrıyı engelleyin ya da veriyi yerinde maskeleyin.' },
+        { t: 'Yerleşik WAF', d: 'OWASP Core Rule Set ile Coraza; CRS, Shield’a gömülü gelir ya da proje başına CRS paketi olarak sabitlenir: 1–4 paranoya seviyeleri, anomali eşikleri ve policy başına kural istisnaları.' },
         { t: 'GraphQL & OpenAPI koruması', d: 'GraphQL için derinlik, karmaşıklık ve introspection sınırları; OpenAPI spesifikasyonunuza karşı pozitif güvenlik doğrulaması.' },
-        { t: 'Güvenli yayılım', d: 'Policy başına block / detect / shadow modları, fail-open veya fail-close davranışı, path istisnaları ve örnekleme.' },
+        { t: 'Staging, Activate & guard', d: 'Düzenlemeler staging’e alınır ve canlı trafikte production ile karşılaştırılır; edge bir seti sunmadan önce golden request’leri ve CRS’i kontrol eder; Activate production’ı değiştirir, bir guard her aktivasyonu izler ve çok sayıda istemciyi engellemeye başlarsa geri alabilir. Üstüne policy başına block / detect / shadow modları.' },
         { t: 'Adli kayıt & telemetri', d: 'Tasarımı gereği maskelenmiş denetim olayları platformun olay deposuna veya OpenTelemetry\'ye akar; arayüzde canlı olay akışı, Prometheus metrikleri.' },
       ],
       evaluate: [
@@ -285,11 +292,11 @@ const PRODUCTS = {
           'Shield’ın içinde her policy, engine hataları ve zaman aşımları için fail_open ya da fail_close belirtir; hiçbir policy eşleşmediğinde varsayılan fail-open’dır. Eksik ya da geçersiz bir kimlik bilgisi her iki duruşta da normal bir block’tur. Bir engine içindeki panic akış sınırında yakalanır; geçersiz bir yapılandırma dosyası reddedilir ve son geçerli yapılandırma devrede kalır.',
         ] },
         { q: 'Gerçek kullanıcıları engellemeden WAF’ı nasıl ayarlarız?', a: [
-          'Her policy’nin bir modu vardır: block, detect, shadow ya da off. Detect ve shadow her şeyi değerlendirir ve trafiği değiştirmeden neyin engelleneceğini kaydeder; böylece yeni bir policy önce canlı isteklere karşı çalışabilir. CRS paranoya seviyesi policy başına 1’den 4’e ayarlanır; detection_paranoia_level daha katı kuralları yalnızca kayıt modunda çalıştırırken düşük seviyede engeller. Gürültülü kurallar exclude_rule_ids’e eklenir.',
-          'CRS sürümü Shield binary’sine derlenmiştir. WAF Studio, edge’lerinizin çalıştırdığı sürüm için her paranoya seviyesinin hangi yaygın meşru istekleri engellediğini, Shield’ın kendi engine’iyle ölçülmüş olarak gösterir.',
+          'Her policy’nin bir modu vardır: block, detect, shadow ya da off. Detect ve shadow her şeyi değerlendirir ve trafiği değiştirmeden neyin engelleneceğini kaydeder; böylece yeni bir policy önce canlı isteklere karşı çalışabilir. CRS paranoya seviyesi policy başına 1’den 4’e ayarlanır; detection_paranoia_level daha katı kuralları yalnızca kayıt modunda çalıştırırken düşük seviyede engeller. Gürültülü kurallar exclude_rule_ids’e eklenir. Policy, varsayılan ve CRS değişiklikleri önce staging’e alınır; Activate penceresi staging’in canlı trafikte neyi yeni engelleyeceğini, kurallarıyla ve farklı istemci sayısıyla gösterir.',
+          'CRS sürümü proje başına seçilir: Shield’a gömülü sürüm ya da edge’lerin Shield sürümü gerekmeden indirip derlediği, Elchi arşivindeki bir CRS paketi. Yeni bir sürüm yayılmadan önce etki kontrolü, engellemeye başlayacağı sıradan istekleri listeler; sürümü önce tek bir edge’de deneyebilirsiniz. WAF Studio, edge’lerinizin çalıştırdığı sürüm için her paranoya seviyesinin hangi yaygın meşru istekleri engellediğini, Shield’ın kendi engine’iyle ölçülmüş olarak gösterir.',
         ] },
         { q: 'Shield’ın sınırları neler?', a: [
-          'Shield, Envoy’un HTTP connection manager’ından geçen HTTP trafiğini inceler; yalnızca TCP proxy çalıştıran listener’lar incelenmez. Gövde incelemesi policy başına isteğe bağlıdır ve sınırlıdır: sınırı aşan ya da çözülemeyen (Brotli veya üst üste encoding) bir gövde incelenmeden geçirilmez, engellenir. CRS sürümü yalnızca Shield binary yükseltmesiyle değişir. Elchi, Shield için genel bir gecikme rakamı yayınlamaz; boyutlandırma rehberi tek bir makinede ölçülen göreli throughput değerlerini verir ve kendi donanımınızda ölçmenizi ister.',
+          'Shield, Envoy’un HTTP connection manager’ından geçen HTTP trafiğini inceler; yalnızca TCP proxy çalıştıran listener’lar incelenmez. Gövde incelemesi policy başına isteğe bağlıdır ve sınırlıdır: sınırı aşan ya da çözülemeyen (Brotli veya üst üste encoding) bir gövde incelenmeden geçirilmez, engellenir. Sabitlenen bir CRS paketi bir edge’de değişirse kontrol düzlemi bu sapmayı tespit edip bildirir; kendiliğinden onarmaz. Elchi, Shield için genel bir gecikme rakamı yayınlamaz; boyutlandırma rehberi tek bir makinede ölçülen göreli throughput değerlerini verir ve kendi donanımınızda ölçmenizi ister.',
         ] },
       ],
       flow: {
@@ -297,7 +304,7 @@ const PRODUCTS = {
         steps: [
           { t: 'Keşfet', d: 'Endpoint\'leri ve riskleri doğrudan API Discovery\'den içe aktarın.' },
           { t: 'Birleştir', d: 'Görsel builder\'da domain ve route başına policy kurun.' },
-          { t: 'Yay', d: 'Detect\'te başlayın, shadow\'da doğrulayın, block\'a geçin.' },
+          { t: 'Yay', d: 'Değişikliği staging\'e alın, canlı trafikte production ile karşılaştırın, sonra Activate edin.' },
           { t: 'İzle', d: 'Kararları canlı güvenlik olay akışından takip edin.' },
         ],
       },
@@ -305,7 +312,7 @@ const PRODUCTS = {
         title: 'Elchi API Security hakkında sorular',
         items: [
           { q: 'Trafik incelenmek için sunucudan çıkar mı?', a: 'Hayır. Envoy ve Shield aynı sunucuda yerel bir soket üzerinden konuşur. Sunucudan yalnızca maskelenmiş denetim olayları ve metrikler çıkar.' },
-          { q: 'Shield hangi CRS sürümünü çalıştırır?', a: 'Her edge’deki Shield binary’sine gömülü olanı. Shield bunu /configz’de ve build_info metriğinde bildirir; WAF Studio kural kütüphanesini edge’lerinizin çalıştırdığı sürüme sabitler.' },
+          { q: 'Shield hangi CRS sürümünü çalıştırır?', a: 'Proje Elchi arşivinden bir CRS paketi sabitlemediyse Shield binary’sine gömülü olanı. Paket sabitlenince her edge onu indirir, doğrular ve derler; Shield yükseltmesi gerekmez. Shield uyguladığı sürümü /configz’de bildirir, WAF Studio kural kütüphanesini ona sabitler ve kontrol düzlemi paketi arşivdekinden sapan edge’i işaretler.' },
           { q: 'Farklı route’lar farklı kurallar kullanabilir mi?', a: 'Evet. Policy’ler host’a (tam, wildcard, varsayılan) ve route’a (tam path, regex, en uzun önek) göre eşleşir; böylece bir ödeme API’si diğerlerinden daha katı bir paranoya seviyesi çalıştırabilir, bir health check incelemeyi atlayabilir.' },
         ],
       },
@@ -326,6 +333,7 @@ const PRODUCTS = {
       { href: '/docs/ai-gateway/sensitive-data', en: 'Sensitive data: flag or block, fail closed', tr: 'Hassas veri: işaretle ya da engelle, fail closed' },
       { href: '/docs/ai-gateway/mcp/overview', en: 'MCP tools through the gateway', tr: 'Gateway üzerinden MCP araçları' },
       { href: '/docs/ai-gateway/installation', en: 'Installation on Elchi OS and plain Linux', tr: 'Elchi OS’ta ve düz Linux’ta kurulum' },
+      { href: '/docs/administration/ai-analysis', en: 'Use from elchi: Elchi’s analyses and assistant through your gateway', tr: 'Use from elchi: Elchi’nin analizleri ve asistanı gateway’iniz üzerinden' },
     ],
     en: {
       metaName: 'Elchi AI Gateway',
@@ -346,7 +354,7 @@ const PRODUCTS = {
         { t: 'A key per application', d: 'Consumers get virtual keys (sk-elchi-…), shown once and stored as hashes, accepted as a Bearer token, x-api-key or api-key and removed before the provider sees the request. Allow each consumer only the gateways, providers and models it needs.' },
         { t: 'Quotas and cost limits', d: 'Requests, tokens and cost per minute, day and month per consumer, enforced before the request reaches a provider. Model prices turn token counts into cost; CEL token limits cap a gateway or the whole project.' },
         { t: 'Several providers per model', d: 'One model name served by several providers with weights inside a priority level and fallback levels behind it. Retries go to the level’s other providers first; a fallback serves only when the level above has no healthy provider.' },
-        { t: 'Host-selected gateways', d: 'Each gateway is its own set of hosts, models, limits and request-log policy. An AI listener serves the gateways bound to it, over HTTPS and/or plain HTTP with a 308 redirect, with a default gateway for other hosts.' },
+        { t: 'Elchi’s own AI runs through it', d: 'Mark a gateway “Use from elchi” and Elchi’s analyses, page assistant and fault triage call it with one consumer’s key: your providers, quotas, prices, request log and sensitive-data rules apply, a minimum role decides who may ask, and every call is metered under that consumer.' },
         { t: 'Sensitive data', d: 'Personal data and secrets in prompts and MCP tool calls are flagged or blocked per type, per project or per gateway. The check fails closed: a scan that cannot finish refuses the request instead of passing it on.' },
         { t: 'Request log, encrypted on the edge', d: 'One row per request with model, provider, tokens, cost and status. Optional content capture is masked by the sensitive-data policy and encrypted on the edge to the project’s key; opening it is audited.' },
         { t: 'Usage, cost and provider health', d: 'Tokens and cost per gateway, provider, model, consumer and edge, unpriced tokens called out, and every provider’s answers by class and code — all from ClickHouse.' },
@@ -407,7 +415,7 @@ const PRODUCTS = {
         { t: 'Her uygulamaya bir anahtar', d: 'Tüketiciler sanal anahtar (sk-elchi-…) alır; anahtar bir kez gösterilir, hash olarak saklanır, Bearer token, x-api-key ya da api-key olarak kabul edilir ve sağlayıcı isteği görmeden kaldırılır. Her tüketiciye yalnız ihtiyaç duyduğu gateway, sağlayıcı ve modelleri açın.' },
         { t: 'Kota ve maliyet sınırları', d: 'Tüketici başına dakikalık, günlük ve aylık istek, token ve maliyet kotası; istek sağlayıcıya ulaşmadan uygulanır. Model fiyatları token sayılarını maliyete çevirir; CEL token limitleri bir gateway’i ya da tüm projeyi sınırlar.' },
         { t: 'Model başına birden çok sağlayıcı', d: 'Bir model adı, bir öncelik seviyesi içinde ağırlıklarla ve arkasında yedek seviyelerle birden çok sağlayıcıdan sunulur. Yeniden denemeler önce seviyenin diğer sağlayıcılarına gider; yedek seviye yalnız üstteki seviyede sağlıklı sağlayıcı kalmadığında devreye girer.' },
-        { t: 'Host ile seçilen gateway’ler', d: 'Her gateway kendi host’ları, modelleri, limitleri ve istek kaydı politikasıyla ayrı bir settir. Bir AI listener kendisine bağlanan gateway’leri HTTPS ve/veya düz HTTP (308 yönlendirmeli) üzerinden sunar; diğer host’lar için varsayılan bir gateway’i olabilir.' },
+        { t: 'Elchi’nin kendi AI’ı da ondan geçer', d: 'Bir gateway’i “Use from elchi” olarak işaretleyin; Elchi’nin analizleri, sayfa asistanı ve arıza analizi onu bir tüketicinin anahtarıyla çağırır: sağlayıcılarınız, kotalarınız, fiyatlarınız, istek kaydınız ve hassas veri kurallarınız uygulanır, kimin sorabileceğini bir asgari rol belirler, her çağrı o tüketici altında ölçülür.' },
         { t: 'Hassas veri', d: 'Prompt’lardaki ve MCP araç çağrılarındaki kişisel veri ve sırlar, tip başına, proje ya da gateway düzeyinde işaretlenir ya da engellenir. Kontrol fail closed çalışır: bitemeyen bir tarama isteği geçirmek yerine reddeder.' },
         { t: 'Edge’de şifrelenen istek kaydı', d: 'Her istek için model, sağlayıcı, token, maliyet ve durumla bir satır. İsteğe bağlı içerik kaydı hassas veri politikasıyla maskelenir ve edge’de projenin anahtarına şifrelenir; içeriği açmak denetim kaydına yazılır.' },
         { t: 'Kullanım, maliyet, sağlayıcı sağlığı', d: 'Gateway, sağlayıcı, model, tüketici ve edge başına token ve maliyet, fiyatlandırılmamış token’lar ayrıca, ve her sağlayıcının cevapları sınıf ve koda göre — hepsi ClickHouse’tan.' },

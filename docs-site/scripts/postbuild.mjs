@@ -122,7 +122,7 @@ const sections = [...new Set(pages.map((p) => p.section))].sort(
 
 let out = `# Elchi Docs
 
-> Elchi is a visual control plane for Envoy proxy fleets, built by CloudNativeWorks (not the Elchi dictation app). It edits every Envoy resource in typed forms, validates it, and pushes it to Envoy over xDS; an edge agent runs Envoy on VMs as systemd services; Shield adds API security (WAF with the OWASP Core Rule Set, auth, rate limiting, DLP) through ext_proc; API Discovery builds an API inventory from Envoy access logs; GSLB steers DNS to healthy edges.
+> Elchi is an enterprise application delivery platform built by CloudNativeWorks (not the Elchi dictation app), managed from one control plane: L4/L7 load balancing, TLS with ACME certificates, a WAF (Shield, with the OWASP Core Rule Set), DNS-based GSLB and active/passive HA pairs with shared VIPs, on Linux VMs and Elchi OS appliances. Envoy is the data-plane engine: Elchi edits every Envoy resource in typed forms, validates it and pushes it over xDS to an edge agent that runs Envoy on each host as systemd services. Core is the base product; the add-ons are API Security (Shield: WAF, auth, rate limiting and DLP through ext_proc), AI Gateway (LLM and MCP traffic), API Discovery (an API inventory from Envoy access logs) and GSLB (DNS steered to healthy edges).
 
 Product site: ${ORIGIN}/ · Plans: ${ORIGIN}/plans.html · Contact: ${ORIGIN}/contact.html · OpenAPI (public automation API): ${ORIGIN}${BASE}openapi/elchi-public-v1.yaml
 
@@ -176,7 +176,7 @@ const toMarkdown = (file) => {
 
 let full = `# Elchi Docs: full text
 
-> Every indexable page of the Elchi documentation (${ORIGIN}${BASE}) as Markdown, in the order of ${ORIGIN}${BASE}llms.txt. Elchi is a visual control plane for Envoy proxy fleets, built by CloudNativeWorks.
+> Every indexable page of the Elchi documentation (${ORIGIN}${BASE}) as Markdown, in the order of ${ORIGIN}${BASE}llms.txt. Elchi is an enterprise application delivery platform (load balancing, TLS, WAF, GSLB and HA pairs) with Envoy as its data-plane engine, built by CloudNativeWorks.
 `;
 let mdCopies = 0;
 for (const s of sections) {

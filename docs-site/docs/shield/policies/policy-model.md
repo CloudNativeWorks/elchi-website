@@ -191,7 +191,8 @@ the edge decides.
 :::note
 Route patterns are compared **as written** against the normalized request path:
 a pattern containing `//`, `/./`, `/../`, `?` or `#` never matches, and one with
-`%2F` matches only a request that encoded it twice. The Builder warns about each.
+`%2F` matches only a request that encoded it twice. A `path_regex` with text after
+its end anchor (`^/search/?$2`) never matches either. The Builder warns about each.
 :::
 
 :::note
@@ -213,6 +214,10 @@ Matches a single request header. Set **at most one** of
 | `contains` | string | — | Substring match. |
 | `regex` | string (RE2) | — | Regex match (must compile). |
 | `present` | bool | — | `true` = header must be present; `false` = must be absent. |
+
+An empty `exact`, `contains` or `regex` counts as unset: the condition then means
+*present*. The policy builder blocks Save on one, so a half-typed condition never
+ships as a presence check.
 
 ## `PolicySpec` — the tunable fields
 

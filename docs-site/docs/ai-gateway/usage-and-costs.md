@@ -1,7 +1,7 @@
 ---
 title: "AI Gateway Usage, Costs and Provider Health"
 sidebar_label: "Usage and Costs"
-description: Where the AI gateway's usage, cost, error rate, latency, refusals and provider status come from, how to read them in the UI and the API, and what each ClickHouse table keeps and for how long.
+description: "Where AI gateway usage, cost, errors, latency, refusals and provider status come from, how to read them in the UI and API, and the ClickHouse retention."
 sidebar_position: 12
 tags: [ai-gateway, observability, cost]
 ---
@@ -22,6 +22,10 @@ Every edge writes what its AI gateway saw to the project's ClickHouse. The contr
 | **MCP call log** `elchi_ai_gateway_mcp_calls` | Envoy's MCP egress access log | [MCP call log](/ai-gateway/mcp/call-log) | As usage (90 days by default) |
 
 Each table is created by the edge on its first write. Until then, the control plane reads it as "nothing yet".
+
+:::warning[No DSN, nothing recorded]
+The edges write usage and the request log only when the AI gateway's process config names a ClickHouse DSN (`usage.clickhouse_dsn`; empty turns both off). Without it, AI traffic still flows but Usage stays at *No requests*. For an Owner or Admin, the Usage and Request log tabs read the edges and say which ones record nothing. Set the DSN under [Settings → Edge Configuration → AI Gateway](/administration/edge-configuration) (**Stack default** fills the stack's ClickHouse) and push it to the edges.
+:::
 
 A consequence: **Requests** and **Tokens** (from usage) cover every gateway. **Error rate** and **Latency p95** (from the request log) cover only gateways whose request log is on (level Metadata or Full) and only for their retention. The Usage tab says this under its figures.
 
@@ -64,7 +68,7 @@ A consumer's own usage and quota bars are on its page. See [Consumers and keys](
 Cost is computed **when you read it**, from the project's current price table. It is not stored. Each part of usage (one provider and model) is priced on its own:
 
 - Input tokens at `inputPerMTok`, output tokens at `outputPerMTok`, per million tokens.
-- Cached input tokens are part of the input count and cost `cachedInputPerMTok` instead, or the input rate when no cached rate is set.
+- Cached input tokens are part of the input count and cost `cachedInputPerMTok` instead (`0`: free), or the input rate when no cached rate is set.
 - A price that names the provider wins over the model's price without a provider.
 - **Unpriced tokens:** the input + output tokens of a provider and model with no price. They add nothing to cost and are counted in `unpriced_tokens`. Any unpriced token makes the shown cost a **lower bound** (the "≥").
 - **A price change reprices the past.** Reading last month after a price change shows last month at the new price.

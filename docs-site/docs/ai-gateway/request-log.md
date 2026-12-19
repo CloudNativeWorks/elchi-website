@@ -1,7 +1,7 @@
 ---
 title: "AI Gateway Request Log"
 sidebar_label: "Request Log"
-description: One row per LLM request — who, what model, which provider, tokens, status and timing — with optional prompt and answer content that is masked and encrypted on the edge and only the control plane can open.
+description: "One row per LLM request: who, model, provider, tokens, status and timing, with optional prompt and answer content masked and encrypted on the edge."
 sidebar_position: 11
 tags: [ai-gateway, observability, privacy]
 ---

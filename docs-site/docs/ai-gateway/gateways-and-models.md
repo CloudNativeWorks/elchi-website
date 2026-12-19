@@ -1,7 +1,7 @@
 ---
 title: "Gateways and Models"
 sidebar_label: "Gateways and Models"
-description: How a gateway is selected by host, which models it serves on which providers, models served by several providers with weights and fallbacks, the model lists, and what clients get for an unknown model.
+description: "How a gateway is selected by host, which models it serves on which providers, weights and fallbacks across providers, and what an unknown model returns."
 sidebar_position: 5
 tags: [ai-gateway, gateways, models, failover]
 ---
@@ -196,7 +196,7 @@ It clears once the edge applies the configuration. When it persists, check the e
 
 ## Delete a gateway
 
-A gateway a listener serves cannot be deleted: the API answers **409** `gateway "x" is served by listener y: take it off first`. A gateway that a consumer's gateway list names cannot be deleted either (the UI says `… use it; change them first`). Remove it from the listeners and consumers first. A deleted gateway's file leaves every edge with the next deploy.
+A gateway a listener serves cannot be deleted: the API answers **409** `gateway "x" is served by listener y: take it off first`. A gateway that a consumer's gateway list names cannot be deleted either (the UI says `… use it; change them first`). Remove it from the listeners and consumers first. A deleted gateway's file leaves every edge with the next deploy. Deleting a gateway marked **Use from elchi** also removes that setting and its key, so elchi's AI analyses stop using the gateway; the confirmation says so.
 
 ## REST API
 

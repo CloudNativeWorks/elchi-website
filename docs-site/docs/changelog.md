@@ -1,6 +1,6 @@
 ---
 title: Changelog & Releases
-description: "Where to find release notes for every Elchi component (UI, backend, client, Shield, collector) and how the components and Envoy versions are versioned together."
+description: "Release notes for every Elchi component (UI, backend, client, Shield, collector, AI gateway, Elchi OS), recent highlights, upgrade notes and versioning."
 sidebar_position: 13
 tags: [reference]
 ---
@@ -23,6 +23,8 @@ scripts) are re-published for unauthenticated download.
 | **elchi-client** | The edge agent (bundles Shield) | [elchi-archive/releases](https://github.com/CloudNativeWorks/elchi-archive/releases) |
 | **elchi-shield** | The ext_proc API-security sidecar | [elchi-archive/releases](https://github.com/CloudNativeWorks/elchi-archive/releases) |
 | **elchi-collector** | The API Discovery ingest service | [elchi-archive/releases](https://github.com/CloudNativeWorks/elchi-archive/releases) |
+| **elchi-ai-gateway** | The LLM gateway sidecar (with its extproc engine) | [elchi-archive/releases](https://github.com/CloudNativeWorks/elchi-archive/releases) |
+| **Elchi OS** | The edge appliance image (bundles the agent, Shield and the AI gateway) | [elchi-archive/releases](https://github.com/CloudNativeWorks/elchi-archive/releases) |
 | **Helm charts** | `elchi-stack`, `elchi-discovery` | [charts.elchi.io](https://charts.elchi.io/) |
 | **Install scripts / mirror** | Standalone + single-host installers | [elchi-archive/releases](https://github.com/CloudNativeWorks/elchi-archive/releases) |
 
@@ -38,6 +40,108 @@ the appliance pull their artifacts from.
 Short summaries of notable feature releases, with links into the docs. The
 component release notes above remain the authoritative list of versions,
 fixes and upgrade steps.
+
+### AI analyses, the page assistant and fault triage — December 2026
+
+Spans **elchi-backend** and the **elchi** UI, with **elchi-ai-gateway** serving
+the model calls; check each component's release notes for the exact versions.
+
+- **AI through your own AI gateway.** Analyses of configuration and logs are
+  answered by an AI gateway of the same project marked **Use from elchi**: keyed,
+  metered, priced and limited like any other consumer, with a choice of who may
+  run them. The per-project OpenRouter key is gone — see
+  [AI-Powered Analysis](/administration/ai-analysis).
+- **Conversations and drafts.** An analysis is a conversation with follow-up
+  questions; suggested changes open in the resource's editor as unsaved drafts
+  (**Open as draft**, **Create as draft**). Operator notes ("Note for AI and
+  teammates") and Problems mutes tell the model what you intend.
+- **The page assistant.** An **Assistant** panel on every page (⌘J / Ctrl J)
+  answers about that page and proposes changes you apply; Elchi never saves,
+  publishes or activates anything for it — see
+  [AI Assistant](/administration/ai-assistant).
+- **Builds.** Ask the assistant for a listener stack, an upstream or other
+  resources: Elchi asks what is missing, composes the resources itself, shows a
+  review, and runs your **Submit** as an `AI_BUILD` job that checks Envoy took
+  the change.
+- **Fault triage.** "Why did 5xx rise?" makes Elchi read the evidence itself
+  (errors per minute from VictoriaMetrics, audited changes, NACKs, live hosts,
+  access-log flags), rank the changes by three named conditions, and offer
+  **Open previous version as draft** for the likely cause. The same evidence
+  without a model: `POST /api/v3/ai/triage/evidence`.
+- **Problems report.** New hygiene rows: an Envoy running where its service is no
+  longer deployed, and endpoints drained for more than 7 days; every row about a
+  resource gets **Analyze with AI** — see [Reports](/observability/reports#problems).
+
+### Shield staging, CRS bundles, Edge Configuration and Software — December 2026
+
+Spans **elchi-backend**, the **elchi** UI, **elchi-shield**, **elchi-client**,
+**elchi-ai-gateway** and **Elchi OS**; check each component's release notes for
+the exact versions.
+
+- **Shield staging → production.** Every Shield edit goes to staging; the edges
+  compare staging with production on live traffic, golden requests are checked,
+  and **Activate** makes staging production, watched by a guard — see
+  [Staging and Activate](/shield/staging).
+- **CRS bundles.** Pin a CRS release from the Elchi archive for the whole
+  project, try it on one edge first, and pass the impact gate (the ordinary
+  requests the new version would block) before it rolls out — see
+  [Coraza WAF](/shield/engines/coraza-waf).
+- **Edge Configuration.** Manage the process config files of every edge
+  (Shield, AI gateway, agent) key by key from Settings, and see what each edge
+  actually has — see [Edge Configuration](/administration/edge-configuration).
+- **Software rollouts.** Move Envoy, the agent, the WAF and the AI gateway to a
+  version on any number of clients, Elchi OS and Linux alike, with concurrency,
+  stop on failure, HA pairs one member at a time and automatic put-back — see
+  [Software](/operations/software).
+
+### Endpoint Control: a cluster with no endpoint left answers 503 — December 2026
+
+Spans **elchi-backend** and the **elchi** UI.
+
+- **A disable that empties a cluster now stops its traffic.** When every
+  endpoint of a cluster is disabled, often its only one, the control plane
+  serves that cluster with panic mode off while the disable stands. Envoy then
+  answers `503` (`UH`, no healthy upstream) instead of falling back to the
+  disabled hosts. The saved cluster does not change. Disabling some of a
+  cluster's endpoints works as before — see
+  [Endpoint disable](/automation-api/endpoints).
+- **Check before you upgrade.** A disable that already empties a cluster had no
+  effect on its traffic before this release, and becomes an outage after it.
+  Look for the Problems row "Endpoint Control drains every endpoint of the
+  cluster", or the `empty_clusters` of a disable preview, and enable those
+  endpoints first if the cluster should keep serving.
+- **Cluster switch.** A switch to an endpoints resource with no endpoint in
+  rotation (disabled, the rest configured unhealthy) is refused (`409 all_target_endpoints_disabled`) unless
+  `allow_disabled_target` is sent; the UI asks for a confirmation — see
+  [Cluster endpoints switch](/automation-api/clusters).
+
+### Upgrade notes — December 2026
+
+Behaviour changes to know before upgrading to the December 2026 releases:
+
+- **Shield edits no longer reach the edges on save.** Saving a policy, the
+  project defaults, the CRS version or golden requests changes staging; the
+  edges keep production until someone presses **Activate**. On the first use,
+  production is what the edges already run, and nothing is pushed. Edges with
+  elchi-shield older than v1.5.0 take production without the staging checks —
+  see [Staging and Activate](/shield/staging).
+- **The OpenRouter integration is removed.** On the first start, Elchi deletes
+  the stored OpenRouter keys (Settings → AI) and the old AI usage statistics.
+  Set up an AI gateway with **Use from elchi** to keep using AI analyses;
+  OpenRouter can be one of its providers — see
+  [AI-Powered Analysis](/administration/ai-analysis).
+- **A disable that empties a cluster becomes an outage.** See the Endpoint
+  Control highlight above, and check the Problems report before upgrading.
+- **Component versions change on the Software page only.** A client's page shows
+  the versions it runs but no longer changes them — see
+  [Software](/operations/software).
+- **Fault triage reads VictoriaMetrics.** The installers set
+  `VICTORIAMETRICS_URL` on the controller; a configuration written by hand needs
+  it for the metrics series — see the
+  [configuration reference](/administration/configuration-reference#victoriametrics).
+- **A proxy in front of Elchi must let `/api/v3/ai/` run for 200 seconds.** AI
+  answers stream for up to three minutes; a shorter proxy timeout ends them with
+  504 — see [How long an analysis takes](/administration/ai-analysis#how-long-an-analysis-takes).
 
 ### Edge HA Pairs — October 2026
 
@@ -136,8 +240,10 @@ Spans **elchi-backend**, **elchi-collector**, the **elchi** UI and
   and how your resources move between them.
 - **Backend release tags encode the trio.** Backend tags carry the platform,
   control-plane, and Envoy versions together (for example
-  `elchi-v1.6.18-v0.14.0-envoy1.39.3`), so a tag tells you exactly which
-  control-plane and Envoy baseline it targets.
+  `elchi-v1.10.9-v0.15.0-envoy1.40.2`: backend v1.10.9, the go-control-plane
+  v0.15.0 line, Envoy 1.40.2), so a tag tells you exactly which control-plane
+  and Envoy baseline it targets. A release ships one such variant per supported
+  Envoy version.
 
 ## Upgrading
 

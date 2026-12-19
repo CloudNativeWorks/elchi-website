@@ -30,9 +30,9 @@ Envoy subscribes the new cluster to the new name only. If that endpoints resourc
 | `422 unprocessable`, pointer `/to` | There is no such endpoints resource in that version. |
 | `409 target_name_mismatch` | The target's own `cluster_name` is not its name. Envoy would wait for an assignment that never comes. |
 | `409 target_has_no_endpoints` | The target holds no endpoint with an address. |
+| `409 all_target_endpoints_disabled` | No endpoint of the target takes traffic: they are [disabled](./endpoints.md), or the rest is configured unhealthy. The cluster would answer 503 until one of them is enabled (it is served with panic mode off, so Envoy does not fall back to the disabled hosts). `data.addresses` lists them. Send `allow_disabled_target` to switch anyway; the preview shows it as a warning. |
 
 The [preview](#preview-a-switch) also warns about things that do not stop a switch:
-- `all_target_endpoints_disabled`: every endpoint of the target is [disabled](./endpoints.md). Envoy's panic mode sends traffic to them anyway, unless the cluster turns panic mode off.
 - `target_kept_by_discovery`: Kubernetes discovery keeps the target, and rewrites its endpoints.
 - `listeners_incomplete`: part of the walk to the listeners could not be read.
 
@@ -104,6 +104,7 @@ Scope: `clusters:write`.
 | `from` | The one you expect it to use now. If it uses another, the switch is refused with `409 from_mismatch`, and `data.current` names it. Send it from a pipeline, so that two releases never overwrite each other. |
 | `reason` | Why, for the audit log and the switch history (at most 500 characters). |
 | `allow_pending_changes` | Go ahead although the listeners have saved, unpublished changes; they go live too. |
+| `allow_disabled_target` | Go ahead although no endpoint of the target takes traffic (disabled, or the rest configured unhealthy); the cluster answers 503 until one is enabled. |
 | `dry_run` | Answer what the switch would reach, and change nothing. |
 
 ## Answers to a switch

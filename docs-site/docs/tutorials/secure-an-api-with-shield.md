@@ -98,7 +98,7 @@ Note the whole policy is in **`mode: detect`**. Keep it there for the first depl
 
 ## Step 5 — Deploy in detect mode and watch
 
-Click **Create & Deploy**. Saving *is* deploying — a `SHIELD_DEPLOY` job pushes the merged bundle to every connected edge, [elchi-client lands it atomically](/shield/deployment), and Shield hot-reloads. The toast links to per-client results (applied version + reload confirmation).
+Click **Create in staging**. Saving changes staging only: the edges keep enforcing production and evaluate the staged policy beside it on live traffic. Then open **Review and activate** (Shield → Activations → Pending), look at what staging changes, and click **Activate**. Production moves to the staged set, the set is pushed to every connected edge, [elchi-client lands it atomically](/shield/deployment), and Shield hot-reloads. See [Staging, Activate and the Guard](/shield/staging) for the live-traffic comparison, golden requests and the guard.
 
 Now generate traffic and open [Security Events](/shield/ui/security-events) (**Shield → Security Events**). Set **Findings only** and watch the feed. In `detect` mode the pipeline records the **full detection trail** — every would-block finding, with its engine, rule id, and reason — while allowing every request.
 

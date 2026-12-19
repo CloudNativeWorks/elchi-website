@@ -1,7 +1,7 @@
 ---
 title: "Calling the Gateway"
 sidebar_label: "Calling the Gateway"
-description: How applications and agents call an AI gateway — base URL, endpoints, keys, streaming, OpenAI and Anthropic SDKs, curl, LangChain, Claude Code — and every error a client can get.
+description: "How apps and agents call an AI gateway: base URL, endpoints, keys, streaming, OpenAI and Anthropic SDKs, curl, LangChain, Claude Code, and every error."
 sidebar_position: 9
 tags: [ai-gateway, sdk, openai, anthropic, clients]
 ---

@@ -34,7 +34,7 @@ Add the version to the platform's deployed set so its resources and bootstrap be
 
 ### Where is the WAF?
 
-In Shield. Elchi's WAF is Shield's [Coraza engine](/shield/engines/coraza-waf) — the OWASP Core Rule Set embedded in the Shield binary — enabled per host and route in a Shield policy, next to its other engines (JWT/JWKS, rate limiting, IP reputation, bot detection, API keys, HMAC/HTTP signatures, GraphQL/OpenAPI guards, DLP). There is no separate WAF to install. See [Shield overview](/shield/overview).
+In Shield. Elchi's WAF is Shield's [Coraza engine](/shield/engines/coraza-waf) — the OWASP Core Rule Set, either the release embedded in the Shield binary or a CRS bundle the project pins, which the edges compile without a Shield release — enabled per host and route in a Shield policy, next to its other engines (JWT/JWKS, rate limiting, IP reputation, bot detection, API keys, HMAC/HTTP signatures, GraphQL/OpenAPI guards, DLP). There is no separate WAF to install. See [Shield overview](/shield/overview).
 
 ### Do I have to run Shield to use Elchi?
 

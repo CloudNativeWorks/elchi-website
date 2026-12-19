@@ -1,7 +1,7 @@
 ---
 title: "Install the AI Gateway on an Edge"
 sidebar_label: "Installation"
-description: "Run elchi-ai-gateway on an edge: built into Elchi OS 0.8.0+, or installed on a plain Linux edge with its own installer, including offline installs, the engine version gate, config.yaml, sinks, upgrades and removal."
+description: "Run elchi-ai-gateway on an edge: built into Elchi OS 0.8.0+ or installed on plain Linux, with offline installs, version gate, config.yaml and upgrades."
 sidebar_position: 3
 tags: [ai-gateway, installation]
 ---
@@ -118,13 +118,13 @@ What the installer does, in order:
 4. Downloads the gateway binary from the index, verifies its sha256 and installs `/etc/elchi/bin/elchi-ai-gateway`.
 5. Checks that the archive offers the engine version it pins; if not, it stops with "extproc vX is not in the archive index" instead of leaving a service that waits for its engine forever.
 6. Writes `config.yaml` (first run only; see [Re-runs and upgrades](#re-runs-and-upgrades)) and sets it to `elchi:elchi 0600` on every run.
-7. Writes the nftables table `inet elchi_ai_gateway` to `/etc/elchi/elchi-ai-gateway/firewall.nft`, loads it, and installs `elchi-ai-gateway-firewall.service`, which loads it at boot before the network comes up. The gateway's unit loads it again on every start.
+7. Writes the nftables table `inet elchi_ai_gateway` to `/etc/elchi/elchi-ai-gateway/firewall.nft` and its guard to `/etc/elchi/bin/elchi-ai-gateway-guard`. It loads the table and installs `elchi-ai-gateway-firewall.service`, which loads the table at boot before the network comes up. The gateway's unit runs the guard on every start (`open`) and stop (`closed`).
 8. Writes and enables `elchi-ai-gateway.service` and restarts it.
 
 The rules it installs:
 
 - **Port 9064** (the engine's admin port: metrics and health, no authentication, binds every address): dropped unless it arrives on `lo`.
-- **Port 10088** (the AI listeners' loopback MCP egress): only the `elchi` user may connect to `127.0.0.1:10088`; only Envoy's user may answer from it, and any other SYN-ACK from that port is dropped (a syncookie SYN-ACK belongs to no socket, so a user match alone would miss it). Users go in as numeric ids. If Envoy's user does not exist yet, only the connect rule is installed; re-run the installer once it exists.
+- **Port 10088** (the AI listeners' loopback MCP egress): only the gateway service's own processes may connect to `127.0.0.1:10088`, matched by its cgroup while it runs. The WAF and the agent run as the same `elchi` user and cannot connect. Without cgroup v2, nft 0.9.7 and kernel 5.13, the guard falls back to the `elchi` user and logs a warning (see [Security model](/ai-gateway/security-model#the-mcp-egress-12700110088)). Only Envoy's user may answer from the port, and any other SYN-ACK from it is dropped (a syncookie SYN-ACK belongs to no socket, so a user match alone would miss it). Users go in as numeric ids. If Envoy's user does not exist yet, only the connect side is guarded; re-run the installer once it exists.
 
 Without `nft` the installer warns and you must close port 9064 to non-loopback traffic yourself.
 
@@ -268,7 +268,7 @@ The edge writes to ClickHouse directly; the control plane reads the same databas
 
 ## Re-runs and upgrades
 
-**Plain Linux.** Re-run the installer with the new `--version=`. It installs the new binary and restarts the service. It keeps your `config.yaml`, but applies what the run says: `--project` and `--clickhouse-dsn[-file]` when given, and always the engine pin of the release being installed (a gateway renders for one engine release only; an old pin would never start the engine). It prints what it changed. The new engine is downloaded at start; the previous one stays in the store. The agent reports the new version only when it registers again: restart `elchi-client` afterwards.
+**Plain Linux.** Re-run the installer with the new `--version=`. It installs the new binary and restarts the service. It keeps your `config.yaml`, but applies what the run says: `--project`, `--clickhouse-dsn[-file]`, `--index-url`, `--requests` and `--metrics-otlp-endpoint` / `--metrics-otlp-ca-cert` when given, and always the engine pin of the release being installed (a gateway renders for one engine release only; an old pin would never start the engine). It prints what it changed. The new engine is downloaded at start; the previous one stays in the store. The agent reports the new version only when it registers again: restart `elchi-client` afterwards.
 
 **Elchi OS.** `system component update elchi-ai-gateway` (or `update all`), or an OS upgrade that ships a newer gateway. The OS upgrade's trial boot waits for the AI gateway to answer again when it answered before, and to serve again when it served before.
 

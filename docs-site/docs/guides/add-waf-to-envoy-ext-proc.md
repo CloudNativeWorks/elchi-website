@@ -7,7 +7,7 @@ tags: [guide]
 
 # How to Add a WAF (OWASP Core Rule Set) to Envoy with ext_proc
 
-To add a web application firewall to Envoy, run a WAF engine as an external processor and connect it through Envoy's `ext_proc` HTTP filter. In Elchi that engine is Shield (`elchi-shield`), a sidecar on each edge host that runs Coraza with the OWASP Core Rule Set (CRS) embedded in its binary. You enable the CRS in a Shield policy (`coraza: {include_owasp: true}`), deploy it in `detect` mode to see what it would block, tune out false positives, then switch the policy to `block`, where a match returns `403` before the request reaches the backend.
+To add a web application firewall to Envoy, run a WAF engine as an external processor and connect it through Envoy's `ext_proc` HTTP filter. In Elchi that engine is Shield (`elchi-shield`), a sidecar on each edge host that runs Coraza with the OWASP Core Rule Set (CRS): the release embedded in its binary, or a CRS bundle the project pins. You enable the CRS in a Shield policy (`coraza: {include_owasp: true}`), deploy it in `detect` mode to see what it would block, tune out false positives, then switch the policy to `block`, where a match returns `403` before the request reaches the backend.
 
 ## When you need this
 
@@ -43,7 +43,7 @@ To add a web application firewall to Envoy, run a WAF engine as an external proc
                    include_owasp: true
    ```
 
-4. **Save to deploy.** Saving a policy queues a `SHIELD_DEPLOY` job that pushes the project's policy bundle to every connected edge. elchi-client validates the files with the local `elchi-shield validate` binary, writes them atomically, and Shield hot-reloads them. An invalid policy never replaces the last valid one. See [Deploying Policies to Edges](/shield/deployment).
+4. **Save to staging, then activate.** **Save to staging** changes staging only; the edges keep enforcing production and evaluate the staged set beside it on live traffic. **Check** in the editor runs elchi-shield's own validator on the policy before you save. When staging looks right, **Activate** it: the project's set is pushed to every connected edge, elchi-client validates the files with the local `elchi-shield validate` binary, writes them atomically, and Shield hot-reloads them. An invalid policy never replaces the last valid one. See [Staging, Activate and the Guard](/shield/staging) and [Deploying Policies to Edges](/shield/deployment).
 5. **Send a test probe.** A request such as `curl -i "https://app.example.com/search?q=1%27%20UNION%20SELECT%20password%20FROM%20users--"` still returns the upstream's response in `detect` mode, and appears in [Security Events](/shield/ui/security-events) with action `detect`, engine `coraza` and the CRS rule that matched.
 6. **Tune.** Watch Security Events on real traffic. Put rule ids that match legitimate requests into `exclude_rule_ids`, or add a narrower rule exception. Keep the paranoia level at the default (1) unless you have tuned for a higher one.
 7. **Move to `shadow`, then `block`.** `shadow` evaluates as if blocking and records what would be blocked while still allowing the request. When that stream contains only traffic you want blocked, set `mode: block`. See [Modes & Fail Postures](/shield/policies/modes-and-postures).
@@ -52,7 +52,7 @@ To add a web application firewall to Envoy, run a WAF engine as an external proc
 
 Each HTTP transaction is one `ext_proc` gRPC stream between Envoy and Shield. Envoy sends request headers; Shield switches the body mode to buffered only for routes whose policy inspects bodies, so routes without body inspection carry no body streaming cost. Shield resolves the host and route to a policy, runs header-phase engines, then body checks and body-phase engines such as Coraza, and answers allow, block (`403`) or continue.
 
-Coraza runs the CRS with collaborative anomaly scoring: each matching rule adds to the transaction's score, and the request is blocked when the score crosses `inbound_anomaly_threshold` (CRS default 5). Shield forces `SecRuleEngine On` and expresses monitoring through the policy `mode`, so `detect` and `shadow` see the full detection trail without changing traffic. The CRS version is compiled into the Shield binary; Shield reports it on `/configz` and in its `build_info` metric.
+Coraza runs the CRS with collaborative anomaly scoring: each matching rule adds to the transaction's score, and the request is blocked when the score crosses `inbound_anomaly_threshold` (CRS default 5). Shield forces `SecRuleEngine On` and expresses monitoring through the policy `mode`, so `detect` and `shadow` see the full detection trail without changing traffic. Every Shield binary embeds a CRS release, which an edge enforces when the project pins nothing. A project can pin a CRS bundle from the Elchi archive instead: the edges download, verify and compile it without a Shield release. Shield reports the version it enforces on `/configz` (`active_crs_version`). See [Changing the CRS version safely](/shield/engines/coraza-waf#changing-the-crs-version-safely).
 
 There are two failure layers. Envoy's `failure_mode_allow: true` on the ext_proc filter lets traffic through uninspected if the sidecar is unreachable. Inside Shield, the policy's `fail_mode` decides what happens when an engine errors or times out. A confirmed block always wins over an error.
 

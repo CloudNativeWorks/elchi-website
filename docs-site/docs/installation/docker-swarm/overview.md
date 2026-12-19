@@ -50,11 +50,11 @@ The Elchi-specific images live on Docker Hub under `jhonbrownn/*`. Third-party s
 
 | Component | Image | Default tag | Override flag |
 |---|---|---|---|
-| Backend (registry / controller / control-plane) | `jhonbrownn/elchi-backend` | `v1.6.22-v0.14.0-envoy1.39.3` | `--backend-version=<csv>` |
-| UI (nginx SPA) | `jhonbrownn/elchi` | `v1.5.38` | `--ui-version` |
+| Backend (registry / controller / control-plane) | `jhonbrownn/elchi-backend` | `v1.10.4-v0.15.0-envoy1.39.4` | `--backend-version=<csv>` |
+| UI (nginx SPA) | `jhonbrownn/elchi` | `v1.9.4` | `--ui-version` |
 | CoreDNS (GSLB plugin) | `jhonbrownn/elchi-coredns` | `v0.1.4` | `--coredns-version` |
-| Collector (Envoy ALS ingest) | `jhonbrownn/elchi-collector` | `v0.1.15` | `--collector-version` |
-| Envoy (edge) | `envoyproxy/envoy` | `v1.39.3` | — |
+| Collector (Envoy ALS ingest) | `jhonbrownn/elchi-collector` | `v0.2.0` | `--collector-version` |
+| Envoy (edge) | `envoyproxy/envoy` | `v1.39.4` | — |
 | MongoDB | `mongo` | `8.0` | — |
 | ClickHouse | `clickhouse/clickhouse-server` | `24.8` | — |
 | Grafana | `grafana/grafana` | `11.6.0` | — |

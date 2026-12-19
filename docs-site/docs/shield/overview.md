@@ -23,7 +23,7 @@ Shield is strictly a **data-plane sidecar** — it never runs in the central man
 
 ## The WAF is part of Shield
 
-Elchi's web application firewall is Shield's [Coraza engine](/shield/engines/coraza-waf): Coraza with the **OWASP Core Rule Set embedded in the Shield binary**. There is no separate WAF to install or configure — you turn it on in a Shield policy (`coraza: {include_owasp: true}`), next to the other engines that policy runs, and roll it out like any other engine:
+Elchi's web application firewall is Shield's [Coraza engine](/shield/engines/coraza-waf): Coraza with the **OWASP Core Rule Set**: the release embedded in the Shield binary, or a CRS bundle from the Elchi archive that the project pins and the edges compile without a Shield release. A new version passes an impact check first, can be tried on one edge, and an edge whose bundle drifts is reported ([CRS version](/shield/engines/coraza-waf#changing-the-crs-version-safely)). There is no separate WAF to install or configure — you turn it on in a Shield policy (`coraza: {include_owasp: true}`), next to the other engines that policy runs, and roll it out like any other engine:
 
 - **Per host and per route** — a strict paranoia level on a payments API, the default elsewhere, nothing at all on a health check.
 - **Detect → shadow → block** — watch what the CRS would block in [Security Events](/shield/ui/security-events) before it enforces, and collect noisy rule ids into `exclude_rule_ids`.

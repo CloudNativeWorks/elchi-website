@@ -50,7 +50,7 @@ Each action opens a confirmation that first shows what it reaches:
 
 - **Used in**: every place the endpoint is used.
 - **Pushed to**: the listeners, per Envoy version, whose configuration is pushed again.
-- **Clusters left with no endpoint to balance to**: when a disable takes out the last endpoint of a cluster, Envoy's **panic mode** keeps sending traffic to the disabled hosts, unless the cluster's panic mode is off (it then answers 503).
+- **Clusters left with no endpoint to balance to**: when a disable takes out the last endpoint of a cluster, that cluster answers **503** while the disable stands. elchi serves it with panic mode off, so Envoy does not fall back to the disabled hosts; the saved cluster does not change. Because those clusters stop serving, the dialog asks you to tick **Disable anyway** before it disables. The Problems report lists such a cluster as an error until an endpoint is enabled.
 - **Saved, unpublished changes go live too**: the listeners the change rebuilds have resource changes that were saved but not published. Tick **Push them with this disable** (or *enable*) to take them live with this change; the confirm button stays off until you do. Or publish or revert them first.
 - **Reason** (disable only, optional): kept in the audit log and shown on the row.
 

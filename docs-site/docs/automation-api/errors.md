@@ -118,6 +118,7 @@ Read `reason`:
 | `no_service_name` | A cluster switch named an EDS cluster with no `eds_cluster_config.service_name`. | Name an endpoints resource in the cluster first. |
 | `target_name_mismatch` | The switch target's own `cluster_name` is not its name; Envoy would wait for an assignment that never comes. | Fix the target's `cluster_name`, then switch. |
 | `target_has_no_endpoints` | The switch target holds no endpoint with an address; the cluster would have no host. | Add its endpoints, then switch. |
+| `all_target_endpoints_disabled` | No endpoint of the switch target takes traffic: they are [disabled](./endpoints.md), or the rest is configured unhealthy; the cluster would answer 503 until one is enabled. `data.addresses` lists them. | Enable one of them, or send `allow_disabled_target: true` to switch anyway. |
 | `from_mismatch` | The cluster does not use the `from` the switch named. `data.current` names the one it uses. | Someone else switched it; read it again and decide. |
 
 New reasons may be added; treat an unknown one like a conflict you cannot resolve automatically.

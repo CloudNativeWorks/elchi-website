@@ -31,7 +31,7 @@ global:
     controlPlaneDefaultReplicas: 3
     controllerDefaultReplicas: 3
   versions:
-    - tag: v1.8.4-v0.14.0-envoy1.40.2
+    - tag: v1.10.9-v0.15.0-envoy1.40.2
 
 # The defaults run one replica of each, sized for a first try
 envoy:
