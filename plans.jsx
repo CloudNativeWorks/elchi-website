@@ -3,6 +3,7 @@ import { Nav, Footer } from './shared.jsx';
 import { getLocale, locHref } from './i18n.js';
 import { PRODUCTS } from './products-data.js';
 import { Band, BandHead, PageHero, Tick, Arrow } from './relief.jsx';
+import { Install } from './install.jsx';
 
 // Plans page: the free tier first, then licensed Core, then Core with add-ons.
 // No public prices — licensing is sized by managed client (edge node) count plus
@@ -27,8 +28,8 @@ const STR = {
           kind: 'No license needed',
           blurb: 'What an install runs before any license is activated. Enough to evaluate the platform end to end.',
           list: ['Elchi Core with one managed client (edge node)', 'Every Core feature: all Envoy resource types, xDS, several Envoy versions, draft/save/publish, the edge agent, RBAC, observability, ACME certificates', 'AI analyses, the page assistant and fault triage need the AI Gateway add-on: they run through an AI Gateway marked “Use from elchi” and the LLM provider behind it', 'No activation and no license API access needed'],
-          cta: 'Install with the quickstart',
-          href: '/docs/getting-started/quickstart',
+          cta: 'Install it free',
+          href: '#install',
         },
         {
           id: 'core',
@@ -106,8 +107,8 @@ const STR = {
           kind: 'Lisans gerekmez',
           blurb: 'Bir kurulumun, herhangi bir lisans etkinleştirilmeden önce çalıştırdığı seviye. Platformu uçtan uca denemek için yeterlidir.',
           list: ['Bir yönetilen client (edge node) ile Elchi Core', 'Core’un tüm özellikleri: tüm Envoy kaynak tipleri, xDS, birden çok Envoy sürümü, taslak/kaydet/yayınla, edge agent, RBAC, gözlemlenebilirlik, ACME sertifikaları', 'AI analizleri, sayfa asistanı ve arıza analizi AI Gateway eklentisini gerektirir: “Use from elchi” işaretli bir AI Gateway ve arkasındaki LLM sağlayıcısı üzerinden çalışır', 'Etkinleştirme ya da lisans API erişimi gerekmez'],
-          cta: 'Quickstart ile kurun',
-          href: '/docs/getting-started/quickstart',
+          cta: 'Ücretsiz kurun',
+          href: '#install',
         },
         {
           id: 'core',
@@ -188,8 +189,8 @@ function PlansApp() {
           title={<><span className="rl-h1-line">{t.hero.title1}</span>{' '}<span className="rl-h1-line">{t.hero.title2}</span></>}
           lede={t.hero.subtitle}
           actions={<>
-            <a href={locHref('contact')} className="rl-go">{t.cta.contact}<Arrow/></a>
-            <a href="/docs/" className="rl-pill">{t.cta.docs}</a>
+            <a href="#install" className="rl-go">{t.tiers.items[0].cta}<Arrow/></a>
+            <a href={locHref('contact')} className="rl-pill">{t.cta.contact}</a>
           </>}
         />
 
@@ -208,6 +209,8 @@ function PlansApp() {
             ))}
           </ol>
         </Band>
+
+        <Install locale={locale}/>
 
         {/* The family: add-ons standing on the Core base */}
         <Band tone="water" id="products">

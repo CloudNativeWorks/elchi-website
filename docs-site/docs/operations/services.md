@@ -105,6 +105,10 @@ The Envoy a service deploys is anchored by its **bootstrap** configuration. For 
 
 If the control plane recorded errors while building this service's configuration, an error badge appears next to the service name in the header. Clicking it opens a drawer that separates **active** from **resolved** errors and, for each, shows the severity, the human-readable message, the raw message, the offending resource (name, type, node id), first/last-seen timestamps, occurrence count, and a suggested fix where available. You can select errors and **Resolve** them (mark handled) or **Clear** them (delete permanently).
 
+### Investigate
+
+**Investigate** in the header opens the service's [incident room](/observability/incidents): what changed, where it fails, the failing access lines and attacks on it, read by Elchi.
+
 ## Recreate GSLB (disaster recovery)
 
 The **Create GSLB** action — from the list row menu or the confirmation dialog — recreates the [GSLB](/gslb/overview) record for a service:

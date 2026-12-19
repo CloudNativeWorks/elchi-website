@@ -34,6 +34,7 @@ Work top to bottom. Each item links to the page with the actual how-to; this is 
 - [ ] **Monitoring wired.** Shield and collector metrics are reaching Prometheus/VictoriaMetrics (scrape and/or OTLP push) — [Metrics & Logs](/observability/metrics-and-logs).
 - [ ] **Alerts configured.** At minimum the Tier-1/Tier-2 rules from [Recommended Alerts](/observability/alerting): config-reload failures, audit drops/export errors, fail-close spikes, goroutine leaks.
 - [ ] **VictoriaMetrics URL set for fault triage.** The AI assistant's [fault triage](/administration/ai-assistant#fault-triage-why-did-5xx-rise) reads the proxies' error series from `VICTORIAMETRICS_URL`; the installers set it, and with an external VictoriaMetrics it must point there. Without it, triage reports that metrics are not configured. See [VictoriaMetrics](/administration/configuration-reference#victoriametrics).
+- [ ] **Attack tracking checked.** With ClickHouse set, Elchi opens an attack when suspicious traffic rises on a service. Watch [Threats](/observability/threats) for a few days of real traffic, adjust the thresholds in its **Settings**, and alert on `ATTACK_STARTED` in your SIEM.
 - [ ] **Audit sink configured.** Shield audit goes to ClickHouse (`--audit-clickhouse-dsn`) or OTLP (`--audit-otel-endpoint`); with **neither set, audit is off** (there is no local-file sink). Verify `elchi_shield_audit_enabled == 1` on edges where you expect audit.
 
 ### Shield edge correctness

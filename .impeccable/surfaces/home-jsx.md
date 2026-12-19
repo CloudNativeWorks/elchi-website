@@ -2,12 +2,12 @@
 version: 1
 slug: "home-jsx"
 primary_target: "home.jsx"
-related_targets: ["hero-stage.jsx","hero-3d.jsx","relief.css","styles.css","shared.jsx"]
+related_targets: ["hero-board.jsx","hero-board.css","hero-data.js","relief.css","styles.css","shared.jsx"]
 ---
 
 # Home page
 
-Scope: the home page (home.jsx, home.css, hero-stage.jsx, hero-3d.jsx) plus the shared chrome every page uses (nav and footer in shared.jsx, base tokens in styles.css). Other pages inherit the new chrome and tokens now and get their own redesign later.
+Scope: the home page (home.jsx, home.css, hero-board.jsx) plus the shared chrome every page uses (nav and footer in shared.jsx, base tokens in styles.css). Other pages inherit the new chrome and tokens now and get their own redesign later.
 
 Visitor mode: Persuade.
 
@@ -15,9 +15,9 @@ Audience and job: platform/SRE/DevOps engineers evaluating a control plane for t
 
 Must not feel: playful, generic dark SaaS, hard to read (text fighting the animation, dense tables lost on mobile), slow or heavy.
 
-Constraints: all factual copy and EN/TR strings kept; routes kept; npm run build (prerender) passes; the hero stays real-time WebGL with the poster image first; verify at 1440 and 390.
+Constraints: all factual copy and EN/TR strings kept; routes kept; npm run build (prerender) passes; the hero carries no video, WebGL or technical terms (user, 2026-12-19); verify at 1440 and 390.
 
-Memorable moment: the live 3D fleet sits in a deep lake-blue rounded 16:10 panel rising out of pale terrain. The user removed the callout labels and leaders from the panel (2026-11-08): the scene stays unlabelled.
+Memorable moment: the board beside the headline replays three real hours of the demo environment: the traffic draws itself, stopped requests count up, attacks appear when they did. The user replaced the 3D scene with it on 2026-12-19 (chosen as example C of three): it "did not look professional", and facts like "Full xDS" were too technical for the opening.
 
 Round 1 (The Drawing Set) was built and rejected by the user: "too much like a newspaper, sharp lines". Nothing ruled, boxed or newsprint-like may come back.
 
@@ -29,7 +29,7 @@ OWN-WORLD: Pale mist and sage elevation bands deepening to moss, one deep lake b
 
 STORY: The engineer sees the live fleet rising out of the terrain (understands), reads that one control plane drives every Envoy (believes), and takes the single saturated action, Get started, or contacts the team at the close (acts); the bands below prove it: products as plateaus on Core, notes, comparison, screenshots, architecture in the deep lake band, use cases.
 
-FIRST VIEWPORT: A floating rounded nav pill. Left, over pale terrain with contour lines: headline about 76px, paragraph, Get started (deep lake pill) and Watch the film 2:43 (light pill), a quiet View architecture link. Right, about half the width: the live WebGL scene in a deep rounded 16:10 landscape panel (4:3 on phones), with no labels over it, and a segmented chapter control inside its bottom edge. Under both, a translucent rounded band with the four key facts and the live release versions. Phones: headline first, then the panel, then the band.
+FIRST VIEWPORT: The floating rounded nav pill. Left, over pale terrain with contour lines: a headline about 72px, two lines of plain copy, Book a demo (deep lake pill) and Start free (light pill), and the line that says where the numbers come from. Right, about 60% of the width: the deep lake traffic tile with the attacks as lanes on the chart's clock, over two white tiles of one build: what was stopped and which service failed, each part with a bar. No pastel message cards (user, 2026-12-19: "look bad"). Under both, a translucent rounded band with four plain promises. Phones: headline first, then the tiles, then the band.
 
 FORM: Hypsometric relief map and hill-shaded terrain model, candidate 3 of 7 on the round-two list, raised with: tone not rules, trace any load, one saturated control, live state in place. seed:8d7cf367f541af0e
 

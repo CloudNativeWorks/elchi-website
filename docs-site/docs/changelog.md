@@ -41,6 +41,25 @@ Short summaries of notable feature releases, with links into the docs. The
 component release notes above remain the authoritative list of versions,
 fixes and upgrade steps.
 
+### Attack tracking and the incident room — December 2026
+
+Spans **elchi-backend** and the **elchi** UI; check each component's release
+notes for the exact versions.
+
+- **Threats.** Elchi follows attacks on each service by itself: brute force,
+  scans, floods, WAF findings and more open as an attack when they rise well
+  above the service's normal level, and end after ten calm minutes. Each start
+  and end is audited, so a SIEM hears of it — see [Threats](/observability/threats).
+- **What would stop it.** For each attack Elchi computes the Shield measures
+  that would have stopped it, with what each would have cost, and opens one as
+  an unsaved Shield draft.
+- **Incident room.** **Investigate** on a service opens a kept record with the
+  evidence Elchi read, its own summary, notes and a status; an AI brief is
+  optional — see [Incidents](/observability/incidents).
+- **Before you upgrade.** Tracking is on by default for every project when
+  `CLICKHOUSE_URI` is set. Its thresholds and switch are in the Threats page's
+  **Settings**.
+
 ### AI analyses, the page assistant and fault triage — December 2026
 
 Spans **elchi-backend** and the **elchi** UI, with **elchi-ai-gateway** serving

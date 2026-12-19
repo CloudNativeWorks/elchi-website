@@ -16,7 +16,7 @@ import { resolve } from 'path';
 const ARCHIVE_INDEX = 'https://archive.elchi.io/index.json';
 
 async function fetchArchiveVersions() {
-  const fallback = { ui: 'unknown', backend: 'unknown' };
+  const fallback = { ui: 'unknown', backend: 'unknown', os: 'unknown' };
   try {
     const res = await fetch(ARCHIVE_INDEX, {
       headers: { 'Accept': 'application/json', 'User-Agent': 'elchi-website-build' },
@@ -27,7 +27,7 @@ async function fetchArchiveVersions() {
       const list = data[key];
       return Array.isArray(list) && list.length > 0 && list[0].version ? list[0].version : 'unknown';
     };
-    return { ui: newest('ui_releases'), backend: newest('backend_releases') };
+    return { ui: newest('ui_releases'), backend: newest('backend_releases'), os: newest('elchi_os_releases') };
   } catch (err) {
     console.warn(`[vite] failed to read ${ARCHIVE_INDEX}:`, err.message);
     return fallback;
@@ -55,8 +55,8 @@ const cookieConsent = () => ({
 });
 
 export default defineConfig(async () => {
-  const { ui: uiVersion, backend: backendVersion } = await fetchArchiveVersions();
-  console.log(`[vite] elchi UI: ${uiVersion} · elchi backend: ${backendVersion}`);
+  const { ui: uiVersion, backend: backendVersion, os: osVersion } = await fetchArchiveVersions();
+  console.log(`[vite] elchi UI: ${uiVersion} · elchi backend: ${backendVersion} · elchi-os: ${osVersion}`);
 
   return {
     plugins: [react(), cookieConsent()],
@@ -64,6 +64,7 @@ export default defineConfig(async () => {
     define: {
       __ELCHI_UI_VERSION__: JSON.stringify(uiVersion),
       __ELCHI_BACKEND_VERSION__: JSON.stringify(backendVersion),
+      __ELCHI_OS_VERSION__: JSON.stringify(osVersion),
     },
     build: {
       outDir: 'dist',

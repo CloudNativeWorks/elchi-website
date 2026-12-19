@@ -52,7 +52,7 @@ Each count links through to the corresponding resource list, so the widget doubl
 
 ## Service Health
 
-The **Service Health** widget is built from Prometheus queries, not from configuration errors. For the active project it reads each HTTP connection manager's `http_downstream_rq_total` (request rate), `http_downstream_rq_xx_total` with response classes 4 and 5 (error rate) and `http_downstream_rq_time_bucket` (p95 latency), and links each service to its metrics in Observability. A service shows up only once it is serving requests, so a newly deployed, idle service does not appear yet.
+The **Service Health** widget is built from Prometheus queries, not from configuration errors. For the active project it reads each HTTP connection manager's `http_downstream_rq_total` (request rate), `http_downstream_rq_xx_total` with response classes 4 and 5 (error rate) and `http_downstream_rq_time_bucket` (p95 latency), and links each service to its metrics in Observability. A service shows up only once it is serving requests, so a newly deployed, idle service does not appear yet. A failing service also has **Investigate**, which opens its [incident room](/observability/incidents).
 
 ## The error summary and clearing errors
 

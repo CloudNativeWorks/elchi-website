@@ -90,7 +90,7 @@ Then put the new secret in the configuration and restart every backend process. 
 
 ## ClickHouse
 
-The controller reads the collector's events and Shield's audit from ClickHouse. An empty `CLICKHOUSE_URI` turns those features off (their endpoints answer 503); the controller still starts.
+The controller reads the collector's events and Shield's audit from ClickHouse. With it set, the controller also runs [attack tracking](/observability/threats) for every project. An empty `CLICKHOUSE_URI` turns those features off (their endpoints answer 503); the controller still starts.
 
 | Key | What it does | Default | Installers |
 |---|---|---|---|

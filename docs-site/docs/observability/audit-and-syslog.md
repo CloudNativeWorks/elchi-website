@@ -59,6 +59,22 @@ Each audit entry becomes one RFC5424 message. Over TCP and TLS, messages are sep
 
 Forwarding is asynchronous and never slows down the action being audited. Entries wait in an in-memory queue; when the queue is full, the **oldest** entries are dropped to make room and the controller logs a warning with the number dropped (at most once a minute). A failed send closes the connection and the next entry reconnects. The audit trail in MongoDB is complete either way, so the **Audit** page remains the source of truth if the receiver was unreachable.
 
+## Attacks and incidents
+
+Elchi's [attack tracker](/observability/threats) writes its own entries, with the user `system`:
+
+| Action | When |
+|---|---|
+| `ATTACK_STARTED` | An attack opened: its kind, listener, start, threshold and normal level. |
+| `ATTACK_ENDED` | It ended, with `reason` when it did not end by itself (*tracking turned off*, *no longer followed*). |
+
+To be told of an attack in your SIEM, alert on `action="ATTACK_STARTED"`. It arrives a few minutes after the attack
+begins: the tracker reads closed minutes, 2 minutes behind the clock, and waits for the start minutes.
+
+The [incident room](/observability/incidents) records `INCIDENT_OPEN`, `INCIDENT_REFRESH`, `INCIDENT_NOTE`,
+`INCIDENT_RESOLVE` and `INCIDENT_REOPEN` with the person who did it. Attack and incident entries are not configuration
+changes: the Changes report leaves them out.
+
 ## Related
 
 - [Security Overview](/administration/security-overview): both audit trails in the wider security model.

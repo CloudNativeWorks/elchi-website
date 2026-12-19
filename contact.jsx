@@ -8,8 +8,8 @@ import { CONTACT_EMAIL, offices, OfficeCard } from './offices.jsx';
 
 // The form needs no server of ours: it posts to Formspree with fetch and shows the result in
 // place (the same pattern as certautopilot.com/contact.html). _gotcha is Formspree's honeypot.
-// ?topic=start|demo|license preselects the topic: the header's Get Started and Book a demo
-// buttons link to contact.html?topic=…#form. Submissions are sent in English (option values)
+// ?topic=start|demo|license preselects the topic: the header's Book a demo button
+// links to contact.html?topic=demo#form. Submissions are sent in English (option values)
 // whatever the page language, with the page locale alongside.
 const FORM_ENDPOINT = 'https://formspree.io/f/xaejywae';
 // Cloudflare Turnstile site key (public) for the human check. Its secret key belongs in the

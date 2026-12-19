@@ -72,3 +72,5 @@ The expanded row also shows **Matched rules** when the edge recorded them:
 ## When to use it vs the Overview dashboard
 
 Reach for **Security Events** when you have a *what happened* question: verifying that a new policy blocks the right things, tracing a user-reported 403 by request id, reviewing what a shadow-mode policy would have blocked before enforcing it, or pulling evidence for an incident. Reach for the **[Overview dashboard](/shield/ui/overview-dashboard)** when you have a *how much / how healthy* question — rates, latency, and edge health. The two are designed as a pair: spot the spike on Overview, explain it here.
+
+To see attacks rather than single events (when one began and ended, its sources, how much reached the upstream and what would stop it), open **[Threats](/observability/threats)**.

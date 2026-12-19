@@ -76,6 +76,8 @@ Core is the base product; API Security (Shield, with the WAF), AI Gateway (LLM a
 ## Operations and administration docs
 
 - [AI Assistant, Builds and Fault Triage](https://www.elchi.io/docs/administration/ai-assistant): the page assistant on every Elchi page, changes opened as drafts, builds run as jobs, and fault triage ("why did 5xx rise?") from metrics, audit and live evidence, answered by a project AI gateway
+- [Incident Room](https://www.elchi.io/docs/observability/incidents): Investigate on a failing service: what changed, where it fails, access lines, Shield and attacks, with elchi's own summary and an optional AI brief
+- [Attack Tracking (Threats)](https://www.elchi.io/docs/observability/threats): attacks on each service opened and ended by elchi, their sources, and the Shield measures that would stop them as unsaved drafts
 - [Endpoint Control](https://www.elchi.io/docs/operations/endpoint-control): take an upstream IP or hostname out of rotation everywhere it is used in a project, and put it back
 - [Cluster Endpoints switch](https://www.elchi.io/docs/operations/cluster-endpoints): point an EDS cluster at another endpoints resource for a blue/green release, and back
 - [Software rollouts](https://www.elchi.io/docs/operations/software): move Envoy, elchi-client, elchi-shield and elchi-ai-gateway to a version on selected clients, with stop on failure and automatic put-back

@@ -26,13 +26,14 @@ Press **Assistant** in the header, or **⌘J** (macOS) / **Ctrl J**. The panel d
 | Gateway and model | The gateways and models you may use. Only models the gateway's consumer key may ask are offered, as in the analyzer. |
 | Suggested questions | Shown before the first question. A click puts the question in the box. On a Shield policy page the suggestions are about its engines and WAF settings. |
 | **Include page data** | Sends what you see on the page with each question (see below). |
+| **Examples** | Questions to start from, for the page you are on. A new conversation shows them at once. A click puts one in the box for you to change and send. |
 | Question box | Up to 2,000 characters. **Enter** sends, **Shift+Enter** adds a line, **Stop** ends an answer. |
 
 To review one resource in depth, use the **AI configuration analyzer** (`/ai-analyzer`). The panel links to it.
 
 ### Include page data
 
-With **Include page data** ticked, the text, tables and chart values on the page are captured when you send and go with the question. Each question then shows *with page data · N KB*. **View** opens *What goes with your question*, the exact text as it would be sent now.
+With **Include page data** ticked, the text, tables and chart values on the page are captured when you send and go with the question. Each question then shows *with page data · N KB*. **View** opens *What goes with your question*: every part of what would be sent now (what you are editing, your selection, the page data, what elchi looks up itself). In WAF Studio the page data is WAF Studio's, not the policy page's behind it.
 
 - Passwords, keys, tokens, open dialogs and fields a page marks private stay in your browser.
 - The **Profile** and **Settings** pages are never sent.
@@ -65,6 +66,7 @@ Each card is checked on the page before you can apply it: you see the difference
 |---|---|
 | Resource editors and create pages | Opens the change as an AI draft in the editor (below). |
 | Shield policy editor | Changes the editor's copy, one undo step. Owners and Admins only. |
+| [WAF Studio](/shield/engines/coraza-waf#the-assistant-in-waf-studio) | Changes the studio's draft: a setting, a rule exception, or a custom rule that was tried on the WAF engine first. Owners and Admins only. |
 | Endpoint Control, Cluster Endpoints, IP Addresses | Opens the page's own dialog, filled in. You confirm it there. |
 | Forms (GSLB record, certificate request, AI gateway, consumer) | Fills one field, checked by the form's own rules. Never a key, a credential or a provider. |
 | Software | Fills the plan. **Start** stays yours. |
@@ -132,9 +134,14 @@ Ask about a fault on any page: *why is billing returning 503?*, *why did 5xx ris
 | **Changes** | The audit log from 30 minutes before the window to its end: publishes, saves, deploys, endpoint drains, cluster switches, each with how it relates to the service. For a published resource, the listener revision before the change, found by content. |
 | **Refused configurations** | NACKs from the proxies, tied to the publish before them. |
 | **Live hosts** | The upstream hosts' health now, asked from up to three clients that run the service. |
+| **Shield** | Its blocks per minute on the listener before and after the onset, the rules, and upstream 5xx it answered with 403 (these count as 4xx). |
+| **Endpoints** (API Discovery) | The endpoints the rise is on. |
+| **Attacks** | The attacks Elchi [followed on the service](/observability/threats) in the window. One near the onset is named beside the cause, never as the verdict. |
 | **Access lines** | Response flags (`UF`, `UH`, `NR`, `UT`, …), status codes and upstream hosts of the lines with the symptom, from up to two clients. |
 
 The window is the last hour by default and at most six hours. The symptom is 5xx, or 4xx when you ask about 4xx. The whole read takes at most 20 seconds; each source says whether it was read, partly read or unavailable.
+
+To keep the evidence as a record with notes and a status, use **Investigate** on the service: it opens the [incident room](/observability/incidents), which reads the same evidence and also works without AI.
 
 ### How a change is judged
 

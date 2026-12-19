@@ -188,6 +188,11 @@ A minimal first cut, in priority order:
 
 Tune each threshold against a week of your own data before you let it page someone.
 
+:::tip[Attacks are not a metric]
+Elchi's own attack tracking has no Prometheus series. Alert on its audit entries in your SIEM instead: see
+[Attacks and incidents](/observability/audit-and-syslog#attacks-and-incidents).
+:::
+
 ## See also
 
 - [Metrics & Logs](/observability/metrics-and-logs) — the full telemetry pipeline and where each signal goes.

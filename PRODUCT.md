@@ -36,7 +36,7 @@ Elchi manages a whole Envoy fleet from one place without hand-written xDS: typed
 - Licensing scales with the number of managed clients (edge nodes); per-product enforcement is still being rolled out (current releases enforce the client count). Without a license the free tier runs one managed client.
 - Architecture: three processes (Registry, Controller, Control-Plane) plus a lightweight edge agent on every edge host.
 - Commercial license with a free tier; the product source repositories are private. Public under github.com/CloudNativeWorks: elchi-archive (release binaries and installers), elchi-proto, versioned-go-control-plane and this website (Apache-2.0). Built by CloudNativeWorks, powered by Profelis (footer).
-- Performance matters: the home hero is a live WebGL scene with a poster image first; heavy media must not block the first load.
+- Performance matters: the home hero is HTML with no image, video or canvas; heavy media must not block the first load.
 
 ## Brand Commitments
 
@@ -47,7 +47,7 @@ Elchi manages a whole Envoy fleet from one place without hand-written xDS: typed
 ## Evidence on Hand
 
 - Product screenshots from a live environment: `public/shots/*-{light,dark}.webp`.
-- Home hero: a live, real-time 3D WebGL animation (`hero-3d.jsx`, `hero-stage.jsx`), not a video. It shows requests flowing through the Elchi gate into server racks, Shield blocking attacks, discovery and healing. Approved snapshots: `refs/snapshots/hero-3d-v1`, `-v2`; poster `public/hero3d/poster.webp`.
+- Home hero: a board in plain HTML/SVG (`hero-board.jsx`) that replays three real hours of the demo environment (`hero-data.js`, 2026-12-19 11:00-14:00 UTC; totals reconcile) and says so under the buttons. It replaced the 3D scene on 2026-12-19.
 - Brand film "Sale Night: one night with Elchi" (1:04, self-hosted `public/videos/sale-night.mp4`, source project `../elchi-video`). Its data (host IPs, the forgotten path) is illustrative.
 - Launch film and explainer (YouTube), plus ~65 tutorial videos.
 - e2e evidence from `../elchi-e2e` (for example a zero-downtime listener upgrade with 0 dropped requests).
@@ -55,7 +55,7 @@ Elchi manages a whole Envoy fleet from one place without hand-written xDS: typed
 
 ## Product Principles
 
-1. Show the real product: live screenshots, the running 3D scene and the films carry the argument, not abstract claims.
+1. Show the real product: live screenshots, the replayed demo traffic and the films carry the argument, not abstract claims.
 2. Write for the engineer who will check: precise terms (xDS, ext_proc, EDS), no vague superlatives.
 3. Every claim must be true of the shipped product; no fabricated proof.
 4. Lead the convinced visitor to a conversation (demo, license), with docs and free tier as the way to verify.

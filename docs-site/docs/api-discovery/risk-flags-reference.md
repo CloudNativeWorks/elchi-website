@@ -47,7 +47,7 @@ Authentication / authorization posture.
 
 ## Attack pattern
 
-Behavioural detectors and probe signatures firing on probable abuse. All feed the **Threat** axis.
+Behavioural detectors and probe signatures firing on probable abuse. All feed the **Threat** axis. Most of them also feed [attack tracking](/observability/threats), which opens an attack when they rise above a service's normal level (`payment_abuse_suspect` does not yet).
 
 | Flag | Severity | OWASP | Meaning | Remediation |
 |---|---|---|---|---|

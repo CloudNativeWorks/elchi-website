@@ -150,7 +150,23 @@ A CRS hit becomes a **Block verdict, severity High**, with the rule-forced statu
 
 **Fail behavior:** body-processing errors **propagate**, so the policy `fail_mode` governs — a body Coraza cannot process is never silently allowed. See [Modes & Fail Postures](/shield/policies/modes-and-postures).
 
+## The assistant in WAF Studio
+
+Owners and Admins have an **Assistant** button in WAF Studio (or `⌘J` / `Ctrl J`). It works on the draft you have open, before you apply it. It needs an AI gateway marked **Use from elchi** (see [The AI assistant](/administration/ai-assistant)).
+
+Ask it what anything on the screen means, whether your settings fit, why a rule fires, or for a rule in your own words: "only let 10.0.0.0/8 reach /admin". It reads your draft, the [Impact](#what-each-paranoia-level-blocks) numbers for it, the rules of the CRS version your edges run, and which rules matched in the last 7 days.
+
+It can propose three changes, each a card you review:
+
+- **A setting**: paranoia level, thresholds, CRS policy settings, disabled rules, selected files. The card says how many legitimate patterns would be blocked after it, and how many are now.
+- **A rule exception** for a false positive.
+- **A custom rule**, with sample requests. Elchi runs the rule on them in Coraza, the WAF engine Shield uses, and the card lists each request and what happened to it. A rule that does not do what its samples say goes back to the model once; if it still fails, the card shows why and cannot be applied. The samples run your rule alone, without the CRS's own rules. A rule that reads a file is not tried.
+
+**Apply to the draft** changes the studio only. Press **Apply**, then **Save to staging**; **Activate** makes it live.
+
 ## What each paranoia level blocks
+
+WAF Studio's **Impact** card counts legitimate requests and responses, not attacks and not rules. "90 of 149" means 90 ordinary patterns would be blocked: false positives, so fewer is better. The patterns that match no rule always pass, as they should.
 
 The CRS flags some legitimate traffic, and which traffic depends on the paranoia level and on the CRS version. Elchi does not guess this: a catalog of about 150 common legitimate requests and responses is run through shield's real engine at PL1–PL4 for every CRS release the archive publishes. WAF Studio shows the result for your project's CRS version, applies your disabled rules and thresholds, and offers the narrowest fix for each blocked case.
 
@@ -166,7 +182,7 @@ The cases below start being blocked at the level named (CRS 4.25.0, default thre
 | | Malformed bodies: JSON with a BOM or trailing comma, NDJSON as `application/jsonl`, XML in ISO-8859-1, an unquoted multipart filename — refused without scoring | 200002, 200003 |
 | | `localhost` / IP / Kubernetes service URLs; Java stack traces; `session_id` in a query | 931100, 934110, 934190, 944100, 943120 |
 | | Policy defaults: TRACE / PROPFIND, `text/plain`, `octet-stream`, grpc, protobuf bodies, `.log` / `.pem` paths or a path ending in a domain, `Content-Encoding` / `Content-Range` | 911100, 920420, 920440, 920450 — adjustable in [CRS policy settings](#crs-policy-settings) |
-| | Responses (when response inspection is on): directory listings, shell scripts, form errors such as “must be a valid email address”, docs mentioning SQL drivers or exceptions | 950xxx–956xxx |
+| | Responses: directory listings, shell scripts, form errors such as “must be a valid email address”, docs mentioning SQL drivers or exceptions | 950xxx–956xxx |
 | **PL2** | PromQL / Grafana queries, SOAP 1.2, rich-text HTML, prose with select/update/delete, URLs and emails, base64, cron, CSV, coordinates, Markdown inline code, `_method=DELETE` | 931130, 932236, 941xxx, 942xxx, 920650 |
 | | Any 5xx response (by status, whatever the body type) | 950100 |
 | **PL3** | Turkish or other non-ASCII text, video `Range` requests, repeated query parameters, non-standard `Cache-Control` | 920272, 921230, 921180, 920510 |
@@ -261,7 +277,7 @@ The rule library of the WAF Studio shows, on every CRS rule, how it behaved in r
 
 ## Envoy prerequisites
 
-- Coraza is a body-phase engine: set `inspect_request_body: true` and a `max_request_body_bytes` cap on any policy running it, and `inspect_response_body: true` + `max_response_body_bytes` if you want the outbound (response) CRS rules. See the general [ext_proc wiring](/shield/envoy-wiring) for body-mode configuration.
+- Coraza is a body-phase engine: a policy that runs it has its request **and** response bodies inspected, whatever `inspect_request_body` and `inspect_response_body` say. Set `max_request_body_bytes` and `max_response_body_bytes` to the sizes you want inspected. See the general [ext_proc wiring](/shield/envoy-wiring) for body-mode configuration.
 - IP-keyed CRS rules rely on the trusted source IP: run Envoy with `use_remote_address` and set `--xff-trusted-hops` to the exact number of proxies in front of Envoy.
 
 ## Verify
@@ -285,6 +301,7 @@ In `mode: detect` the same request returns 200 but increments `detections_total`
 ## Gotchas
 
 - **Roll out in `detect` first.** Watch `detections_total`, tune `exclude_rule_ids` and the thresholds, then switch to `block`. The CRS at PL1 is already opinionated; PL2+ will false-positive on real traffic you haven't tuned for.
+- **Block with `deny,status:403`, not `block`**, in a custom rule. `block` takes the default action, and the CRS sets that to pass: with `include_owasp: true` such a rule matches and blocks nothing.
 - **Never use SecLang `DetectionOnly`** in custom directives — Shield forces `SecRuleEngine On` and expresses monitor/shadow via the policy `mode`. A `DetectionOnly` override would silently disable enforcement for every mode.
 - **Request and response are separate transactions** — response-phase rules do not see request-phase variables.
 - The CRS tuning fields are rejected at load without `include_owasp: true` — they tune the CRS, not custom directives.

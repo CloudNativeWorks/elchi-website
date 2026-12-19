@@ -1,18 +1,11 @@
 import ReactDOM from 'react-dom/client';
 import './home.css';
 import { getLocale, locHref } from './i18n.js';
-import { Nav, Footer, useArchiveVersions } from './shared.jsx';
+import { Nav, Footer } from './shared.jsx';
 import { PRODUCTS } from './products-data.js';
-import { lazy, startTransition, Suspense, useCallback, useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { HOME_FILM } from './film-data.js';
-
-// The film player (and videos.css) loads only when the visitor presses "Watch the film".
-// "Watch the film" opens the featured video; the player and the video list load on demand
-const loadPlayer = () => Promise.all([import('./video-player.jsx'), import('./video-list.js')]);
-const FilmPlayer = lazy(() => loadPlayer().then(([m, l]) => ({ default: (p) => <m.Player v={l.FEATURED} {...p} /> })));
-import { HeroStage } from './hero-stage.jsx';
-import { Band, BandHead, Tick, Dash, Half, Arrow, Play } from './relief.jsx';
+import { startTransition } from 'react';
+import { HeroBoard, heroSource } from './hero-board.jsx';
+import { Band, BandHead, Tick, Dash, Half, Arrow } from './relief.jsx';
 import { ScreenGallery } from './screens.jsx';
 
 // All user-visible strings for the home page. Technical/product terms (Envoy, xDS,
@@ -23,19 +16,16 @@ import { ScreenGallery } from './screens.jsx';
 const STR = {
   en: {
     // Hero
-    heroH1a: 'Elchi:',
-    heroH1b: 'application delivery for every edge, from one control plane.',
-    heroPara: 'Load balancing, TLS, a WAF (Elchi Shield), GSLB and active/passive HA with shared VIPs on Linux VMs and bare-metal Elchi OS appliances, for apps on VMs and Kubernetes. Managed centrally with validation, audit and zero-downtime upgrades, with Envoy as the engine.',
-    heroBtnStart: 'Get Started',
+    heroH1: 'The control room for your applications.',
+    // [product name, its page]: named and linked in the paragraph
+    heroPara: ['Elchi brings ', ['load balancing', 'core'], ', a ', ['WAF', 'api-security'], ', an ', ['AI Gateway', 'ai-gateway'], ', ', ['API Discovery', 'api-discovery'], ' and ', ['GSLB', 'gslb'], ' together on one screen. Direct traffic, turn attacks away, see the APIs you expose, keep AI use under control, and send visitors to another site when one goes down.'],
     heroBtnDemo: 'Book a demo',
-    heroBtnArch: 'View architecture',
-    heroBtnFilm: 'Watch the film',
-    heroFree: 'Free tier: Elchi Core with one managed client, no license needed.',
-    heroBadges: [
-      ['3-Process', 'Distributed Architecture'],
-      ['Full xDS', 'Protocol Support'],
-      ['Multi-Version', 'Proxy & Upgrade'],
-      ['Real-time', 'Validation'],
+    heroBtnStart: 'Start free',
+    heroFacts: [
+      ['Your servers or your cloud', 'Elchi runs where your applications run'],
+      ['Free to start', 'One managed server, no licence needed'],
+      ['Updates without downtime', 'Visitors stay connected while you change things'],
+      ['Every change on record', 'Who changed what, and when'],
     ],
 
     // What is Elchi (the definitional paragraph)
@@ -171,27 +161,22 @@ const STR = {
     // Final CTA
     ctaH2a: 'Ready to simplify your',
     ctaH2b: 'traffic management?',
-    ctaIntro: 'Book a demo to walk through Elchi with your own setup in mind, or install the free tier on Kubernetes with the Helm chart and manage one client without a license.',
+    ctaIntro: 'Book a demo to walk through Elchi with your own setup in mind, or install it yourself: one command, one managed server free, no license.',
     ctaBtnDemo: 'Book a demo',
-    ctaBtnHelm: 'Helm Charts',
     ctaBadges: ['Ready To Use','Self-Hosted','Multi-Version Proxy','Agent Support'],
   },
 
   tr: {
     // Hero
-    heroH1a: 'Elchi:',
-    heroH1b: 'her edge için tek control plane’den uygulama dağıtımı.',
-    heroPara: 'Yük dengeleme, TLS, WAF (Elchi Shield), GSLB ve paylaşılan VIP’lerle active/passive HA; Linux VM’lerde ve bare-metal Elchi OS appliance’larında, VM ve Kubernetes’teki uygulamalar için. Doğrulama, denetim ve kesintisiz yükseltmelerle merkezden yönetilir; motoru Envoy’dur.',
-    heroBtnStart: 'Başlayın',
+    heroH1: 'Uygulamalarınızın kontrol odası.',
+    heroPara: ['Elchi ', ['yük dengeleme', 'core'], ', ', ['WAF', 'api-security'], ', ', ['AI Gateway', 'ai-gateway'], ', ', ['API Discovery', 'api-discovery'], ' ve ', ['GSLB', 'gslb'], ' özelliklerini tek ekranda toplar. Trafiği yönlendirin, saldırıları geri çevirin, dışarı açtığınız API’leri görün, AI kullanımını denetleyin; bir merkez düşerse ziyaretçileri diğerine gönderin.'],
     heroBtnDemo: 'Demo talep et',
-    heroBtnArch: 'Mimariyi görün',
-    heroBtnFilm: 'Filmi izleyin',
-    heroFree: 'Ücretsiz seviye: lisans gerekmeden tek yönetilen client ile Elchi Core.',
-    heroBadges: [
-      ['3 Süreç', 'Dağıtık Mimari'],
-      ['Tam xDS', 'Protokol Desteği'],
-      ['Çok Sürümlü', 'Proxy ve Yükseltme'],
-      ['Gerçek Zamanlı', 'Doğrulama'],
+    heroBtnStart: 'Ücretsiz başlayın',
+    heroFacts: [
+      ['Kendi sunucunuz ya da bulutunuz', 'Elchi, uygulamalarınızın çalıştığı yerde çalışır'],
+      ['Başlaması ücretsiz', 'Tek yönetilen sunucu, lisans gerekmez'],
+      ['Kesintisiz güncelleme', 'Siz değişiklik yaparken ziyaretçiler bağlı kalır'],
+      ['Her değişiklik kayıtta', 'Kim, neyi, ne zaman değiştirdi'],
     ],
 
     // What is Elchi
@@ -327,9 +312,8 @@ const STR = {
     // Final CTA
     ctaH2a: 'Trafik yönetiminizi',
     ctaH2b: 'basitleştirmeye hazır mısınız?',
-    ctaIntro: 'Elchi’yi kendi kurulumunuz üzerinden konuşmak için demo talep edin ya da Helm chart ile ücretsiz seviyeyi Kubernetes’e kurup tek bir client’ı lisanssız yönetin.',
+    ctaIntro: 'Elchi’yi kendi kurulumunuz üzerinden konuşmak için demo talep edin ya da kendiniz kurun: tek komut, bir yönetilen sunucu ücretsiz, lisans gerekmez.',
     ctaBtnDemo: 'Demo talep et',
-    ctaBtnHelm: 'Helm Charts',
     ctaBadges: ['Kullanıma Hazır','Kendi Altyapınızda','Çok Sürümlü Proxy','Agent Desteği'],
   },
 };
@@ -337,14 +321,14 @@ const STR = {
 // Strings of the relief-map chrome. Product facts stay in STR.
 const RL = {
   en: {
-    integrations: 'Works with', notes: 'What sets it apart', requires: 'Requires Core', release: 'Current release',
+    integrations: 'Works with', notes: 'What sets it apart', requires: 'Requires Core',
     verdict: { yes: 'Yes', no: 'No', part: 'Partly' },
     shipTitle: 'How a change ships',
     ship: [['Save', 'as a draft'], ['Validate', 'in the editor and on the server'], ['Publish', 'to the fleet, atomically']],
     shipNote: 'Every change is recorded in the audit log.',
   },
   tr: {
-    integrations: 'Birlikte çalışır', notes: 'Farkı', requires: 'Core gerektirir', release: 'Güncel sürüm',
+    integrations: 'Birlikte çalışır', notes: 'Farkı', requires: 'Core gerektirir',
     verdict: { yes: 'Evet', no: 'Hayır', part: 'Kısmen' },
     shipTitle: 'Bir değişiklik nasıl yayına çıkar',
     ship: [['Kaydet', 'taslak olarak'], ['Doğrula', 'editörde ve sunucuda'], ['Yayınla', 'filoya, atomik olarak']],
@@ -376,47 +360,23 @@ function Hero() {
   const locale = getLocale();
   const t = STR[locale];
   const r = RL[locale];
-  const { ui, backend } = useArchiveVersions();
-  const [filmOpen, setFilmOpen] = useState(false);
-  const closeFilm = useCallback(() => setFilmOpen(false), []);
-  // fetch the player while the visitor reads, so the click opens it at once
-  useEffect(() => {
-    const id = window.requestIdleCallback ? window.requestIdleCallback(() => loadPlayer(), { timeout: 4000 }) : setTimeout(loadPlayer, 3000);
-    return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id));
-  }, []);
   return (
     <section className="rl-hero">
       <div className="rl-wrap rl-hero-grid">
         <div className="rl-hero-copy">
-          <h1 className="rl-h1">
-            <span className="rl-h1-line">{t.heroH1a}</span>{' '}
-            <span className="rl-h1-line">{t.heroH1b}</span>
-          </h1>
-          <p className="rl-hero-p">{t.heroPara}</p>
+          <h1 className="rl-h1">{t.heroH1}</h1>
+          <p className="rl-hero-p">{t.heroPara.map((x) => (typeof x === 'string' ? x : <a key={x[1]} href={locHref(`products/${x[1]}`)}>{x[0]}</a>))}</p>
           <div className="rl-actions">
-            <a href="/docs/getting-started/quickstart" className="rl-go">
-              {t.heroBtnStart}<Arrow />
-            </a>
-            <a href={locHref('contact')} className="rl-pill rl-pill-demo">{t.heroBtnDemo}</a>
-            <button type="button" className="rl-pill" onClick={() => setFilmOpen(true)} onPointerEnter={loadPlayer} onFocus={loadPlayer}>
-              <span className="rl-pill-play"><Play /></span>{t.heroBtnFilm}<span className="rl-pill-dur">{HOME_FILM.duration}</span>
-            </button>
+            <a href={locHref('contact')} className="rl-go">{t.heroBtnDemo}<Arrow /></a>
+            <a href={`${locHref('plans')}#install`} className="rl-pill">{t.heroBtnStart}</a>
           </div>
-          <p className="rl-free">{t.heroFree}</p>
-          <a href={locHref('architecture')} className="rl-link">{t.heroBtnArch}<Arrow /></a>
+          <p className="rl-source">{heroSource(locale)}</p>
         </div>
-        <HeroStage locale={locale} paused={filmOpen} />
+        <HeroBoard locale={locale} />
         <div className="rl-facts">
-          {t.heroBadges.map(([k, v]) => (
+          {t.heroFacts.map(([k, v]) => (
             <div key={k} className="rl-fact"><b>{k}</b><span>{v}</span></div>
           ))}
-          <div className="rl-fact rl-fact-rev">
-            <span className="rl-map-label">{r.release}</span>
-            <span className="rl-revs">
-              <a href={`https://github.com/CloudNativeWorks/elchi-archive/releases/tag/elchi-ui-${ui}`} target="_blank" rel="noopener">UI {ui}</a>
-              <a href={`https://github.com/CloudNativeWorks/elchi-archive/releases/tag/elchi-backend-${backend}`} target="_blank" rel="noopener">API {backend}</a>
-            </span>
-          </div>
         </div>
         <p className="rl-works"><span className="rl-map-label rl-works-label">{r.integrations}</span>{t.logosItems.map((it) => <span key={it} className="rl-works-item">{it}</span>)}</p>
         <div className="rl-whatis">
@@ -424,10 +384,6 @@ function Hero() {
           <p>{t.whatP}</p>
         </div>
       </div>
-      {filmOpen && createPortal(
-        <Suspense fallback={null}><FilmPlayer onClose={closeFilm} /></Suspense>,
-        document.body,
-      )}
     </section>
   );
 }
@@ -649,7 +605,7 @@ function FinalCTA() {
           <p className="rl-lede">{t.ctaIntro}</p>
           <div className="rl-actions">
             <a href={locHref('contact')} className="rl-go">{t.ctaBtnDemo}<Arrow /></a>
-            <a href="https://charts.elchi.io" target="_blank" rel="noopener" className="rl-pill">{t.ctaBtnHelm}</a>
+            <a href={`${locHref('plans')}#install`} className="rl-pill">{t.heroBtnStart}</a>
           </div>
           <ul className="cta-specs">{t.ctaBadges.map((b) => <li key={b}>{b}</li>)}</ul>
         </div>

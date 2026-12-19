@@ -13,7 +13,7 @@ const SITE = 'https://www.elchi.io';
 
 // [en path, component + data sources]. No changefreq/priority: Google ignores both.
 const PAGES = [
-  ['', ['home.jsx', 'hero-stage.jsx', 'screens-data.js', 'products-data.js']],
+  ['', ['home.jsx', 'hero-board.jsx', 'hero-data.js', 'screens-data.js', 'products-data.js']],
   ['features.html', ['features.jsx']],
   ['architecture.html', ['architecture.jsx']],
   ['products/core.html', ['product.jsx', 'products-data.js']],
@@ -34,7 +34,7 @@ const PAGES = [
   ['compare/kong-gateway.html', ['compare.jsx', 'compare-data.js']],
   ['compare/kgateway.html', ['compare.jsx', 'compare-data.js']],
   ['compare/contour.html', ['compare.jsx', 'compare-data.js']],
-  ['plans.html', ['plans.jsx', 'products-data.js']],
+  ['plans.html', ['plans.jsx', 'install.jsx', 'products-data.js']],
   ['faq.html', ['faq.jsx', 'faq-data.js']],
   ['videos.html', ['videos.jsx', 'videos-data.js', 'film-data.js']],
   ['contact.html', ['contact.jsx', 'offices.jsx']],

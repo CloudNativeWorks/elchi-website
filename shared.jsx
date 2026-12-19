@@ -12,16 +12,14 @@ const ELCHI_BACKEND_VERSION = typeof __ELCHI_BACKEND_VERSION__ !== 'undefined' ?
 // index.json with `access-control-allow-origin: *`, so refresh it in the browser
 // too and let the build-time value be the first paint and the offline fallback.
 const ARCHIVE_INDEX = 'https://archive.elchi.io/index.json';
-let archiveFetch = null;   // one request per page load, shared by nav + footer
+let archiveFetch = null;   // one request per page load, shared by nav, footer and install
+export const archiveIndex = () => (archiveFetch ??= fetch(ARCHIVE_INDEX).then((r) => (r.ok ? r.json() : Promise.reject(r.status))));
 
 function useArchiveVersions() {
   const [versions, setVersions] = useState({ ui: ELCHI_UI_VERSION, backend: ELCHI_BACKEND_VERSION });
   useEffect(() => {
     let alive = true;
-    if (!archiveFetch) {
-      archiveFetch = fetch(ARCHIVE_INDEX).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
-    }
-    archiveFetch
+    archiveIndex()
       .then((index) => {
         const ui = index?.ui_releases?.[0]?.version;
         const backend = index?.backend_releases?.[0]?.version;
@@ -200,7 +198,7 @@ function Nav({ active, overlay = false }) {
           <a href={locHref('contact')} className={active === 'contact' ? 'active' : ''}>{t.contact}</a>
           {/* phones and tablets: the menu ends with the two actions, Get Started first */}
           <div className="nav-drawer-cta">
-            <a href={`${locHref('contact')}?topic=start#form`} className="btn btn-primary">{t.getStarted.replace(/\s*→$/, '')}</a>
+            <a href={`${locHref('plans')}#install`} className="btn btn-primary">{t.getStarted.replace(/\s*→$/, '')}</a>
             <a href={`${locHref('contact')}?topic=demo#form`} className="btn btn-ghost">{t.demo}</a>
           </div>
         </div>
@@ -218,7 +216,7 @@ function Nav({ active, overlay = false }) {
             </a>
           </div>
           <a href={`${locHref('contact')}?topic=demo#form`} className={`btn btn-ghost nav-demo${active === 'contact' ? ' is-active' : ''}`}>{t.demo}</a>
-          <a href={`${locHref('contact')}?topic=start#form`} className="btn btn-primary">{t.getStarted.replace(/\s*→$/, '')}<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></a>
+          <a href={`${locHref('plans')}#install`} className="btn btn-primary">{t.getStarted.replace(/\s*→$/, '')}<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></a>
           <button
             type="button"
             className="nav-burger"

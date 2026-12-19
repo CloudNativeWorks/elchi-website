@@ -23,6 +23,7 @@ Some things are deliberately **not** in a backup:
 
 - **Shared/global resources** (those with no project) and, unless you opt in, **default resources** are excluded.
 - **API Discovery / collector data** (`api_inventory`, `api_collector_config`, threat-intel and baseline collections) is never exported — that inventory is rebuilt from live traffic, not restored.
+- **Incidents, attacks and the attack tracker's settings** are not exported. After a restore into another installation, set the thresholds again in **Threats → Settings**.
 - **User session tokens** (JWT access/refresh tokens) are stripped from exported user records; password hashes are retained.
 
 :::warning[Backups contain secrets]
