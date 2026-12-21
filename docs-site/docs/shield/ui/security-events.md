@@ -17,10 +17,17 @@ Edges running **elchi-shield 1.2.0 or newer** add the **scoring trail** of the C
 
 Edges running **elchi-shield 1.3 or newer** also name **what each rule matched** — the variable, never its value: `ARGS:id`, `ARGS:json.user.password`, `REQUEST_HEADERS:user-agent`. A name that could itself carry data is cut back: a `*_NAMES` collection keeps only the collection (there the "key" is the matched content, e.g. a payload sent as a parameter name), and a key that is not name-shaped (letters, digits, `_ . - [ ]`, at most 64 characters, at least one letter) or that looks like an email, a card number or a token becomes `*` (`ARGS:*`). At most 8 names per rule.
 
-**Add exception…** on a matched rule turns a false positive into a fix: pick what the rule should skip (one of the variables it matched, or the whole rule) and where (paths starting with the event's path, exactly that path, or everywhere). The policy whose WAF decided the event opens with the [rule exception](/shield/engines/coraza-waf#rule-exceptions) added to that WAF — the route's, the domain's or the project defaults' — unsaved, for you to review and save. If the policy changed since the event (the route or the WAF is gone), the dialog says so instead.
+**Allow requests like this…** on a blocked request turns a false positive into a fix. A CRS block is a sum: every rule that added points has to skip what it matched, or the next such request is blocked again. The dialog therefore picks all of them, each with the fields it matched, and tells you whether such a request would then pass:
+
+- **What**: untick a rule or a field that should stay checked. An entry of a list (`json.messages.1.content`) covers every entry of that list. When the event names no field a rule can skip, the whole rule is turned off on that path. A rule that enforces a [policy setting](/shield/engines/coraza-waf#crs-policy-settings) (a content type, a method, a file extension) says which setting to change instead.
+- **Where**: exactly the event's path; when a part of it is one object's id (`/api/orders/1842`), every path starting with what comes before it (`/api/orders/`); or everywhere. The whole rule can only be turned off on a path.
+
+The policy whose WAF decided the event opens with the [rule exceptions](/shield/engines/coraza-waf#rule-exceptions) added to that WAF — the route's, the domain's or the project defaults' — unsaved: review it, save to staging, activate. An exception the policy already has is not added twice. If the policy changed since the event (the route or the WAF is gone), the dialog says so instead. **Add exception…** on one matched rule opens the same dialog with only that rule picked.
+
+There is no such button for a rule that refuses a request by itself (`200002`: a body that is not valid JSON or XML): the client has to send a valid body.
 
 :::info[The redaction model]
-Audit events **never contain header or body values** — no tokens, cookies, payloads, or query strings. The **path is stored query-stripped**, and engine reason strings are structured descriptions, never request content. What lands in ClickHouse is safe to retain and share: enough to attribute and investigate a finding, nothing that leaks the request itself.
+Audit events **never contain header or body values** — no tokens, cookies, payloads, or query strings. The **path is stored query-stripped**, and engine reason strings are structured descriptions, never request content. The client is recorded as a **network, never an address**: `203.0.113.0/24`, or a `/48` for IPv6 (elchi-shield after 1.6.2). What lands in ClickHouse is enough to attribute and investigate a finding, and nothing that leaks the request itself.
 :::
 
 Two things to remember when reading counts:
@@ -58,7 +65,9 @@ The engine and edge dropdowns are **facets**: they list the distinct values actu
 
 ## The feed
 
-The table pages 50 events at a time, newest first: time, action, severity, engine, the request (`method host+path`), status code, reason (with the rule id in the tooltip; on a trail-carrying event a chip such as `3 rules · 25/5` — rules that scored, score over threshold), and the edge. Expanding a row reveals the remaining fields — request id, policy id, rule id, node id, listener, instance, phase, direction, config version, and the full reason — each copyable for cross-referencing with edge logs (the request id matches the `request_id` in Shield's per-request decision log).
+The table pages 50 events at a time, newest first: time, action, severity, engine, the request (`method host+path`, and `from` the client's network), status code, reason (with the rule id in the tooltip; on a trail-carrying event a chip such as `3 rules · 25/5` — rules that scored, score over threshold), and the edge. Expanding a row reveals the remaining fields — request id, client network, policy id, rule id, node id, listener, instance, phase, direction, config version, and the full reason — each copyable for cross-referencing with edge logs (the request id matches the `request_id` in Shield's per-request decision log).
+
+**One network on every 429?** Then Shield most likely sees your load balancer instead of your clients, and they all share one rate limit. Set `xff_num_trusted_hops` on the listener's HTTP Connection Manager to the number of proxies in front — see [Rate limiting](/shield/engines/rate-limit).
 
 The expanded row also shows **Matched rules** when the edge recorded them:
 
@@ -67,7 +76,7 @@ The expanded row also shows **Matched rules** when the edge recorded them:
 - `no CRS rule matched` on a clean, sampled allow; `not recorded by this edge (shield < 1.2.0)` for rows written by older edges.
 
 - **Live** — a toggle that auto-refreshes every **15 seconds** while the tab is visible, sliding a relative window forward each tick.
-- **CSV** — exports the filtered result set (up to 500 rows) client-side, with the trail as `matched_rule_ids` (`;`-separated), `anomaly_score` and `anomaly_threshold` columns. Only the redacted fields are exported, and cells are neutralized against spreadsheet formula injection.
+- **CSV** — exports the filtered result set (up to 500 rows) client-side, with the trail as `matched_rule_ids` (`;`-separated), `anomaly_score` and `anomaly_threshold` columns, and `client_net`. Only the redacted fields are exported, and cells are neutralized against spreadsheet formula injection.
 
 ## When to use it vs the Overview dashboard
 

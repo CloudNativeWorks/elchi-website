@@ -58,8 +58,8 @@ Runs in the `body_checks` stage at the body phase.
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `require_json` | bool | `false` | Block bodies that are not valid JSON for JSON content types. |
-| `detect_sensitive_data` | bool | `false` | Enable the built-in PII/secret detection hook (block on first hit). |
+| `require_json` | bool | `false` | Block request bodies that are not JSON. Responses only with `inspect_response_body: true`. |
+| `detect_sensitive_data` | bool | `false` | Enable the built-in PII/secret detection hook on requests (block on first hit). Responses only with `inspect_response_body: true`. |
 | `dlp` | `DLPSpec` | none | Data-loss prevention (block/redact) — see [DLP](/shield/policies/dlp). |
 
 :::note

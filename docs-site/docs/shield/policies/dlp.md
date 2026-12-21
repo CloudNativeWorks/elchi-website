@@ -58,6 +58,20 @@ The Luhn check requires a valid leading card-issuer digit (2–6), so benign
 16-digit identifiers (all-zeros, sequential IDs) are not flagged as cards. All
 kinds are usable in both a DLP `block`/`redact` list and the simpler
 `checks.body.detect_sensitive_data` hook (which blocks on the first hit).
+
+After elchi-shield 1.6.2, a number whose own key or label calls it an identifier
+(`userId`, `product_id`, `ean`, `gtin`, `sku`) and an unnamed 13-digit number
+(EAN-13) are not cards either, and `logo@2x.png` or `git@host:path` is not an
+e-mail address.
+:::
+
+:::tip[Two kinds to add with care]
+- `email` in `redact` also masks a user's **own** address in their profile. A form
+  that loads the profile and saves it back stores the mask.
+- `google_api_key` in `block` also matches the public key every page with Google
+  Maps carries, so that page is answered with 403.
+
+The recommended template leaves both out.
 :::
 
 ### How values are found
@@ -130,6 +144,12 @@ through the ext_proc **body-mutation channel**:
   plaintext and must not be advertised as gzip.
 - Envoy **recomputes `Content-Length`** for the new body size; Shield does not
   set it.
+- After elchi-shield 1.6.2, `ETag`, `Digest`, `Content-Digest`, `Repr-Digest` and
+  `Content-MD5` are removed too: they describe the original body, and a client that
+  checks one would refuse the masked one.
+- After elchi-shield 1.6.2, **files are never rewritten**. A changed PDF, image or
+  archive no longer opens, so personal data inside one is **not masked**. A kind in
+  `block` still blocks there.
 - Each mutated message is counted in the `body_mutations_total` metric — watch
   it on the [Overview dashboard](/shield/ui/overview-dashboard) to confirm a new
   redact policy is actually rewriting traffic.
@@ -149,14 +169,21 @@ the same direction, mind the pipeline-stage order (see
 [Built-in Checks & Pipeline Order](/shield/policies/checks)).
 :::
 
+:::caution[A blocked response does not undo the request]
+By the time Shield reads a response the application has already handled the
+request. If `POST /orders` answers with a leaked key, the client gets 403 but the
+order exists, and a client that retries places it twice.
+:::
+
 ## Prerequisites checklist
 
 - `inspect_response_body: true` + `max_response_body_bytes > 0` for
   `direction: response`; the request pair for `direction: request`; both for
   `both`. A DLP policy without body inspection on its direction inspects
   nothing.
-- The size cap must cover your real payloads — an over-limit body is **blocked**
-  by the structural truncation guard, not passed unscanned
+- The size cap must cover your real payloads — an over-limit text or JSON body is
+  **blocked** by the structural truncation guard, not passed unscanned; after
+  elchi-shield 1.6.2 a file (image, PDF, archive) in a response passes
   (see [Body Inspection & Limits](/shield/policies/body-inspection)).
 - Findings carry the `dlp` engine label in `findings_total{engine="dlp"}` and in
   [Security Events](/shield/ui/security-events), so DLP activity is separable

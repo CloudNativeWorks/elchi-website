@@ -65,8 +65,8 @@ Block status codes: auth, WAF, and positive-security blocks are `403`; rate-limi
 
 Three guards are prepended to the body pipeline. They are **structural** — not reorderable, not skippable via `skip_checks`, and impossible for a policy to opt out of. Each turns a body that cannot be fully inspected into a **block**, never a silent allow:
 
-- **Truncation guard.** A body truncated by the per-request size cap or the in-flight budget is blocked (`body.too_large`). This closes the bypass of padding a payload past the cap to hide it from the WAF.
-- **Content decode.** Compressed bodies (`gzip`, `deflate`) are decompressed — decompression-bomb-bounded — so inspectors see the real payload, never raw compressed bytes. An undecodable or stacked encoding (`br`, multiple encodings) fails closed (`body.undecodable_encoding`). This closes the gzip-the-attack WAF bypass.
+- **Truncation guard.** A body truncated by the per-request size cap or the in-flight budget is blocked (`body.too_large`). This closes the bypass of padding a payload past the cap to hide it from the WAF. Large **responses** are treated by what the policy needs of them: see [Body Inspection & Limits](/shield/policies/body-inspection).
+- **Content decode.** Compressed bodies (`gzip`, `deflate`) are decompressed — decompression-bomb-bounded — so inspectors see the real payload, never raw compressed bytes. After elchi-shield 1.6.2, `br` and `zstd` **responses** are decompressed too. An undecodable or stacked encoding (a `br` request, multiple encodings) fails closed (`body.undecodable_encoding`). This closes the gzip-the-attack WAF bypass.
 - **In-flight body budget.** A single process-wide cap (`--max-inflight-body-bytes`) bounds the bytes buffered across *all* concurrent streams, so the per-request cap can't be multiplied by concurrency into a memory-exhaustion DoS. An over-budget body is marked truncated and blocked by the truncation guard; rejections are counted in `body_budget_rejections_total{reason}` (`per_request_cap` / `inflight_budget`).
 
 ## Source-IP anti-spoofing
@@ -76,7 +76,7 @@ Every source-IP control — IP reputation, rate limiting by IP, the bot engine's
 Shield reads `X-Forwarded-For` **from the right**: `--xff-trusted-hops` entries in from the rightmost address. The default (`0`) takes the rightmost entry — the address Envoy itself appends when `use_remote_address` is set, which a client cannot forge. The **leftmost** XFF token is client-controlled and is **never** used — reading it would let any client forge its source IP and defeat every source-IP control. The derived IP is canonicalized before matching: `ip:port` tolerated, IPv6 zone stripped, IPv4-in-IPv6 unmapped (`::ffff:1.2.3.4` → `1.2.3.4`).
 
 :::warning[Operator gotcha: set the trusted-hop count exactly]
-Set `--xff-trusted-hops` to the **exact** number of trusted proxies (load balancer, CDN) in front of Envoy. Too low and you trust a hop the attacker controls; too high and the index clamps toward the spoofable left of the header. And Envoy must run with `use_remote_address` — otherwise there is no trustworthy source IP to key on. See [Envoy Wiring](/shield/envoy-wiring).
+Behind a load balancer or CDN, count the proxies in **one** place: set `use_remote_address: true` and `xff_num_trusted_hops` on the HCM, and leave `--xff-trusted-hops` at 0. Envoy then finds the client and Shield reads it, per listener. Up to elchi-shield 1.6.2, setting both made Shield skip entries of a list Envoy had already resolved: every client looked like the load balancer and they all shared one rate limit. Later versions keep the address Envoy resolved and ignore the flag on such a listener, so with `use_remote_address` off the flag has no effect either: move the count to the HCM before you update. Without `use_remote_address` there is no trustworthy source IP to key on.
 :::
 
 ## Atomic hot reload

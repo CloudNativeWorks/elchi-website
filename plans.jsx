@@ -16,7 +16,7 @@ const STR = {
       eyebrow: 'PLANS & LICENSING',
       title1: 'Elchi plans and licensing:',
       title2: 'start free, add what you need.',
-      subtitle: 'Every Elchi deployment starts with Elchi Core, the Envoy control plane. Without a license it runs as the free tier with one managed client. A license raises the client count, and API Security, AI Gateway, API Discovery and GSLB attach to Core as licensed add-ons.',
+      subtitle: 'Every Elchi deployment starts with Elchi Core, the Envoy control plane. Without a license it runs as the free tier with one managed client and three listeners. A license raises the client count and removes the listener limit, and API Security, AI Gateway, API Discovery and GSLB attach to Core as licensed add-ons.',
     },
     tiers: {
       title: 'Three ways to run Elchi',
@@ -27,7 +27,7 @@ const STR = {
           name: 'Free tier',
           kind: 'No license needed',
           blurb: 'What an install runs before any license is activated. Enough to evaluate the platform end to end.',
-          list: ['Elchi Core with one managed client (edge node)', 'Every Core feature: all Envoy resource types, xDS, several Envoy versions, draft/save/publish, the edge agent, RBAC, observability, ACME certificates', 'AI analyses, the page assistant and fault triage need the AI Gateway add-on: they run through an AI Gateway marked “Use from elchi” and the LLM provider behind it', 'No activation and no license API access needed'],
+          list: ['Elchi Core with one managed client (edge node) and three listeners, up to two ports in each', 'Every Core feature: all Envoy resource types, xDS, several Envoy versions, draft/save/publish, the edge agent, RBAC, observability, ACME certificates', 'AI analyses, the page assistant and fault triage need the AI Gateway add-on: they run through an AI Gateway marked “Use from elchi” and the LLM provider behind it', 'No activation and no license API access needed'],
           cta: 'Install it free',
           href: '#install',
         },
@@ -66,9 +66,9 @@ const STR = {
       title: 'Sized to your fleet, shaped by your modules.',
       items: [
         { t: 'Client count', d: 'Licenses scale with the number of managed clients (edge nodes) connected to the platform at the same time.' },
-        { t: 'Product modules', d: 'Buy only the products you need: API Security (with its built-in WAF), AI Gateway, API Discovery and GSLB are licensed individually on top of Core. Per-product enforcement is being rolled out; current releases enforce the client count.' },
+        { t: 'Product modules', d: 'Buy only the products you need: API Security (with its built-in WAF), AI Gateway, API Discovery and GSLB are licensed individually on top of Core. Per-product enforcement is being rolled out; current releases enforce the client count and, on the free tier, the listeners.' },
         { t: 'Resilient validation', d: 'Licenses activate online; after that, a license-server outage never downgrades a validly licensed deployment before its expiry date.' },
-        { t: 'Free to start', d: 'Without a license, Elchi runs the free tier with a single managed client, which is enough to evaluate the platform end to end.' },
+        { t: 'Free to start', d: 'Without a license, Elchi runs the free tier with a single managed client and three listeners, which is enough to evaluate the platform end to end.' },
       ],
     },
     faq: {
@@ -76,6 +76,7 @@ const STR = {
       items: [
         { q: 'What counts as a managed client?', a: 'An edge node whose agent is connected to the controller. The limit applies to clients connected at the same time. Each member of an HA pair is a client, so a full pair uses two slots.' },
         { q: 'What happens when the client limit is reached?', a: 'A client that tries to connect beyond the licensed cap is rejected with a “license limit reached” error. Removing a license, or one that expires, returns the platform to the free tier.' },
+        { q: 'What does the free tier’s listener limit count?', a: 'Listeners of the whole installation, every project together: three, with up to two ports in each, such as 80 and 443. Reaching it only stops new ones. What already runs keeps serving, also when a license ends, and you can still change or delete it. A license has no listener limit.' },
         { q: 'What if the license server cannot be reached?', a: 'After activation, the license API is asked only when a controller starts or when you press re-check. If it cannot be reached, the stored signed answer keeps the license in force until its expiry date.' },
         { q: 'Can an air-gapped installation be licensed?', a: 'Yes. CloudNativeWorks issues an offline license file, a signed JSON document. You upload it under Settings → License; the license API is never contacted.' },
         { q: 'Are prices published?', a: 'No. Licenses are quoted per deployment, from the number of managed clients and the add-on products you need.' },
@@ -95,7 +96,7 @@ const STR = {
       eyebrow: 'PAKETLER & LİSANSLAMA',
       title1: 'Elchi paketleri ve lisanslama:',
       title2: 'ücretsiz başlayın, ihtiyacınızı ekleyin.',
-      subtitle: 'Her Elchi kurulumu Envoy control plane’i olan Elchi Core ile başlar. Lisans olmadan bir yönetilen client’lı ücretsiz seviye olarak çalışır. Lisans client sayısını artırır; API Security, AI Gateway, API Discovery ve GSLB, Core’a lisanslı eklentiler olarak bağlanır.',
+      subtitle: 'Her Elchi kurulumu Envoy control plane’i olan Elchi Core ile başlar. Lisans olmadan bir yönetilen client ve üç listener içeren ücretsiz seviye olarak çalışır. Lisans client sayısını artırır, listener sınırını kaldırır; API Security, AI Gateway, API Discovery ve GSLB, Core’a lisanslı eklentiler olarak bağlanır.',
     },
     tiers: {
       title: 'Elchi’yi çalıştırmanın üç yolu',
@@ -106,7 +107,7 @@ const STR = {
           name: 'Ücretsiz seviye',
           kind: 'Lisans gerekmez',
           blurb: 'Bir kurulumun, herhangi bir lisans etkinleştirilmeden önce çalıştırdığı seviye. Platformu uçtan uca denemek için yeterlidir.',
-          list: ['Bir yönetilen client (edge node) ile Elchi Core', 'Core’un tüm özellikleri: tüm Envoy kaynak tipleri, xDS, birden çok Envoy sürümü, taslak/kaydet/yayınla, edge agent, RBAC, gözlemlenebilirlik, ACME sertifikaları', 'AI analizleri, sayfa asistanı ve arıza analizi AI Gateway eklentisini gerektirir: “Use from elchi” işaretli bir AI Gateway ve arkasındaki LLM sağlayıcısı üzerinden çalışır', 'Etkinleştirme ya da lisans API erişimi gerekmez'],
+          list: ['Bir yönetilen client (edge node) ve her biri en çok iki portlu üç listener ile Elchi Core', 'Core’un tüm özellikleri: tüm Envoy kaynak tipleri, xDS, birden çok Envoy sürümü, taslak/kaydet/yayınla, edge agent, RBAC, gözlemlenebilirlik, ACME sertifikaları', 'AI analizleri, sayfa asistanı ve arıza analizi AI Gateway eklentisini gerektirir: “Use from elchi” işaretli bir AI Gateway ve arkasındaki LLM sağlayıcısı üzerinden çalışır', 'Etkinleştirme ya da lisans API erişimi gerekmez'],
           cta: 'Ücretsiz kurun',
           href: '#install',
         },
@@ -147,7 +148,7 @@ const STR = {
         { t: 'Client sayısı', d: 'Lisanslar, platforma aynı anda bağlı yönetilen client (edge node) sayısıyla ölçeklenir.' },
         { t: 'Ürün modülleri', d: 'Yalnızca ihtiyacınız olan ürünleri satın alın: API Security (yerleşik WAF’ıyla), AI Gateway, API Discovery ve GSLB, Core üzerine tek tek lisanslanır. Ürün bazlı denetim kademeli olarak devreye alınıyor; mevcut sürümler client sayısını denetler.' },
         { t: 'Dayanıklı doğrulama', d: 'Lisanslar online etkinleşir; sonrasında lisans sunucusundaki bir kesinti, geçerli lisanslı bir kurulumu süresi dolmadan alt seviyeye düşürmez.' },
-        { t: 'Ücretsiz başlangıç', d: 'Lisanssız Elchi, tek yönetilen client ile ücretsiz seviyede çalışır; bu, platformu uçtan uca denemek için yeterlidir.' },
+        { t: 'Ücretsiz başlangıç', d: 'Lisanssız Elchi, tek yönetilen client ve üç listener ile ücretsiz seviyede çalışır; bu, platformu uçtan uca denemek için yeterlidir.' },
       ],
     },
     faq: {
@@ -155,6 +156,7 @@ const STR = {
       items: [
         { q: 'Yönetilen client ne sayılır?', a: 'Agent’ı controller’a bağlı olan bir edge node. Sınır, aynı anda bağlı client’lara uygulanır. Bir HA çiftinin her üyesi bir client’tır; tam bir çift iki yer kullanır.' },
         { q: 'Client sınırına ulaşıldığında ne olur?', a: 'Lisanslı sınırın ötesinde bağlanmaya çalışan client “license limit reached” hatasıyla reddedilir. Lisansı kaldırmak ya da süresinin dolması platformu ücretsiz seviyeye döndürür.' },
+        { q: 'Ücretsiz seviyedeki listener sınırı neyi sayar?', a: 'Bütün kurulumdaki listener’ları, tüm projeler birlikte: üç listener, her birinde 80 ve 443 gibi en çok iki port. Sınıra ulaşmak yalnızca yenisini engeller. Çalışanlar, lisans bitse bile trafik taşımaya devam eder; onları değiştirebilir ya da silebilirsiniz. Lisansta listener sınırı yoktur.' },
         { q: 'Lisans sunucusuna ulaşılamazsa ne olur?', a: 'Etkinleştirmeden sonra lisans API’sine yalnızca bir controller başladığında ya da yeniden kontrole bastığınızda sorulur. Ulaşılamazsa saklanan imzalı yanıt, lisansı süresi dolana kadar geçerli tutar.' },
         { q: 'İnternetsiz (air-gapped) bir kurulum lisanslanabilir mi?', a: 'Evet. CloudNativeWorks imzalı bir JSON belgesi olan çevrimdışı lisans dosyası verir. Dosyayı Settings → License altında yüklersiniz; lisans API’sine hiç bağlanılmaz.' },
         { q: 'Fiyatlar yayınlanıyor mu?', a: 'Hayır. Lisanslar kurulum başına, yönetilen client sayısına ve ihtiyacınız olan eklenti ürünlere göre fiyatlandırılır.' },

@@ -59,6 +59,14 @@ spec:
 
 Block reasons use **only structural spec fields** (type, parameter name) — never the submitted value — so PII and secrets can't leak into the audit log.
 
+:::info[CORS preflight]
+A contract seldom declares the `OPTIONS` of a CORS preflight, so after elchi-shield 1.6.2 this engine
+lets one through: an `OPTIONS` request with `Origin` and
+`Access-Control-Request-Method`, no body and no method-override header. The WAF, rate
+limit, IP reputation and bot engines still inspect it. Before that it is answered with
+403. The application must not serve data on `OPTIONS`.
+:::
+
 ## Envoy prerequisites
 
 - With `validate_request_body: true` the engine moves to the body phase: the policy must enable body inspection (`inspect_request_body: true` and a `max_request_body_bytes` cap — see [body inspection](/shield/policies/body-inspection)). Header-only validation needs no body wiring.

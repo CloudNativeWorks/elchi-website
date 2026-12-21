@@ -67,12 +67,12 @@ Each entry below is a **symptom**, its likely **cause**, and the **fix**. Work t
 
 ### Shield's source-IP controls never fire (IP reputation / rate-limit / bot checks do nothing)
 
-**Cause.** Shield derives the client IP from the **right** side of `X-Forwarded-For` (never the spoofable leftmost token). If Envoy isn't running with `use_remote_address: true`, the rightmost XFF entry is attacker-controlled, and if `--xff-trusted-hops` doesn't match the real proxy count, Shield keys on the wrong hop.
+**Cause.** Shield derives the client IP from the **right** side of `X-Forwarded-For` (never the spoofable leftmost token). If Envoy isn't running with `use_remote_address: true`, the rightmost XFF entry is attacker-controlled. Behind a load balancer with no proxy count set (or, up to elchi-shield 1.6.2, with it set on both the HCM and Shield), Shield keys on the load balancer. **Security Events** shows it: every event comes from the same client network.
 
 **Fix.**
 
 - Set `use_remote_address: true` on the Envoy HTTP Connection Manager so Envoy appends the real peer address.
-- Set `xff_num_trusted_hops` on Envoy and Shield's `--xff-trusted-hops` to the **exact** number of trusted proxies in front of Envoy (default `0`).
+- Behind a load balancer, set the proxy count on the HCM (`xff_num_trusted_hops`) and leave `--xff-trusted-hops` at 0 (the default). Up to 1.6.2, setting both makes every client look like the load balancer: one shared rate limit, and IP rules that match nobody or everybody.
 
 See the source-IP section in [Wiring Shield into Envoy](/shield/envoy-wiring).
 

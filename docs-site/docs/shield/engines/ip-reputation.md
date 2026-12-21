@@ -131,7 +131,7 @@ A GeoIP **lookup error propagates** so the policy `fail_mode` governs it — it 
 Every decision here keys on the **trusted-hop-derived source IP**, never the spoofable leftmost `X-Forwarded-For` token. For that IP to be trustworthy:
 
 - Envoy must run with **`use_remote_address: true`** so it appends the real peer address to XFF.
-- Set Shield's **`--xff-trusted-hops`** to the exact number of trusted proxies (LB/CDN) in front of Envoy. Too low and you trust a hop the attacker controls; too high and the derivation clamps toward the client-controlled left.
+- Behind a load balancer or CDN, set the proxy count on the HCM (`xff_num_trusted_hops`) and leave `--xff-trusted-hops` at 0. Up to elchi-shield 1.6.2, setting both makes Shield judge the load balancer's address instead of the client's.
 
 See [Envoy wiring](/shield/envoy-wiring) for the full setup.
 

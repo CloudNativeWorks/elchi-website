@@ -93,6 +93,14 @@ The block flow is identical to the `jwt` engine, with `jwks.*` reasons:
 
 Key resolution looks up the token's `kid` in an in-memory map. **An unknown `kid` blocks — it never triggers a hot-path network fetch.** If the token omits `kid` and exactly one key is configured, that key is used. A token with no `exp` is always rejected.
 
+:::info[CORS preflight]
+A browser sends no credential on its CORS preflight, so after elchi-shield 1.6.2 this engine
+lets one through: an `OPTIONS` request with `Origin` and
+`Access-Control-Request-Method`, no body and no method-override header. The WAF, rate
+limit, IP reputation and bot engines still inspect it. Before that it is answered with
+403. The application must not serve data on `OPTIONS`.
+:::
+
 ## Envoy prerequisites
 
 Nothing beyond the standard `ext_proc` filter wiring. See [Envoy wiring](/shield/envoy-wiring).

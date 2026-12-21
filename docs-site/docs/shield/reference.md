@@ -37,7 +37,7 @@ Shield refuses to bind non-loopback TCP (for both ext_proc and the HTTP server) 
 | Flag | Default | Purpose |
 |---|---|---|
 | `--max-body-bytes` | `1048576` (1 MiB) | Hard fallback body cap when a policy specifies none; an over-limit body is blocked, non-skippably |
-| `--xff-trusted-hops` | `0` | Trusted reverse proxies in front of Envoy; the client IP is read this many hops in from the **right** of `X-Forwarded-For` (0 = the immediate hop Envoy appends — the secure default; the spoofable leftmost token is never trusted) |
+| `--xff-trusted-hops` | `0` | Trusted reverse proxies in front of Envoy; the client IP is read this many hops in from the **right** of `X-Forwarded-For` (0 = the immediate hop Envoy appends — the secure default; the spoofable leftmost token is never trusted). One value for every listener of the edge: prefer the HCM's `xff_num_trusted_hops`. After 1.6.2 the flag is ignored where Envoy itself took the client from `X-Forwarded-For` (HCM hops set, or `use_remote_address` off); before, setting both made every client the load balancer |
 | `--max-inflight-body-bytes` | `268435456` (256 MiB) | Cap on total body bytes buffered across **all** concurrent streams (0 = unbounded); over-budget bodies are truncated → blocked |
 | `--watch-debounce` | `300ms` | Config watcher debounce window (coalesces multi-file writes into one reload) |
 | `--default-allow` | `true` | Posture when no policy matches a request: allow (`true`) or deny (`false`) |

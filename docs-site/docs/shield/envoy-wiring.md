@@ -74,7 +74,7 @@ What each setting does:
 - **`request_attributes: ["xds.node.id"]`** — Envoy sends the node id with the request-headers message. Shield uses the **first** attribute as the `listener` label on all per-request metrics, and parses node ids of the form `listener::project::ip` to attribute audit events to a listener and project (this is how the UI scopes the [Overview dashboard](/shield/ui/overview-dashboard) and [Security Events](/shield/ui/security-events) to a project). If no attribute arrives, Shield falls back to its `--listener-id` value.
 - **`allow_mode_override: true`** — required. Envoy ignores a `mode_override` from the external processor unless this is set, so without it Shield can never switch a route to buffered bodies and body inspection (WAF body rules, DLP, schema checks) never sees a body.
 - **`timeout: 0.2s`** — the per-message gRPC deadline Envoy grants Shield. Keep it aligned with (slightly above) the policies' processing timeouts.
-- **`processing_mode`** — send request headers only. Shield **dynamically upgrades** the body mode to `BUFFERED` (via `mode_override`) for exactly the routes whose policy inspects bodies, so there is no body streaming cost on routes that don't need it. Leave `response_header_mode: SKIP` unless some policy inspects responses.
+- **`processing_mode`** — send request headers only. Shield **dynamically upgrades** the body mode to `BUFFERED` (responses after 1.6.2: `BUFFERED_PARTIAL`) via `mode_override` for exactly the routes whose policy inspects bodies, so there is no body streaming cost on routes that don't need it. Leave `response_header_mode: SKIP` unless some policy inspects responses.
 
 ## Required Envoy settings for Shield's inputs
 
@@ -91,7 +91,7 @@ xff_num_trusted_hops: 0   # raise only for trusted proxies in front of Envoy
 ```
 
 :::warning[No use_remote_address, no trustworthy source IP]
-Without `use_remote_address: true`, the rightmost XFF entry is whatever the client (or any upstream proxy) chose to send — and every source-IP control in Shield is built on that address: IP-reputation deny/allow lists and GeoIP rules, per-IP rate limiting, and bot verified-crawler checks. Shield deliberately never reads the leftmost XFF token (trivially spoofable), so with a misconfigured Envoy these engines act on an attacker-controlled value. If additional trusted proxies sit in front of Envoy, set Shield's `--xff-trusted-hops` to match.
+Without `use_remote_address: true`, the rightmost XFF entry is whatever the client (or any upstream proxy) chose to send — and every source-IP control in Shield is built on that address: IP-reputation deny/allow lists and GeoIP rules, per-IP rate limiting, and bot verified-crawler checks. Shield deliberately never reads the leftmost XFF token (trivially spoofable), so with a misconfigured Envoy these engines act on an attacker-controlled value. If trusted proxies sit in front of Envoy, set `xff_num_trusted_hops` to their number and leave Shield's `--xff-trusted-hops` at 0.
 :::
 
 ### mTLS identity: `forward_client_cert_details` (for the XFCC engine)

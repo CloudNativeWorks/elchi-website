@@ -89,10 +89,12 @@ The same drafts open from the analyses' **Open as draft** and **Create as draft*
 
 Ask the assistant to make something, and Elchi builds it. The model only fills in a typed description of what you want. Elchi asks what is missing, makes every resource itself from shapes proven to work, and shows you a review. A build can be:
 
-- a listener stack: listener, HTTP connection manager, route, cluster and endpoints, TLS with an existing Secret, basic auth or local rate limit filters, an access log, Shield;
+- a listener stack: listener, HTTP connection manager, route, cluster and endpoints (or a weighted split across several clusters, new or existing), TLS with an existing Secret, basic auth or local rate limit filters, an access log, Shield;
 - an upstream alone: a cluster with its endpoints;
 - resources of any type Elchi offers, except listeners, bootstraps and secrets;
 - filters added to an existing listener, inserted before the router of its connection managers.
+
+What a build cannot hold (another route action such as retries or added headers, a path sent to another cluster, a filter it does not offer: JWT, CORS, compression) the assistant leaves out and says so, with the page where you add it after **Submit**. It never says such a thing is prepared. If the model still writes a build Elchi refuses, the answer says that nothing was prepared.
 
 ### The review
 
@@ -102,6 +104,7 @@ When nothing is missing, **Review the build** lists every step:
 - **Not ready** lists what blocks the build (a name taken, a question still open, an Envoy version this installation does not serve).
 - A basic auth password is typed here. It is hashed in your browser; neither Elchi nor the AI sees it.
 - For a change to an existing listener, **Publish now** decides whether it goes live. It is off by default: the change is saved and the proxies keep their configuration until you **Save & Publish** the connection manager.
+- Deploying is optional. Leave the client or the IP address empty and the build creates the resources only; deploy them later from their service page. With both given, **Deploy now** in the review turns the deploy off again, for example when another service already holds the address.
 - **Submit** starts the build.
 
 Who may do what:
@@ -232,5 +235,5 @@ A note says what you know and Elchi cannot measure: *drained on purpose for main
 | `POST /api/v3/ai/assist` | A first question: `{project, gateway, model?, page, question, context?, selection?, focus?}`. Streams with `Accept: text/event-stream` (`partial`, `phase`, `triage`, `done`, `error`). |
 | `POST /api/v3/ai/conversations/{id}/messages` | A follow-up, as for the analyses. |
 | `POST /api/v3/ai/patch-preview`, `POST /api/v3/ai/create-preview` | Check a change to a resource, or a new resource, and return the draft. Nothing is written. |
-| `POST /api/v3/ai/build/preview`, `…/build/edit`, `…/build/execute`, `GET …/build/runs/{id}` | The build review, its renames and **Publish now**, **Submit** (202 with the run), and the run's steps. |
+| `POST /api/v3/ai/build/preview`, `…/build/edit`, `…/build/execute`, `GET …/build/runs/{id}` | The build review, its renames, **Publish now** and **Deploy now**, **Submit** (202 with the run), and the run's steps. |
 | `POST /api/v3/ai/triage/evidence` | The fault evidence, without a model. |

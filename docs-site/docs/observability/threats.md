@@ -43,13 +43,41 @@ For every listener and kind, the tracker learns the normal level: a baseline per
 normal share of the listener's requests. Both start from the median of a 30-minute warm-up, then follow the
 traffic slowly. Minutes of an open attack never feed them, so an attack cannot make itself look normal.
 
-- **Opens** when the count reaches the larger of a floor (10 a minute; 20 for brute force) and **3 ×** the
-  baseline for 2 minutes in a row (1 minute for a flood), and its share of the listener's requests is at least
-  **2 ×** the normal share. A count that rose only with the traffic (a campaign, a busy hour: the same share)
-  opens nothing.
+- **Opens** when the count reaches the largest of a floor (10 a minute; 20 for brute force), **3 ×** the
+  baseline and the baseline plus **5 standard deviations** of the listener's minutes, for 2 minutes in a row,
+  and its share of the listener's requests is at least **2 ×** the normal share. A count that rose only with
+  the traffic (a campaign, a busy hour: the same share) opens nothing. The deviation is learnt like the
+  baseline, a busy minute only up to the bar: a bursty background raises its own bar, a single attack minute
+  does not.
+- A flood opens in **one** minute only when that minute is 3 × the bar; otherwise it needs a second one.
 - **Ends** after **10** minutes below the larger of half the floor and 1.5 × the baseline. The attack ends at
   its last hot minute. Its requests are those up to that minute: the calm minutes after it are not counted.
 - Turning the tracker or a kind off in **Settings** ends its open attacks at their last hot minute.
+- **Bursts:** a run that begins within **30 minutes** of the end of the last attack of the same kind on the same
+  listener goes on that attack, so four floods in an hour are one attack of four bursts.
+- **Became the background:** an attack that has run **2 hours** and whose last hour holds one level (no minute
+  over 3 × the hour's mean, little spread) ends. The baseline restarts from that hour, so the same level does not
+  open it again; a rise above it does.
+
+### Severity
+
+What reached the upstream decides how much an attack matters:
+
+| Severity | When |
+|---|---|
+| **High** | Half or more of it reached the upstream and at least 100 requests did; or a brute force, enumeration or account attack of which at least 20 requests reached it. A scan, brute force, enumeration or account attack is high only if the upstream answered some of it with 2xx: a scan that got only 404s found nothing. |
+| **Medium** | Some of it reached the upstream. |
+| **Blocked** | Shield stopped all of it. |
+| **Recurring** | Not high, and an attack of its kind began on the listener at about the same time (±20 minutes) on 3 or more of the last 7 days: a nightly job or a partner's daily scan. |
+
+The header's badge counts only active attacks of high or medium severity. The Threats page opens on **Needs
+attention** (those); **Blocked by Shield**, **Recurring**, **Ended**, **Not attacks** and **All** are one click
+away.
+
+Measured on 30 simulated days per case: a bursty background (a mean of 3 a minute, coming in bursts) opened 3.8
+attacks a day by the mean alone and none with the deviation; a brute force of 55 a minute, a scan of 100 a minute
+and a WAF attack of 40 a minute on that background are still opened every time. A weak attack hidden in the
+bursts (20 a minute on a mean of 3) is opened on about 4 days in 10.
 
 The tracker reads closed minutes, 2 minutes behind the clock. It catches up after a restart (up to an hour).
 With several controllers, one of them runs it (a lease). That controller keeps the state in memory and
@@ -65,9 +93,19 @@ Measured on one project with 1000 listeners (20 requests a minute each, 8 kinds)
 | An attack's sources, paths, samples; a source's day of history | 10–50 ms each |
 
 Each start and end is written to the **audit log** as `ATTACK_STARTED` / `ATTACK_ENDED` (user `system`), so the
-[syslog forwarder](./audit-and-syslog.md#attacks-and-incidents) carries them to your SIEM. elchi sends no e-mail
-or chat message itself. The header shows a badge while an attack is
-going on.
+[syslog forwarder](./audit-and-syslog.md#attacks-and-incidents) carries them to your SIEM. A burst that goes on an
+attack writes no new `ATTACK_STARTED`. elchi sends no e-mail or chat message itself. The header shows a badge
+while an attack that reached the upstream is going on.
+
+### Not an attack
+
+**Not an attack** on the attack page marks it so (with a reason): it leaves the badge and **Needs attention**, and
+a later run never goes on it as a burst. **It is an attack** takes the mark back. An Admin or Owner may also mute
+the kind on that listener for 7 days: its open attack ends and none opens while muted, but its minutes keep
+teaching the baseline, so the level it holds is the normal level when the mute ends. Mutes are listed in the
+settings (at most 30 days each, at most 100 in a project), where an Admin or Owner takes one away; **It is an
+attack** takes its mute away too. Saving the settings never changes the mutes. The marks are audited as
+`ATTACK_DISMISSED`, a mute as `ATTACK_MUTED`, taking one away as `THREAT_UNMUTE`.
 
 ## Settings and roles
 
@@ -82,6 +120,8 @@ followed, its floor and its start minutes. A change applies from the next minute
 | See attacks | Of the listeners they may read | Every one of the project |
 | Change the settings, calibrate | No | Yes |
 | Open a measure as a Shield draft | No | Yes |
+| Mark an attack not an attack | Editor: yes | Yes |
+| Mute a kind on a listener | No | Yes |
 
 ## The attack page
 
@@ -156,12 +196,15 @@ audited as `AI_ATTACK_BRIEF`. Without a gateway the page works the same, without
 
 ## In the incident room
 
-When you **Investigate** a service, the [incident room](./incidents.md) lists the attacks that overlap its
-window under **Attacks on this service**.
+When you **Investigate** a service, the [incident room](./incidents.md) draws the attacks that overlap its
+window on the chart, and lists under **Attacks on this service** those related to the rise: begun within 10
+minutes of it (before or after) or running across it, with at least 10 of their requests, or 5 % of them,
+reaching the upstream. The
+others, including those Shield stopped whole, are counted, not listed. With no rise in the window, no attack is
+the incident's.
 
-elchi's summary names an attack that began within 10 minutes before the rise or ran across it. It links the
-attack and offers a step to it: the step goes to the attack whose requests reached the upstream most. An
-attack is named beside the cause; it never changes the verdict.
+elchi's summary names the related attacks as findings. It links them and offers a step to the one whose
+requests reached the upstream most. An attack is named beside the cause; it never changes the verdict.
 
 ## API
 
@@ -169,7 +212,9 @@ attack is named beside the cause; it never changes the verdict.
 |---|---|---|
 | GET | `/api/v3/threats/attacks?project=&status=active\|ended&listener=` | Attacks the caller may read (listener rights). |
 | GET | `/api/v3/threats/attacks/:id?project=` | One attack with its minutes, sources, samples and measures. |
-| GET | `/api/v3/threats/active?project=` | How many are going on. |
+| PATCH | `/api/v3/threats/attacks/:id?project=` `{dismissed, reason?, mute_days?}` | Mark it not an attack, or take the mark back (Editor and above; `mute_days` up to 30: Owner/Admin). |
+| DELETE | `/api/v3/threats/mutes?project=&listener=&kind=` | Take a mute away (Owner/Admin). |
+| GET | `/api/v3/threats/active?project=` | How many that reached the upstream are going on (`count`), and all that are (`all`). |
 | GET / PUT | `/api/v3/threats/settings?project=` | The project's tracker settings: on/off, per-kind floor, factor, quiet minutes (PUT: Owner/Admin, audited). |
 | GET | `/api/v3/threats/calibrate?project=&listener=&days=` | One listener's per-kind per-minute distributions over up to 7 days, to set the thresholds (Owner/Admin). |
 | POST | `/api/v3/ai/attacks/:id/brief` | The AI's reading (streams with `Accept: text/event-stream`). |

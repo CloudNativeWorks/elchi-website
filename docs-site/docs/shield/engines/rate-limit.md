@@ -107,7 +107,7 @@ The limiter is the one sanctioned stateful engine: 64 shards, each with its own 
 For `key: ip`, the limit is only as trustworthy as the source IP:
 
 - Run Envoy with **`use_remote_address: true`** so the peer address Envoy appends to X-Forwarded-For is authoritative.
-- Set **`--xff-trusted-hops`** to the exact number of trusted proxies in front of Envoy. Misconfigure it and clients can mint fresh buckets at will by rotating a spoofed XFF value.
+- Behind a load balancer or CDN, set the proxy count on the HCM (`xff_num_trusted_hops`) and leave `--xff-trusted-hops` at 0. With neither set (or, up to elchi-shield 1.6.2, with both), every client looks like the load balancer and they all share one bucket.
 
 `key: host` and `key: header` have no special Envoy requirements. See [Envoy wiring](/shield/envoy-wiring).
 
@@ -139,6 +139,12 @@ In `detect` mode the 429s show up in `detections_total` instead of being returne
 :::
 
 :::warning
+**People behind one address share a bucket.** An office, a campus or a mobile operator can put many users behind one IP, and a page loads its images and scripts through the same limit. Set the limit on the API routes rather than on static files, or raise it.
+
+**A policy change starts every bucket full**, and each Shield counts on its own: two edges allow twice the rate.
+
+**`Retry-After`** is the time to the next allowed request after elchi-shield 1.6.2 (10 at 0.1 requests per second); before that it was always 1.
+
 **Shared state follows policy inheritance.** A `rate_limit` defined at the **domain** level and inherited by N routes is **one combined limiter** across all of them (shared buckets); the same block written on a **route** is independent; two separately-written identical blocks are independent. Define the limit at the scope it should actually apply to — see [policy resolution](/shield/policies/policy-model).
 :::
 

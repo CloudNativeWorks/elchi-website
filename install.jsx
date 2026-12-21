@@ -46,7 +46,7 @@ const open = (a, t) => (t.tls ? `https://${a}` : `http://${a}:${t.port}`);
 const STR = {
   en: {
     h2: 'Install Elchi free, in one command.',
-    intro: 'One managed server is free for as long as you like. No licence and no sign-up.',
+    intro: 'One managed server with three listeners is free for as long as you like. No licence and no sign-up.',
     where: 'Where will Elchi run?',
     targets: {
       server: ['A Linux server', 'Ubuntu 22.04 or 24.04, Debian 12, RHEL 9 family. 4 GB of memory, x86-64.'],
@@ -76,7 +76,7 @@ const STR = {
   },
   tr: {
     h2: 'Elchi’yi tek komutla, ücretsiz kurun.',
-    intro: 'Bir yönetilen sunucu süresiz ücretsiz. Lisans ya da üyelik gerekmez.',
+    intro: 'Bir yönetilen sunucu ve üç listener süresiz ücretsiz. Lisans ya da üyelik gerekmez.',
     where: 'Elchi nerede çalışacak?',
     targets: {
       server: ['Linux sunucu', 'Ubuntu 22.04 ya da 24.04, Debian 12, RHEL 9 ailesi. 4 GB bellek, x86-64.'],

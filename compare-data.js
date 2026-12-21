@@ -54,7 +54,7 @@ export const ELCHI = {
     discovery: 'API Discovery add-on: a passive inventory built from Envoy access logs, with authentication and PII flags, shadow endpoints and drift against your OpenAPI specs. It is never in the request path.',
     agent: 'elchi-client on each host dials out to the controller (no inbound listener), downloads Envoy, runs each deployed listener as a systemd service, and handles networking, BGP/FRR and log shipping.',
     rbac: 'Projects isolate teams, environments or customers. Four roles (Owner, Admin, Editor, Viewer), LDAP/Active Directory login and TOTP two-factor authentication.',
-    license: 'Commercial license, sized by managed clients (edge nodes) and by product: Core plus the API Security, AI Gateway, API Discovery and GSLB add-ons. Free tier: Elchi Core with one managed client, no license needed.',
+    license: 'Commercial license, sized by managed clients (edge nodes) and by product: Core plus the API Security, AI Gateway, API Discovery and GSLB add-ons. Free tier: Elchi Core with one managed client and three listeners, no license needed.',
     components: 'Controller, Control-Plane and Registry with MongoDB, ClickHouse, VictoriaMetrics/Grafana and an OTel Collector, behind one :443 front door; elchi-client (and Shield, if used) on each edge host.',
   },
   tr: {
@@ -67,7 +67,7 @@ export const ELCHI = {
     discovery: 'API Discovery eklentisi: Envoy erişim log’larından pasif olarak oluşturulan bir envanter; kimlik doğrulama ve PII işaretleri, gölge endpoint’ler ve OpenAPI spec’lerinize göre sapma. İsteklerin yolunda hiçbir zaman bulunmaz.',
     agent: 'Her sunucudaki elchi-client controller’a dışarı doğru bağlanır (gelen bağlantı dinlemez), Envoy’u indirir, deploy edilen her listener’ı bir systemd servisi olarak çalıştırır; ağ, BGP/FRR ve log gönderimini yönetir.',
     rbac: 'Projeler ekipleri, ortamları veya müşterileri birbirinden ayırır. Dört rol (Owner, Admin, Editor, Viewer), LDAP/Active Directory girişi ve TOTP iki adımlı doğrulama.',
-    license: 'Ticari lisans; yönetilen client (edge node) sayısına ve ürüne göre boyutlanır: Core artı API Security, AI Gateway, API Discovery ve GSLB eklentileri. Ücretsiz seviye: lisans gerekmeden bir yönetilen client ile Elchi Core.',
+    license: 'Ticari lisans; yönetilen client (edge node) sayısına ve ürüne göre boyutlanır: Core artı API Security, AI Gateway, API Discovery ve GSLB eklentileri. Ücretsiz seviye: lisans gerekmeden bir yönetilen client ve üç listener ile Elchi Core.',
     components: 'Controller, Control-Plane ve Registry ile MongoDB, ClickHouse, VictoriaMetrics/Grafana ve bir OTel Collector; hepsi tek bir :443 ön kapının arkasında. Her edge sunucuda elchi-client (kullanılıyorsa Shield de).',
   },
 };
@@ -103,7 +103,7 @@ export const ELCHI_ADC = {
     validation: 'Every resource is validated in the editor and again on the server against its Envoy version’s schema. Changes are staged as drafts and published together; an immutable audit trail records each change with before/after detail and can be forwarded to a SIEM over RFC5424 syslog.',
     upgrades: 'Listener upgrades to a newer Envoy version use a hot restart (0 dropped requests at 20 req/s in Elchi’s end-to-end test). HA pairs upgrade standby first; Elchi OS upgrades into a second root slot with a health-gated trial boot and automatic rollback.',
     automation: 'A REST API behind the UI, plus a versioned public automation API (OpenAPI 3.0, project API tokens with scopes) for draining endpoints and blue/green EDS switches. HA pairs have their own REST endpoints. No Terraform provider or Ansible collection is documented.',
-    license: 'Commercial license, sized by managed clients (edge nodes) and by product: Core plus the API Security, AI Gateway, API Discovery and GSLB add-ons. Online or offline license files. An HA pair uses two client slots. Free tier: Elchi Core with one managed client.',
+    license: 'Commercial license, sized by managed clients (edge nodes) and by product: Core plus the API Security, AI Gateway, API Discovery and GSLB add-ons. Online or offline license files. An HA pair uses two client slots. Free tier: Elchi Core with one managed client and three listeners.',
   },
   tr: {
     formFactors: 'Kendi x86-64 sunucularınızda çalışan yazılım; üreticiye bağlı donanım yok. Edge’ler elchi-client agent’ının çalıştığı Ubuntu 24.04 sunucular veya bare metal’e ISO’dan, VMware, KVM, Proxmox ve OpenStack’e OVA/qcow2’den kurulan Elchi OS appliance’larıdır. Control plane Kubernetes (Helm), Docker Swarm veya bare-metal Linux’a kurulur; Kubernetes servisleri backend olabilir.',
@@ -116,7 +116,7 @@ export const ELCHI_ADC = {
     validation: 'Her kaynak editörde ve sunucuda kendi Envoy sürümünün şemasına göre doğrulanır. Değişiklikler taslak olarak hazırlanır ve birlikte yayınlanır; değiştirilemez bir audit trail her değişikliği önce/sonra ayrıntısıyla kaydeder ve RFC5424 syslog ile bir SIEM’e iletilebilir.',
     upgrades: 'Listener’ların daha yeni bir Envoy sürümüne yükseltilmesi hot restart ile yapılır (Elchi’nin uçtan uca testinde 20 req/s altında 0 düşen istek). HA çiftleri önce standby’ı yükseltir; Elchi OS, sağlık kontrollü bir deneme açılışı ve otomatik geri dönüşle ikinci bir root slot’a yükseltilir.',
     automation: 'UI’ın arkasındaki REST API ve endpoint drain ile blue/green EDS geçişleri için sürümlü bir public automation API (OpenAPI 3.0, kapsamlı proje API token’ları). HA çiftlerinin kendi REST endpoint’leri vardır. Belgelenmiş bir Terraform provider’ı veya Ansible koleksiyonu yoktur.',
-    license: 'Ticari lisans; yönetilen client (edge node) sayısına ve ürüne göre boyutlanır: Core artı API Security, AI Gateway, API Discovery ve GSLB eklentileri. Online veya offline lisans dosyası. Bir HA çifti iki client hakkı kullanır. Ücretsiz seviye: bir yönetilen client ile Elchi Core.',
+    license: 'Ticari lisans; yönetilen client (edge node) sayısına ve ürüne göre boyutlanır: Core artı API Security, AI Gateway, API Discovery ve GSLB eklentileri. Online veya offline lisans dosyası. Bir HA çifti iki client hakkı kullanır. Ücretsiz seviye: bir yönetilen client ve üç listener ile Elchi Core.',
   },
 };
 
@@ -242,7 +242,7 @@ export const COMPARE = {
       fitsTitle: 'When Elchi fits',
       fits: [
         'You want application delivery as software on your own x86-64 servers, VMs or Elchi OS appliances, rather than on vendor hardware or throughput-tiered virtual editions.',
-        'Licensing should follow the number of managed edge nodes and the add-ons you use, with a free tier of one managed client to evaluate on.',
+        'Licensing should follow the number of managed edge nodes and the add-ons you use, with a free tier of one managed client and three listeners to evaluate on.',
         'Every change must be validated twice, staged and published to many edges at once, and recorded with before/after detail for a SIEM.',
         'Listener software upgrades must not drop requests (a hot restart to the new Envoy version), and HA pair members upgrade standby first with automatic OS rollback.',
         'A WAF with the OWASP Core Rule Set, authentication, rate limiting and bot defense should run on the same edge host as the load balancer, configured from the same control plane.',
@@ -283,7 +283,7 @@ export const COMPARE = {
       fitsTitle: 'Elchi ne zaman uygun',
       fits: [
         'Uygulama dağıtımını üretici donanımı veya throughput kademeli sanal sürümler yerine kendi x86-64 sunucularınızda, VM’lerde veya Elchi OS appliance’larında yazılım olarak istiyorsunuz.',
-        'Lisans, yönetilen edge node sayısına ve kullandığınız eklentilere göre olmalı; değerlendirme için bir yönetilen client ile ücretsiz seviye olmalı.',
+        'Lisans, yönetilen edge node sayısına ve kullandığınız eklentilere göre olmalı; değerlendirme için bir yönetilen client ve üç listener ile ücretsiz seviye olmalı.',
         'Her değişiklik iki kez doğrulanmalı, hazırlanıp birçok edge’e birlikte yayınlanmalı ve bir SIEM için önce/sonra ayrıntısıyla kaydedilmeli.',
         'Listener yazılım yükseltmeleri istek düşürmemeli (yeni Envoy sürümüne hot restart); HA çifti üyeleri önce standby’dan, otomatik OS geri dönüşüyle yükseltilmeli.',
         'OWASP Core Rule Set’li WAF, kimlik doğrulama, rate limiting ve bot savunması yük dengeleyiciyle aynı edge sunucuda çalışmalı ve aynı control plane’den yapılandırılmalı.',
@@ -392,7 +392,7 @@ export const COMPARE = {
       fitsTitle: 'When Elchi fits',
       fits: [
         'You want application delivery as software on your own x86-64 servers, VMs or Elchi OS appliances, rather than on vendor hardware or bandwidth-tiered virtual appliances.',
-        'Licensing should follow the number of managed edge nodes and the add-ons you use, with a free tier of one managed client to evaluate on.',
+        'Licensing should follow the number of managed edge nodes and the add-ons you use, with a free tier of one managed client and three listeners to evaluate on.',
         'Every change must be validated twice, staged and published to many edges at once, and recorded with before/after detail for a SIEM.',
         'Listener software upgrades must not drop requests (a hot restart to the new Envoy version), and HA pair members upgrade standby first with automatic OS rollback.',
         'A WAF with the OWASP Core Rule Set, authentication, rate limiting and bot defense should run on the same edge host as the load balancer, configured from the same control plane.',
@@ -433,7 +433,7 @@ export const COMPARE = {
       fitsTitle: 'Elchi ne zaman uygun',
       fits: [
         'Uygulama dağıtımını üretici donanımı veya bant genişliği kademeli sanal appliance’lar yerine kendi x86-64 sunucularınızda, VM’lerde veya Elchi OS appliance’larında yazılım olarak istiyorsunuz.',
-        'Lisans, yönetilen edge node sayısına ve kullandığınız eklentilere göre olmalı; değerlendirme için bir yönetilen client ile ücretsiz seviye olmalı.',
+        'Lisans, yönetilen edge node sayısına ve kullandığınız eklentilere göre olmalı; değerlendirme için bir yönetilen client ve üç listener ile ücretsiz seviye olmalı.',
         'Her değişiklik iki kez doğrulanmalı, hazırlanıp birçok edge’e birlikte yayınlanmalı ve bir SIEM için önce/sonra ayrıntısıyla kaydedilmeli.',
         'Listener yazılım yükseltmeleri istek düşürmemeli (yeni Envoy sürümüne hot restart); HA çifti üyeleri önce standby’dan, otomatik OS geri dönüşüyle yükseltilmeli.',
         'OWASP Core Rule Set’li WAF, kimlik doğrulama, rate limiting ve bot savunması yük dengeleyiciyle aynı edge sunucuda çalışmalı ve aynı control plane’den yapılandırılmalı.',
@@ -516,7 +516,7 @@ export const COMPARE = {
       fitsTitle: 'When Elchi fits',
       fits: [
         'You want application delivery as software on your own x86-64 servers, VMs or Elchi OS appliances, rather than on vendor hardware or bandwidth-licensed virtual appliances.',
-        'Licensing should follow the number of managed edge nodes and the add-ons you use, with a free tier of one managed client to evaluate on.',
+        'Licensing should follow the number of managed edge nodes and the add-ons you use, with a free tier of one managed client and three listeners to evaluate on.',
         'Every change must be validated twice, staged and published to many edges at once, and recorded with before/after detail for a SIEM.',
         'Listener software upgrades must not drop requests (a hot restart to the new Envoy version), and HA pair members upgrade standby first with automatic OS rollback.',
         'The WAF should run on your own edge hosts with the OWASP Core Rule Set, next to authentication, rate limiting and bot defense, configured from the same control plane as the load balancer.',
@@ -557,7 +557,7 @@ export const COMPARE = {
       fitsTitle: 'Elchi ne zaman uygun',
       fits: [
         'Uygulama dağıtımını üretici donanımı veya bant genişliği lisanslı sanal appliance’lar yerine kendi x86-64 sunucularınızda, VM’lerde veya Elchi OS appliance’larında yazılım olarak istiyorsunuz.',
-        'Lisans, yönetilen edge node sayısına ve kullandığınız eklentilere göre olmalı; değerlendirme için bir yönetilen client ile ücretsiz seviye olmalı.',
+        'Lisans, yönetilen edge node sayısına ve kullandığınız eklentilere göre olmalı; değerlendirme için bir yönetilen client ve üç listener ile ücretsiz seviye olmalı.',
         'Her değişiklik iki kez doğrulanmalı, hazırlanıp birçok edge’e birlikte yayınlanmalı ve bir SIEM için önce/sonra ayrıntısıyla kaydedilmeli.',
         'Listener yazılım yükseltmeleri istek düşürmemeli (yeni Envoy sürümüne hot restart); HA çifti üyeleri önce standby’dan, otomatik OS geri dönüşüyle yükseltilmeli.',
         'WAF, OWASP Core Rule Set ile kendi edge sunucularınızda; kimlik doğrulama, rate limiting ve bot savunmasının yanında ve yük dengeleyiciyle aynı control plane’den yapılandırılarak çalışmalı.',
@@ -670,7 +670,7 @@ export const COMPARE = {
       fitsTitle: 'When Elchi fits',
       fits: [
         'You want application delivery that does not depend on one hypervisor or cloud platform: Linux VMs, or Elchi OS appliances on bare metal, VMware, KVM, Proxmox or OpenStack.',
-        'Licensing should follow the number of managed edge nodes and the add-ons you use, rather than data-plane cores, with a free tier of one managed client to evaluate on.',
+        'Licensing should follow the number of managed edge nodes and the add-ons you use, rather than data-plane cores, with a free tier of one managed client and three listeners to evaluate on.',
         'Every change must be validated twice, staged and published to many edges at once, and recorded with before/after detail that can be forwarded to a SIEM over syslog.',
         'Listener software upgrades must not drop requests (a hot restart to the new Envoy version), with several Envoy versions side by side and automatic Elchi OS rollback.',
         'The WAF should run Coraza with the OWASP Core Rule Set next to JWT, mTLS, rate limiting and bot detection engines and built-in DLP, configured per route from the same control plane.',
@@ -711,7 +711,7 @@ export const COMPARE = {
       fitsTitle: 'Elchi ne zaman uygun',
       fits: [
         'Uygulama dağıtımının tek bir hypervisor’a veya bulut platformuna bağlı olmamasını istiyorsunuz: Linux VM’ler ya da bare metal, VMware, KVM, Proxmox veya OpenStack’te Elchi OS appliance’ları.',
-        'Lisans, data plane çekirdekleri yerine yönetilen edge node sayısına ve kullandığınız eklentilere göre olmalı; değerlendirme için bir yönetilen client ile ücretsiz seviye olmalı.',
+        'Lisans, data plane çekirdekleri yerine yönetilen edge node sayısına ve kullandığınız eklentilere göre olmalı; değerlendirme için bir yönetilen client ve üç listener ile ücretsiz seviye olmalı.',
         'Her değişiklik iki kez doğrulanmalı, hazırlanıp birçok edge’e birlikte yayınlanmalı ve syslog ile bir SIEM’e iletilebilen önce/sonra ayrıntısıyla kaydedilmeli.',
         'Listener yazılım yükseltmeleri istek düşürmemeli (yeni Envoy sürümüne hot restart); birden fazla Envoy sürümü yan yana çalışmalı ve Elchi OS otomatik geri dönmeli.',
         'WAF, Coraza ve OWASP Core Rule Set’i JWT, mTLS, rate limiting ve bot tespiti motorlarının ve yerleşik DLP’nin yanında, aynı control plane’den route bazında yapılandırılarak çalıştırmalı.',
@@ -813,7 +813,7 @@ export const COMPARE = {
         'Every change must be staged as a draft, published to many edges at once, and recorded in an immutable audit trail with before/after detail for a SIEM.',
         'Proxy software upgrades must not drop requests and must not need nodes taken out of rotation: a listener hot-restarts onto the new Envoy version, and several Envoy versions run side by side.',
         'The WAF should run Coraza with the OWASP Core Rule Set next to JWT, mTLS, rate limiting and bot detection engines and built-in DLP, configured per route from the same control plane.',
-        'Licensing should follow the number of managed edge nodes and the add-ons you use, with a free tier of one managed client to evaluate on.',
+        'Licensing should follow the number of managed edge nodes and the add-ons you use, with a free tier of one managed client and three listeners to evaluate on.',
       ],
     },
     tr: {
@@ -854,7 +854,7 @@ export const COMPARE = {
         'Her değişiklik taslak olarak hazırlanmalı, birçok edge’e birlikte yayınlanmalı ve bir SIEM için önce/sonra ayrıntısıyla değiştirilemez bir audit trail’e kaydedilmeli.',
         'Proxy yazılım yükseltmeleri istek düşürmemeli ve node’ların rotasyondan çıkarılmasını gerektirmemeli: listener yeni Envoy sürümüne hot restart ile geçer, birden fazla Envoy sürümü yan yana çalışır.',
         'WAF, Coraza ve OWASP Core Rule Set’i JWT, mTLS, rate limiting ve bot tespiti motorlarının ve yerleşik DLP’nin yanında, aynı control plane’den route bazında yapılandırılarak çalıştırmalı.',
-        'Lisans, yönetilen edge node sayısına ve kullandığınız eklentilere göre olmalı; değerlendirme için bir yönetilen client ile ücretsiz seviye olmalı.',
+        'Lisans, yönetilen edge node sayısına ve kullandığınız eklentilere göre olmalı; değerlendirme için bir yönetilen client ve üç listener ile ücretsiz seviye olmalı.',
       ],
     },
   },
@@ -1128,7 +1128,7 @@ export const COMPARE = {
         'Every change must be validated twice before it is published, staged and pushed to many edges at once, and recorded with before/after detail for a SIEM.',
         'Listener software upgrades must not drop requests or wait for a reboot: a listener hot-restarts onto the new Envoy version, and Elchi OS upgrades into a second root slot with automatic rollback.',
         'The WAF should run Coraza with the OWASP Core Rule Set next to JWT, mTLS, rate limiting and bot detection engines and built-in DLP, configured per route from the same control plane.',
-        'Licensing should follow the number of managed edge nodes and the add-ons you use, with a free tier of one managed client to evaluate on.',
+        'Licensing should follow the number of managed edge nodes and the add-ons you use, with a free tier of one managed client and three listeners to evaluate on.',
       ],
     },
     tr: {
@@ -1169,7 +1169,7 @@ export const COMPARE = {
         'Her değişiklik yayınlanmadan önce iki kez doğrulanmalı, hazırlanıp birçok edge’e birlikte gönderilmeli ve bir SIEM için önce/sonra ayrıntısıyla kaydedilmeli.',
         'Listener yazılım yükseltmeleri istek düşürmemeli veya yeniden başlatma beklememeli: listener yeni Envoy sürümüne hot restart ile geçer, Elchi OS otomatik geri dönüşlü ikinci bir root slot’a yükseltilir.',
         'WAF, Coraza ve OWASP Core Rule Set’i JWT, mTLS, rate limiting ve bot tespiti motorlarının ve yerleşik DLP’nin yanında, aynı control plane’den route bazında yapılandırılarak çalıştırmalı.',
-        'Lisans, yönetilen edge node sayısına ve kullandığınız eklentilere göre olmalı; değerlendirme için bir yönetilen client ile ücretsiz seviye olmalı.',
+        'Lisans, yönetilen edge node sayısına ve kullandığınız eklentilere göre olmalı; değerlendirme için bir yönetilen client ve üç listener ile ücretsiz seviye olmalı.',
       ],
     },
   },
@@ -1809,7 +1809,7 @@ export const HUB = {
               ['HA and VIPs', 'Active/passive Elchi OS pairs sharing VIPs (ARP or BGP); no active/active', 'Device groups of up to 8; floating traffic groups; active-standby or active-active', 'Active-passive pairs; clustering of up to 32 appliances', 'VRRP-A across up to 8 devices; active-standby or active-active'],
               ['Central management', 'The Elchi control plane itself', 'BIG-IQ (up to 1,000 devices)', 'NetScaler Console (cloud service or on-prem)', 'A10 Control'],
               ['Upgrades', 'Listener hot restart to a new Envoy version; pairs upgrade standby first; OS A/B rollback', 'Standby first, then failover; maintenance window recommended', 'Secondary first; ISSU keeps existing connections', 'Staggered aVCS upgrade recommended to avoid disruption'],
-              ['License', 'Commercial; by managed edge nodes and add-ons; free tier with one client', 'Commercial; perpetual, subscription, pay-as-you-go; VE throughput tiers', 'Commercial; editions, perpetual or subscription; free VPX Express (20 Mbps)', 'Commercial; pay-as-you-grow hardware; bandwidth licenses; FlexPool'],
+              ['License', 'Commercial; by managed edge nodes and add-ons; free tier with one client and three listeners', 'Commercial; perpetual, subscription, pay-as-you-go; VE throughput tiers', 'Commercial; editions, perpetual or subscription; free VPX Express (20 Mbps)', 'Commercial; pay-as-you-grow hardware; bandwidth licenses; FlexPool'],
             ],
           },
           {
@@ -1825,7 +1825,7 @@ export const HUB = {
               ['HA and VIPs', 'Active/passive Elchi OS pairs sharing VIPs (ARP or BGP); no active/active', 'N+M, active/active or legacy active/standby Service Engine groups', 'VRRP active/standby; active/active with DNS, ECMP or BGP', 'keepalived VRRP, active-passive or active-active; zone sync', 'Active/standby pairs (CARP); clustering deprecated July 2026'],
               ['Central management', 'The Elchi control plane itself', 'The Avi Controller (three-node cluster)', 'HAProxy Fusion Control Plane (self-hosted)', 'NGINX One Console (SaaS) or NGINX Instance Manager', 'Kemp 360 Central (self-hosted) or LoadMaster 360 (SaaS)'],
               ['Upgrades', 'Listener hot restart to a new Envoy version; pairs upgrade standby first; OS A/B rollback', 'Controller first, then SE groups one SE at a time; dry run', 'Hitless reloads; nodes drained before a version upgrade', 'Graceful reloads; package upgrade per instance', 'Reboot per unit; HA pairs passive first, by hand'],
-              ['License', 'Commercial; by managed edge nodes and add-ons; free tier with one client', 'Subscription in Service Units (data-plane cores); VCF add-on', 'Annual subscription per server, VM or container', 'Subscription; JWT license and usage reporting per instance', 'Perpetual or subscription (pooled, annual, PAYG); feature tiers'],
+              ['License', 'Commercial; by managed edge nodes and add-ons; free tier with one client and three listeners', 'Subscription in Service Units (data-plane cores); VCF add-on', 'Annual subscription per server, VM or container', 'Subscription; JWT license and usage reporting per instance', 'Perpetual or subscription (pooled, annual, PAYG); feature tiers'],
             ],
           },
         ],
@@ -1847,7 +1847,7 @@ export const HUB = {
               ['Several Envoy versions at once', 'Yes, with zero-downtime listener upgrades', 'Via istiod revisions', 'One Envoy minor per release'],
               ['Publish workflow and audit', 'Draft, save, publish; immutable audit trail', 'Your Git/CI process', 'Your Git/CI process'],
               ['WAF, GSLB, API discovery', 'Add-ons in the same control plane', 'Not built in', 'Not built in (WAF via extensions)'],
-              ['License', 'Commercial; free tier with one managed client', 'Open source (Apache 2.0)', 'Open source (Apache 2.0)'],
+              ['License', 'Commercial; free tier with one managed client and three listeners', 'Open source (Apache 2.0)', 'Open source (Apache 2.0)'],
             ],
           },
           {
@@ -1861,7 +1861,7 @@ export const HUB = {
               ['Several Envoy versions at once', 'Yes, with zero-downtime listener upgrades', 'Not Envoy; data planes on the same or an older Kong minor than the control plane', 'One Envoy minor per release', 'One tested Envoy version per release'],
               ['Publish workflow and audit', 'Draft, save, publish; immutable audit trail', 'Applied directly; decK diff before sync; audit logs', 'Your Git/CI process', 'Your Git/CI process'],
               ['WAF, GSLB, API discovery', 'Add-ons in the same control plane', 'WAF-style plugins; Catalog in Konnect; no DNS GSLB documented', 'Not built in (ext_proc and ext auth hooks)', 'Not built in (external auth hook)'],
-              ['License', 'Commercial; free tier with one managed client', 'Apache 2.0 repository; Enterprise subscription; Konnect', 'Open source (Apache 2.0)', 'Open source (Apache 2.0)'],
+              ['License', 'Commercial; free tier with one managed client and three listeners', 'Apache 2.0 repository; Enterprise subscription; Konnect', 'Open source (Apache 2.0)', 'Open source (Apache 2.0)'],
             ],
           },
         ],
@@ -1907,7 +1907,7 @@ export const HUB = {
               ['HA ve VIP’ler', 'VIP paylaşan active/passive Elchi OS çiftleri (ARP veya BGP); active/active yok', '8 cihaza kadar device group; floating traffic group; active-standby veya active-active', 'Active-passive çiftler; 32 appliance’a kadar clustering', '8 cihaza kadar VRRP-A; active-standby veya active-active'],
               ['Merkezi yönetim', 'Elchi control plane’inin kendisi', 'BIG-IQ (1.000 cihaza kadar)', 'NetScaler Console (bulut servisi veya on-prem)', 'A10 Control'],
               ['Yükseltmeler', 'Yeni Envoy sürümüne listener hot restart; çiftlerde önce standby; OS A/B geri dönüş', 'Önce standby, sonra failover; bakım penceresi önerilir', 'Önce secondary; ISSU mevcut bağlantıları korur', 'Kesintiyi önlemek için kademeli aVCS yükseltmesi önerilir'],
-              ['Lisans', 'Ticari; yönetilen edge node sayısı ve eklentilere göre; tek client ile ücretsiz seviye', 'Ticari; kalıcı, abonelik, kullandıkça öde; VE throughput kademeleri', 'Ticari; sürümler, kalıcı veya abonelik; ücretsiz VPX Express (20 Mbps)', 'Ticari; büyüdükçe öde donanım; bant genişliği lisansları; FlexPool'],
+              ['Lisans', 'Ticari; yönetilen edge node sayısı ve eklentilere göre; tek client ve üç listener ile ücretsiz seviye', 'Ticari; kalıcı, abonelik, kullandıkça öde; VE throughput kademeleri', 'Ticari; sürümler, kalıcı veya abonelik; ücretsiz VPX Express (20 Mbps)', 'Ticari; büyüdükçe öde donanım; bant genişliği lisansları; FlexPool'],
             ],
           },
           {
@@ -1923,7 +1923,7 @@ export const HUB = {
               ['HA ve VIP’ler', 'VIP paylaşan active/passive Elchi OS çiftleri (ARP veya BGP); active/active yok', 'N+M, active/active veya eski active/standby Service Engine grupları', 'VRRP active/standby; DNS, ECMP veya BGP ile active/active', 'keepalived VRRP, active-passive veya active-active; zone sync', 'Active/standby çiftler (CARP); clustering Temmuz 2026’da kaldırıldı'],
               ['Merkezi yönetim', 'Elchi control plane’inin kendisi', 'Avi Controller (üç node’lu cluster)', 'HAProxy Fusion Control Plane (self-hosted)', 'NGINX One Console (SaaS) veya NGINX Instance Manager', 'Kemp 360 Central (self-hosted) veya LoadMaster 360 (SaaS)'],
               ['Yükseltmeler', 'Yeni Envoy sürümüne listener hot restart; çiftlerde önce standby; OS A/B geri dönüş', 'Önce Controller, sonra SE grupları tek tek SE; dry run', 'Kesintisiz reload’lar; sürüm yükseltmesinden önce node drain edilir', 'Zarif reload’lar; instance başına paket yükseltmesi', 'Birim başına yeniden başlatma; HA çiftlerinde önce pasif, elle'],
-              ['Lisans', 'Ticari; yönetilen edge node sayısı ve eklentilere göre; tek client ile ücretsiz seviye', 'Service Unit (data plane çekirdeği) aboneliği; VCF eklentisi', 'Sunucu, VM veya container başına yıllık abonelik', 'Abonelik; instance başına JWT lisans ve kullanım raporu', 'Kalıcı veya abonelik (havuzlu, yıllık, PAYG); özellik kademeleri'],
+              ['Lisans', 'Ticari; yönetilen edge node sayısı ve eklentilere göre; tek client ve üç listener ile ücretsiz seviye', 'Service Unit (data plane çekirdeği) aboneliği; VCF eklentisi', 'Sunucu, VM veya container başına yıllık abonelik', 'Abonelik; instance başına JWT lisans ve kullanım raporu', 'Kalıcı veya abonelik (havuzlu, yıllık, PAYG); özellik kademeleri'],
             ],
           },
         ],
@@ -1945,7 +1945,7 @@ export const HUB = {
               ['Aynı anda birden fazla Envoy sürümü', 'Evet, kesintisiz listener yükseltmeleriyle', 'istiod revision’larıyla', 'Sürüm başına tek Envoy minor'],
               ['Yayınlama akışı ve denetim', 'Taslak, kaydet, yayınla; değiştirilemez audit trail', 'Sizin Git/CI süreciniz', 'Sizin Git/CI süreciniz'],
               ['WAF, GSLB, API keşfi', 'Aynı control plane’de eklentiler', 'Yerleşik değil', 'Yerleşik değil (WAF uzantılarla)'],
-              ['Lisans', 'Ticari; bir yönetilen client ile ücretsiz seviye', 'Açık kaynak (Apache 2.0)', 'Açık kaynak (Apache 2.0)'],
+              ['Lisans', 'Ticari; bir yönetilen client ve üç listener ile ücretsiz seviye', 'Açık kaynak (Apache 2.0)', 'Açık kaynak (Apache 2.0)'],
             ],
           },
           {
@@ -1959,7 +1959,7 @@ export const HUB = {
               ['Aynı anda birden fazla Envoy sürümü', 'Evet, kesintisiz listener yükseltmeleriyle', 'Envoy değil; data plane’ler control plane ile aynı ya da daha eski Kong minor’ında', 'Sürüm başına tek Envoy minor', 'Sürüm başına test edilmiş tek Envoy sürümü'],
               ['Yayınlama akışı ve denetim', 'Taslak, kaydet, yayınla; değiştirilemez audit trail', 'Doğrudan uygulanır; sync öncesi decK diff; audit log’lar', 'Sizin Git/CI süreciniz', 'Sizin Git/CI süreciniz'],
               ['WAF, GSLB, API keşfi', 'Aynı control plane’de eklentiler', 'WAF tarzı plugin’ler; Konnect’te Catalog; belgelenmiş DNS GSLB yok', 'Yerleşik değil (ext_proc ve ext auth bağlantıları)', 'Yerleşik değil (harici yetkilendirme bağlantısı)'],
-              ['Lisans', 'Ticari; bir yönetilen client ile ücretsiz seviye', 'Apache 2.0 depo; Enterprise abonelik; Konnect', 'Açık kaynak (Apache 2.0)', 'Açık kaynak (Apache 2.0)'],
+              ['Lisans', 'Ticari; bir yönetilen client ve üç listener ile ücretsiz seviye', 'Apache 2.0 depo; Enterprise abonelik; Konnect', 'Açık kaynak (Apache 2.0)', 'Açık kaynak (Apache 2.0)'],
             ],
           },
         ],

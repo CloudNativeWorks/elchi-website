@@ -78,6 +78,14 @@ spec:
 
 Parsing is **quote/escape-aware**, so a `\"` inside a Subject DN cannot smuggle a comma or semicolon to forge element or field boundaries.
 
+:::info[CORS preflight]
+A browser sends no credential on its CORS preflight, so after elchi-shield 1.6.2 this engine
+lets one through: an `OPTIONS` request with `Origin` and
+`Access-Control-Request-Method`, no body and no method-override header. The WAF, rate
+limit, IP reputation and bot engines still inspect it. Before that it is answered with
+403. The application must not serve data on `OPTIONS`.
+:::
+
 ## Envoy prerequisites
 
 This engine **requires** Envoy configuration beyond the standard `ext_proc` wiring — without it, the XFCC header is either absent or attacker-influencable:

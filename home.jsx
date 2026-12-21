@@ -23,7 +23,7 @@ const STR = {
     heroBtnStart: 'Start free',
     heroFacts: [
       ['Your servers or your cloud', 'Elchi runs where your applications run'],
-      ['Free to start', 'One managed server, no licence needed'],
+      ['Free to start', 'One server, three listeners, no licence'],
       ['Updates without downtime', 'Visitors stay connected while you change things'],
       ['Every change on record', 'Who changed what, and when'],
     ],
@@ -90,7 +90,7 @@ const STR = {
         m: ['part', 'Only what you configure yourself'],
         s: ['yes', 'The core job of a service mesh'] },
       { f: 'Cost',
-        e: ['info', 'Free tier with one managed client; licensed by client count above that'],
+        e: ['info', 'Free tier with one managed client and three listeners; licensed by client count above that'],
         m: ['info', 'Open source; you pay in engineering time'],
         s: ['info', 'Open source; you run and upgrade the mesh'] },
     ],
@@ -161,7 +161,7 @@ const STR = {
     // Final CTA
     ctaH2a: 'Ready to simplify your',
     ctaH2b: 'traffic management?',
-    ctaIntro: 'Book a demo to walk through Elchi with your own setup in mind, or install it yourself: one command, one managed server free, no license.',
+    ctaIntro: 'Book a demo to walk through Elchi with your own setup in mind, or install it yourself: one command, one managed server and three listeners free, no license.',
     ctaBtnDemo: 'Book a demo',
     ctaBadges: ['Ready To Use','Self-Hosted','Multi-Version Proxy','Agent Support'],
   },
@@ -174,7 +174,7 @@ const STR = {
     heroBtnStart: 'Ücretsiz başlayın',
     heroFacts: [
       ['Kendi sunucunuz ya da bulutunuz', 'Elchi, uygulamalarınızın çalıştığı yerde çalışır'],
-      ['Başlaması ücretsiz', 'Tek yönetilen sunucu, lisans gerekmez'],
+      ['Başlaması ücretsiz', 'Tek sunucu, üç listener, lisans gerekmez'],
       ['Kesintisiz güncelleme', 'Siz değişiklik yaparken ziyaretçiler bağlı kalır'],
       ['Her değişiklik kayıtta', 'Kim, neyi, ne zaman değiştirdi'],
     ],
@@ -241,7 +241,7 @@ const STR = {
         m: ['part', 'Yalnızca kendiniz yapılandırdığınız kadar'],
         s: ['yes', 'Service mesh’in asıl işi'] },
       { f: 'Maliyet',
-        e: ['info', 'Tek yönetilen client ile ücretsiz seviye; üzerinde client sayısına göre lisans'],
+        e: ['info', 'Tek yönetilen client ve üç listener ile ücretsiz seviye; üzerinde client sayısına göre lisans'],
         m: ['info', 'Açık kaynak; bedeli mühendislik zamanıyla ödersiniz'],
         s: ['info', 'Açık kaynak; mesh’i siz işletir ve yükseltirsiniz'] },
     ],
@@ -312,7 +312,7 @@ const STR = {
     // Final CTA
     ctaH2a: 'Trafik yönetiminizi',
     ctaH2b: 'basitleştirmeye hazır mısınız?',
-    ctaIntro: 'Elchi’yi kendi kurulumunuz üzerinden konuşmak için demo talep edin ya da kendiniz kurun: tek komut, bir yönetilen sunucu ücretsiz, lisans gerekmez.',
+    ctaIntro: 'Elchi’yi kendi kurulumunuz üzerinden konuşmak için demo talep edin ya da kendiniz kurun: tek komut, bir yönetilen sunucu ve üç listener ücretsiz, lisans gerekmez.',
     ctaBtnDemo: 'Demo talep et',
     ctaBadges: ['Kullanıma Hazır','Kendi Altyapınızda','Çok Sürümlü Proxy','Agent Desteği'],
   },

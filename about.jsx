@@ -58,7 +58,7 @@ function sectionsEn() {
           <a href="/docs/"><b>Documentation</b><span>Installation (Helm, Docker Swarm, bare metal), configuration, operations and the automation API.</span></a>
           <Ext href={LINKS.github}><b>GitHub</b><span>The CloudNativeWorks organization on GitHub.</span></Ext>
         </div>
-        <p style={{ marginTop: 16 }}>Without a license, Elchi runs Elchi Core with one managed client, enough to evaluate the platform end to end. Start with the <a href="/docs/getting-started/quickstart">quickstart</a>.</p>
+        <p style={{ marginTop: 16 }}>Without a license, Elchi runs Elchi Core with one managed client and three listeners, enough to evaluate the platform end to end. Start with the <a href="/docs/getting-started/quickstart">quickstart</a>.</p>
       </>,
     },
     {
@@ -114,7 +114,7 @@ function sectionsTr() {
           <a href="/docs/"><b>Dokümantasyon</b><span>Kurulum (Helm, Docker Swarm, bare metal), yapılandırma, operasyon ve automation API.</span></a>
           <Ext href={LINKS.github}><b>GitHub</b><span>GitHub’daki CloudNativeWorks organizasyonu.</span></Ext>
         </div>
-        <p style={{ marginTop: 16 }}>Lisans olmadan Elchi, Elchi Core’u bir yönetilen client ile çalıştırır; bu, platformu uçtan uca değerlendirmeye yeter. <a href="/docs/getting-started/quickstart">Hızlı başlangıç</a> ile başlayın.</p>
+        <p style={{ marginTop: 16 }}>Lisans olmadan Elchi, Elchi Core’u bir yönetilen client ve üç listener ile çalıştırır; bu, platformu uçtan uca değerlendirmeye yeter. <a href="/docs/getting-started/quickstart">Hızlı başlangıç</a> ile başlayın.</p>
       </>,
     },
     {

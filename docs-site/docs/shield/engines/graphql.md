@@ -25,7 +25,7 @@ This is **not a positive-security gate** — a request that doesn't look like Gr
 | Field | Type | Default | Notes |
 |---|---|---|---|
 | `content_types` | string[] | `application/json`, `application/graphql` | Bodies treated as GraphQL. Also inspects GraphQL-over-GET. |
-| `paths` | string[] | — | Restrict to these paths (empty = any). |
+| `paths` | string[] | — | Restrict to these paths. Empty = any path; after elchi-shield 1.6.2 only a `query` that contains `{` is then taken for GraphQL, so a search box with a `query` field passes. |
 | `max_depth` | int | `0` (off) | Max query nesting depth. |
 | `max_aliases` | int | `0` (off) | Max aliases. |
 | `max_root_fields` | int | `0` (off) | Max root fields (counted through fragments). |
@@ -62,8 +62,8 @@ spec:
               graphql:
                 content_types: ["application/json", "application/graphql"]
                 paths: ["/graphql"]      # optional; restrict to the GraphQL endpoint
-                max_depth: 10            # reject deeply-nested queries
-                max_aliases: 15          # alias-overload (response amplification)
+                max_depth: 15            # reject deeply-nested queries
+                max_aliases: 30          # alias-overload (response amplification)
                 max_root_fields: 20
                 max_total_fields: 500
                 max_operations: 10       # batched-array cap

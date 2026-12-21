@@ -40,7 +40,7 @@ The `bot` engine protects against scanners, scrapers, and crawler impersonators 
 |---|---|---|---|
 | `name` | string | yes | identifier |
 | `file` | string | yes | IP feed path |
-| `format` | string | yes | `cidr_lines` \| `firehol_netset` \| `spamhaus_json` |
+| `format` | string | yes | `cidr_lines` \| `firehol_netset` \| `spamhaus_json`. After elchi-shield 1.6.2 the `.json` file Google and Bing publish loads as `cidr_lines` |
 | `ua_match` | string (regex) | yes | UA pattern claiming this bot (must compile) |
 
 ### `tls_fingerprint` (`BotTLSSpec`)
@@ -136,7 +136,7 @@ Layers run cheapest-decisive-first; **any hard-block layer short-circuits, and s
 
 ## Envoy prerequisites
 
-- **Verified-crawler checks key on the trusted source IP:** run Envoy with `use_remote_address` and set `--xff-trusted-hops` to the exact trusted-proxy count, or an impersonator can spoof its way into a crawler's range. See [Envoy wiring](/shield/envoy-wiring).
+- **Verified-crawler checks key on the trusted source IP:** run Envoy with `use_remote_address`, set the proxy count on the HCM (`xff_num_trusted_hops`) and leave `--xff-trusted-hops` at 0, or an impersonator can spoof its way into a crawler's range. See [Envoy wiring](/shield/envoy-wiring).
 - **The JA3/JA4 layer depends entirely on Envoy.** Envoy must compute the TLS fingerprint and forward it in the configured request header (`x-shield-ja4` / `x-shield-ja3` by default) — **and strip any client-supplied copy of those headers**. If Envoy doesn't set the header, all JA-based layers silently no-op; if it doesn't strip client copies, a client can clear or forge the value to dodge `deny_ja4` / `score_ja4`.
 
 ## Verify

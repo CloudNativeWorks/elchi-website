@@ -144,7 +144,7 @@ The guard records *insufficient evidence* and never reverts when all traffic com
 :::warning[The client address must come from the connection]
 Shield counts clients, applies rate limits and IP rules by the client address. With **Use Remote Address** off on the HTTP connection manager (the Envoy default), Envoy takes that address from the request's own `X-Forwarded-For`. A client can then pick any address it likes: it escapes the rate limit, matches or dodges IP rules, and makes a few machines look like many clients to the guard.
 
-The HCM editor warns about this on a listener with API Security on. For clients that connect directly, turn **Use Remote Address** on. Behind a load balancer, turn it on and set **XFF Num Trusted Hops**, plus Shield's trusted hops, to the number of proxies in front.
+The HCM editor warns about this on a listener with API Security on. For clients that connect directly, turn **Use Remote Address** on. Behind a load balancer, turn it on and set **XFF Num Trusted Hops** to the number of proxies in front, and leave Shield's own `--xff-trusted-hops` at 0: set in both places, every client looks like the load balancer.
 :::
 
 A rollback is never watched, so the guard cannot start a chain of reverts.

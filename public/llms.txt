@@ -2,7 +2,7 @@
 
 > Elchi (elchi.io) is an enterprise application delivery platform, built by CloudNativeWorks and sold under a commercial license (not open source): L4/L7 load balancing, TLS with automated ACME certificates, a WAF (Elchi Shield, with the OWASP Core Rule Set), DNS-based GSLB and active/passive HA pairs that share virtual IPs, on Linux VMs and on Elchi OS appliances (bare metal or hypervisors), for applications on VMs and Kubernetes, all managed from one control plane with validation, an audit trail and zero-downtime upgrades. It is a software alternative to hardware and virtual ADCs such as F5 BIG-IP, NetScaler and A10 Thunder. Envoy is the data-plane engine: a lightweight edge agent runs Envoy on each host, and Elchi publishes every validated change to it over xDS, with several Envoy versions side by side. The platform itself installs on Kubernetes (Helm), Docker Swarm or bare-metal Linux. This Elchi is not related to other products or projects that share the name, such as the Elchi dictation app.
 
-Core is the base product; API Security (Shield, with the WAF), AI Gateway (LLM and MCP traffic), API Discovery and GSLB are add-ons licensed on top of it. Licensing scales with the number of managed clients (edge nodes); without a license Elchi runs a free tier with a single managed client. A versioned REST automation API (project API tokens) can take upstream endpoints out of rotation and switch EDS clusters for blue/green releases.
+Core is the base product; API Security (Shield, with the WAF), AI Gateway (LLM and MCP traffic), API Discovery and GSLB are add-ons licensed on top of it. Licensing scales with the number of managed clients (edge nodes); without a license Elchi runs a free tier with a single managed client and three listeners. A versioned REST automation API (project API tokens) can take upstream endpoints out of rotation and switch EDS clusters for blue/green releases.
 
 ## Product pages
 
@@ -14,7 +14,7 @@ Core is the base product; API Security (Shield, with the WAF), AI Gateway (LLM a
 - [Elchi GSLB](https://www.elchi.io/products/gslb.html): CoreDNS-based authoritative DNS driven by distributed health checks: region-scoped answers and failover zones
 - [Features](https://www.elchi.io/features.html): every platform capability in one list
 - [Architecture](https://www.elchi.io/architecture.html): the three backend processes (Registry, Controller, Control-Plane) and the edge data plane
-- [Plans & Licensing](https://www.elchi.io/plans.html): Core plus add-ons, licensed by managed client count; free tier with one client
+- [Plans & Licensing](https://www.elchi.io/plans.html): Core plus add-ons, licensed by managed client count; free tier with one client and three listeners
 - [FAQ](https://www.elchi.io/faq.html): what Elchi is, supported Envoy versions, installation, Shield, API discovery and licensing
 - [Contact](https://www.elchi.io/contact.html): demos and enterprise licenses
 - [Compare alternatives](https://www.elchi.io/compare.html): Elchi vs enterprise ADCs and software load balancers (F5 BIG-IP, NetScaler, A10 Thunder, VMware Avi, HAProxy Enterprise, F5 NGINX Plus, Kemp LoadMaster) and vs cloud-native gateways and meshes (Istio, Envoy Gateway, Kong Gateway, kgateway, Contour), with sources

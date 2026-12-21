@@ -77,6 +77,14 @@ spec:
 
 `http_signature` and `hmac_sign` share a sharded, TTL-bounded **two-generation** replay cache: each shard keeps a current and a previous nonce map, rotating (rather than wiping) when the current fills at 16384 nonces/shard, with previous-generation hits promoted back. Evicting a victim's nonce requires flooding two full generations of same-shard nonces within the TTL. Memory is bounded to about 2× the shard cap.
 
+:::info[CORS preflight]
+A browser sends no credential on its CORS preflight, so after elchi-shield 1.6.2 this engine
+lets one through: an `OPTIONS` request with `Origin` and
+`Access-Control-Request-Method`, no body and no method-override header. The WAF, rate
+limit, IP reputation and bot engines still inspect it. Before that it is answered with
+403. The application must not serve data on `OPTIONS`.
+:::
+
 ## Envoy prerequisites
 
 Nothing beyond the standard `ext_proc` filter wiring. See [Envoy wiring](/shield/envoy-wiring). (When `content-digest` is covered, the request body is buffered and inspected under the policy's body limits — see [body inspection](/shield/policies/body-inspection).)

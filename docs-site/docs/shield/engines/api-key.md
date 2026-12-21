@@ -95,6 +95,14 @@ printf '%s' 'my-api-key' | shasum -a 256
 
 Scope-binding paths are normalized exactly like the router — percent-decoded, dot-segments and duplicate slashes collapsed — so `//v1/admin`, `/v1/%61dmin`, and `/v1/./admin` can't dodge a scope requirement.
 
+:::info[CORS preflight]
+A browser sends no credential on its CORS preflight, so after elchi-shield 1.6.2 this engine
+lets one through: an `OPTIONS` request with `Origin` and
+`Access-Control-Request-Method`, no body and no method-override header. The WAF, rate
+limit, IP reputation and bot engines still inspect it. Before that it is answered with
+403. The application must not serve data on `OPTIONS`.
+:::
+
 ## Envoy prerequisites
 
 Nothing beyond the standard `ext_proc` filter wiring. See [Envoy wiring](/shield/envoy-wiring).

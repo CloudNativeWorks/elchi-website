@@ -177,9 +177,9 @@ The cases below start being blocked at the level named (CRS 4.25.0, default thre
 | **PL1** | GraphQL queries and mutations | 932235, 942290, 942190, 932370 |
 | | Unix / Windows / relative file paths in JSON; shell or code snippets; Markdown code fences | 930110, 930120, 932xxx, 933xxx, 934100, 941390 |
 | | Prose that looks like commands or SQL (“It is time to make a change”, “Offices: Seattle; San Jose”, “Timestamp (UTC)”) | 932235, 932380, 942151, 942270, 942360 |
-| | HTML from editors with images or full email templates; data-URL images | 941100, 941160, 941180, 941260, 934170 |
+| | HTML from editors with images or full email templates; data-URL images (up to elchi-shield 1.6.2) | 941100, 941160, 941180, 941260, 934170 |
 | | A body without `Content-Type`; a GET with a body | 920340, 920640, 920170 |
-| | Malformed bodies: JSON with a BOM or trailing comma, NDJSON as `application/jsonl`, XML in ISO-8859-1, an unquoted multipart filename — refused without scoring | 200002, 200003 |
+| | Malformed bodies: JSON with a trailing comma, an unquoted multipart filename — refused without scoring | 200002, 200003 |
 | | `localhost` / IP / Kubernetes service URLs; Java stack traces; `session_id` in a query | 931100, 934110, 934190, 944100, 943120 |
 | | Policy defaults: TRACE / PROPFIND, `text/plain`, `octet-stream`, grpc, protobuf bodies, `.log` / `.pem` paths or a path ending in a domain, `Content-Encoding` / `Content-Range` | 911100, 920420, 920440, 920450 — adjustable in [CRS policy settings](#crs-policy-settings) |
 | | Responses: directory listings, shell scripts, form errors such as “must be a valid email address”, docs mentioning SQL drivers or exceptions | 950xxx–956xxx |
@@ -194,23 +194,36 @@ Versions differ — for example PATCH with `application/merge-patch+json` passes
 
 **Where the measurement comes from.** The archive measures every CRS release when it publishes it, with the newest shield, and publishes the report next to the bundle (`crs_impact_<version>.json`, covered by the release's signed checksums). The control plane fetches it, checks its sha256 against the archive index, caches it and serves it to WAF Studio; a new CRS release is therefore measured without a UI update. When a newer shield measures something else, the archive re-publishes the report and the control plane picks it up within its CRS refresh interval (15 minutes by default, for the CRS versions your edges' shield can run). An install that cannot reach the archive shows the report only for versions it fetched while it could. A version with no report yet shows *Not measured for CRS … yet* — another version's list is never shown.
 
+## What the rules read of a body
+
+After elchi-shield 1.6.2, shield prepares the request body for the rules. Your application always receives the original bytes.
+
+| Body | What the rules read |
+|---|---|
+| JSON | Everything, except: a long list of only numbers, booleans or nulls is shown by its first value, and a long binary file in base64 (or a `data:` URL of an image, sound, film, PDF, office document or zip) by its start. Base64 of a text, HTML and SVG are read whole |
+| XML | Everything, in the character set the document names. An unknown character set is refused |
+| Form and multipart | Fields and file names, not the content of files |
+| Any other type the policy accepts | JSON in it as JSON (`ARGS:json.…`), other text as `ARGS:json.text`. Binary content (images, archives, gRPC) is not read |
+
+Shield does not scan files for malware; keep that step in your application or behind it.
+
 ## CRS policy settings
 
 The CRS judges some legitimate traffic as abnormal out of the box — its defaults describe a classic web site, not an API. Measured on shield's CRS (4.25, paranoia level 1, threshold 5), each of these is blocked by a single rule scoring +5:
 
 | Blocked request | Rule | Fix |
 |---|---|---|
-| PATCH with `application/merge-patch+json` or `application/json-patch+json`; bodies in `text/plain`, `application/octet-stream`, yaml, csv, ndjson, graphql, protobuf | 920420 | add the type to `allowed_request_content_type` |
-| `GET /domains/example.com`, `/files/app.log`, `/certs/server.pem` | 920440 | leave `.com` / `.log` / `.pem` out of `restricted_extensions` |
-| a request with `Expect: 100-continue`, `Content-Encoding`, `Content-Range` or `X-HTTP-Method-Override` | 920450 | leave the header out of `restricted_headers_basic` |
+| bodies in `text/plain`, csv, ndjson, jsonl, yaml, `application/graphql` or `application/csp-report` (up to elchi-shield 1.6.2); `application/octet-stream`, images, gRPC, protobuf | 920420 | add the type to `allowed_request_content_type`; WAF Studio has a button for files, gRPC and MessagePack |
+| `GET /domains/example.com` (up to elchi-shield 1.6.2), `/files/app.log`, `/certs/server.pem` | 920440 | leave `.com` / `.log` / `.pem` out of `restricted_extensions` |
+| a request with `Expect: 100-continue`, `Content-Encoding` (up to elchi-shield 1.6.2), `Content-Range` or `X-HTTP-Method-Override` | 920450 | leave the header out of `restricted_headers_basic` |
 
 `crs_settings` sets these CRS variables. A key left out keeps the default; a list **replaces** the default list, it does not add to it. The WAF Studio shows every default in full next to its field.
 
 | Key | Type | Rule (PL) | Default |
 |---|---|---|---|
 | `allowed_methods` | list | 911100 (1) | `GET HEAD POST OPTIONS PUT PATCH DELETE` |
-| `allowed_request_content_type` | list | 920420 (1) | `application/x-www-form-urlencoded` `multipart/form-data` `text/xml` `application/xml` `application/soap+xml` `application/json` |
-| `allowed_request_content_type_charset` | list | 920480 (1) | `utf-8` `iso-8859-1` `iso-8859-15` `windows-1252` |
+| `allowed_request_content_type` | list | 920420 (1) | `application/x-www-form-urlencoded` `multipart/form-data` `text/xml` `application/xml` `application/soap+xml` `application/json`, and after elchi-shield 1.6.2 every `application/*+json`, `text/plain`, `text/csv`, NDJSON (also as `application/jsonl`), YAML, `application/csp-report` and `application/graphql`. A list of your own is exact |
+| `allowed_request_content_type_charset` | list | 920480 (1) | `utf-8` `iso-8859-1` `iso-8859-15` `windows-1252`, and after elchi-shield 1.6.2 `iso-8859-9` and `windows-1254` |
 | `restricted_extensions` | list | 920440 (1) | 97 extensions: `.bak`, `.config`, `.com`, `.db`, `.ini`, `.key`, `.log`, `.pem`, `.sql`, … |
 | `restricted_headers_basic` | list | 920450 (1) | `content-encoding` `proxy` `lock-token` `content-range` `if` `x-http-method-override` `x-http-method` `x-method-override` `x-middleware-subrequest` `expect` |
 | `restricted_headers_extended` | list | 920451 (2) | `accept-charset` |
@@ -220,6 +233,11 @@ The CRS judges some legitimate traffic as abnormal out of the box — its defaul
 | `combined_file_sizes` | number | 920410 (1) | off — the uploaded files together |
 | `allow_method_override_parameter` | true/false | 920650 (2) | `false` — a `_method` argument different from the method is flagged |
 | `crs_validate_utf8_encoding` | true/false | 920250 (1) | depends on the CRS version: off in 4.25, on in 4.30 |
+
+After elchi-shield 1.6.2 a text body is read by its own structure: JSON in it as
+JSON, several documents (NDJSON) as `ARGS:json.0.<path>`, and any other text (CSV,
+YAML, a note) as one value, `ARGS:json.text`. Use those names in a rule exception.
+With an `allowed_request_content_type` list of your own nothing changes.
 
 ```yaml
 coraza:
@@ -242,7 +260,7 @@ coraza:
 
 ## Rule exceptions
 
-The narrow fix for a false positive: the rule keeps running, but skips a field — or, on some paths, the request. In the WAF Studio's **Rule exceptions** card (or from a security event: **Add exception…**):
+The narrow fix for a false positive: the rule keeps running, but skips a field — or, on some paths, the request. In the WAF Studio's **Rule exceptions** card (or from a security event: **Allow requests like this…**):
 
 ```yaml
 engines:
@@ -257,8 +275,8 @@ engines:
         paths: ["/api/import/"]                    # the whole rule, on these paths only
 ```
 
-- **Targets**: `COLLECTION`, `COLLECTION:key` or `COLLECTION:/regex/` — `ARGS`, `ARGS_GET`, `ARGS_POST`, the `*_NAMES` collections, `REQUEST_HEADERS`, `REQUEST_COOKIES`, `FILES`, `REQUEST_FILENAME`, `REQUEST_BASENAME`, `REQUEST_URI`, `REQUEST_BODY`, `XML`. JSON body fields are `ARGS:json.<path>` (arrays as `json.items.0.name`). Keys compare case-insensitively.
-- **Paths**: `paths` match by prefix (a plain prefix, like a route's `path_prefix`), `exact_paths` exactly — the path without the query string, with `..` segments resolved first. Without paths the exception applies to every request of the policy; without targets (paths only) the rules are removed on those paths.
+- **Targets**: `COLLECTION`, `COLLECTION:key` or `COLLECTION:/regex/` — `ARGS`, `ARGS_GET`, `ARGS_POST`, the `*_NAMES` collections, `REQUEST_HEADERS`, `REQUEST_COOKIES`, `FILES`, `REQUEST_FILENAME`, `REQUEST_BASENAME`, `REQUEST_URI`, `REQUEST_BODY`, `XML`. JSON body fields are `ARGS:json.<path>` (arrays as `json.items.0.name`; every entry: `ARGS:/^json\.items\.[0-9]+\.name$/`). The CRS rules read `ARGS`, for the query and the body alike: `ARGS_GET` or `ARGS_POST` has no effect on them (only 921151 and 921160 read `ARGS_GET`), and WAF Studio warns about it. Keys compare case-insensitively.
+- **Paths**: `paths` match by prefix (a plain prefix, like a route's `path_prefix`), `exact_paths` exactly — the path without the query string, with `..` segments resolved first (up to elchi-shield 1.6.2 an exact `/`, the home page, never matches). Without paths the exception applies to every request of the policy; without targets (paths only) the rules are removed on those paths.
 - Shield writes each exception **before the CRS rules**, so it also reaches the rules that read headers and cookies (phase 1), which a rule in `directives` (written after the CRS) cannot.
 - Refused at save and on the edge: an unknown collection, a key with characters outside letters, digits and `_ . - [ ] @ $` (use a regex), a regex with a comma, quote, whitespace or an upper-case letter (keys are compared lower-cased — write `[^0-9]` for `\D`; RE2 syntax, no look-around), a rule that does not run (not selected, or disabled: "has no effect"), rule 900000 and ids 4900000–4900999 (shield's own).
 - Needs elchi-shield 1.3 or newer on every edge; WAF Studio names older edges and blocks Apply.
@@ -278,7 +296,7 @@ The rule library of the WAF Studio shows, on every CRS rule, how it behaved in r
 ## Envoy prerequisites
 
 - Coraza is a body-phase engine: a policy that runs it has its request **and** response bodies inspected, whatever `inspect_request_body` and `inspect_response_body` say. Set `max_request_body_bytes` and `max_response_body_bytes` to the sizes you want inspected. See the general [ext_proc wiring](/shield/envoy-wiring) for body-mode configuration.
-- IP-keyed CRS rules rely on the trusted source IP: run Envoy with `use_remote_address` and set `--xff-trusted-hops` to the exact number of proxies in front of Envoy.
+- IP-keyed CRS rules rely on the trusted source IP: run Envoy with `use_remote_address`, set the proxy count on the HCM (`xff_num_trusted_hops`) and leave `--xff-trusted-hops` at 0.
 
 ## Verify
 

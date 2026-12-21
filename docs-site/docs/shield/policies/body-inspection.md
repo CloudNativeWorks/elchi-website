@@ -108,11 +108,28 @@ Shield never inspects a partial body and pretends the result is meaningful — a
 truncated inspection would let an attacker push the payload past the cap and
 smuggle anything in the tail.
 
+**Responses, after elchi-shield 1.6.2.** A response is held only when something of
+the policy reads its type; the WAF reads plain text, HTML and XML, so JSON,
+images and downloads pass as they come. For a response longer than the cap, or
+than Envoy can hold (1 MiB unless the listener sets
+`per_connection_buffer_limit_bytes`):
+
+| The policy has | Plain text, HTML, XML | JSON, scripts | Images, PDF, archives |
+|---|---|---|---|
+| the WAF only | the beginning is read, the rest passes | passes | passes |
+| DLP on responses, or `detect_sensitive_data` / `require_json` with `inspect_response_body: true` | blocked | blocked | passes (`require_json` accepts JSON only) |
+
+Up to 1.6.2 every response over the cap is blocked under a policy with the WAF or
+DLP, downloads included, and one over Envoy's limit ends in a 500 or never
+arrives. Raise `max_response_body_bytes`, or give the download path a route
+without the WAF.
+
 ### Content decoding: compressed bodies are decoded or blocked
 
 Inspectors must see the real payload, never compressed bytes. The structural
 decode stage decompresses `gzip` and `deflate` bodies (decompression-bomb
-bounded) before any inspector runs. An encoding Shield cannot decode — `br`, or
+bounded) before any inspector runs, and after elchi-shield 1.6.2 also `br` and
+`zstd` **responses**. An encoding Shield cannot decode — a `br` or `zstd` request, or
 stacked/multiple encodings — **blocks fail-closed**, whether the layers arrive
 comma-joined in one `Content-Encoding` header or split across several. A
 Content-Encoded body is never inspected as if it were plaintext.
@@ -150,7 +167,7 @@ engines run at header time and never trigger buffering by themselves.
 | [GraphQL guard](/shield/engines/graphql) | request | [JWKS](/shield/engines/jwks) |
 | [OpenAPI validation](/shield/engines/openapi-validation) (with `validate_request_body: true`) | request | [API key](/shield/engines/api-key) |
 | [DLP](/shield/policies/dlp) (`checks.body.dlp`) | per its `direction` (default response) | [HMAC signing](/shield/engines/hmac-signing)¹ |
-| `checks.body.require_json`, `detect_sensitive_data` | request | [HTTP signatures](/shield/engines/http-signature)² |
+| `checks.body.require_json`, `detect_sensitive_data` | request (response only with `inspect_response_body: true`) | [HTTP signatures](/shield/engines/http-signature)² |
 | | | [mTLS/XFCC](/shield/engines/mtls-xfcc) |
 | | | [IP reputation](/shield/engines/ip-reputation) |
 | | | [Rate limit](/shield/engines/rate-limit) |
@@ -169,7 +186,9 @@ phase — pair it with request-body inspection.
 `require_json` or `detect_sensitive_data` is configured with **neither** inspect
 flag set, it defaults to the **request** body — so no body check can silently
 no-op. Set `inspect_*_body` explicitly only to pick a different direction for
-those direction-agnostic checks (and raise the size cap if needed). Body-phase
+those direction-agnostic checks (and raise the size cap if needed). Up to
+elchi-shield 1.6.2 they also refuse responses wherever the WAF or DLP reads them,
+the application's HTML error pages included. Body-phase
 **engines**, by contrast, still require you to set the matching `inspect_*_body`
 flag yourself. See [Checks](/shield/policies/checks).
 :::
