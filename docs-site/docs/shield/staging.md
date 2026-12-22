@@ -149,7 +149,7 @@ The HCM editor warns about this on a listener with API Security on. For clients 
 
 A rollback is never watched, so the guard cannot start a chain of reverts.
 
-If Shield restarts inside the window, the previous set is gone. The guard then records *interrupted*.
+If Shield restarts or is updated inside the window, the previous set is gone. The guard then records *interrupted*.
 
 The guard's decisions wait on the edge until ClickHouse takes them, so an outage delays them but does not lose them.
 
