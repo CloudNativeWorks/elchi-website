@@ -117,7 +117,7 @@ The platform will not boot or stay healthy without these.
 ### Internal (standalone install pulls these in locally)
 
 - **ClickHouse** (native TCP 9000) — Controller reads shield audit events and traffic inventory; elchi-collector writes Envoy access logs. Local on standalone; a cross-node flow in clusters. Endpoints return 503 if `CLICKHOUSE_URI` is unset.
-- **GSLB nodes** (HTTP 8053) — Controller pushes DNS record changes and queries health/records on the GSLB node instances (`X-Elchi-Secret` header). Only when GSLB is enabled. The installer opens it between the cluster's nodes. For a GSLB node outside the cluster, allow it on that node from every controller's address; the node itself needs only the front door (`:443`) for its polls. Without `8053` it still gets every change, at its next poll.
+- **GSLB nodes** (HTTP 8053) — Controller pushes DNS record changes and queries health/records on the GSLB node instances (signed with the zone secret). Only when GSLB is enabled. The installer opens it between the cluster's nodes. For a GSLB node outside the cluster, allow it on that node from every controller's address; the node itself needs only the front door (`:443`) for its polls. Without `8053` it still gets every change, at its next poll.
 
 ### Feature-gated
 

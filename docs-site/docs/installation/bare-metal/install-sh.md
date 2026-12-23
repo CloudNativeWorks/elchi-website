@@ -121,7 +121,7 @@ The collector + ClickHouse feature is **default ON** (mirroring the Helm chart's
 | `--gslb-sync-interval=<dur>` | Backend snapshot poll interval. | 1m |
 | `--gslb-timeout=<dur>` | Snapshot HTTP timeout. | 4s |
 | `--gslb-static-records=<csv>` | Inline static A/AAAA/CNAME records. | — |
-| `--gslb-secret=<value>` | Override the auto-generated `X-Elchi-Secret` shared secret. | auto |
+| `--gslb-secret=<value>` | Override the auto-generated secret the nodes and the controller share. | auto |
 | `--gslb-forwarders=<csv>` | Recursive resolvers for non-zone queries. | 8.8.8.8,8.8.4.4 |
 
 ## Backend behavior & JWT
@@ -130,6 +130,7 @@ The collector + ClickHouse feature is **default ON** (mirroring the Helm chart's
 |---|---|---|
 | `--internal-communication=true\|false` | Accepted for older command lines, no longer used: the backends always call each other through the node's internal Envoy listener. | — |
 | `--cors-origins=<csv>` | Backend CORS allow-list. | * |
+| `--outbound-loopback-ports=<csv>` | Ports of the controller's own host it may connect to for an address from the settings. See [Outbound connections](/administration/configuration-reference#outbound-connections). | — |
 | `--jwt-access-duration=<dur>` | Access token lifetime. | 1h |
 | `--jwt-refresh-duration=<dur>` | Refresh token lifetime. | 5h |
 | `--enable-demo` | Backend demo mode (read-only sample data). | — |

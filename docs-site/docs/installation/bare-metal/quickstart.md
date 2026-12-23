@@ -45,10 +45,10 @@ The installer ships and boots the CoreDNS daemon (TCP/UDP `:53`, webhook `:8053`
 1. Open the UI → **Settings → GSLB**.
 2. Toggle **Enable GSLB**.
 3. Set **DNS Zone** (the same value you passed as `--gslb-zone`; warning: zone cannot be changed later without a re-install).
-4. Paste the **DNS Secret**. Grab it on M1 with `sudo elchi-stack show-secret gslb` — this is the `X-Elchi-Secret` the plugin uses to authenticate its `/dns/snapshot` poll to the backend, and the values MUST match.
+4. Paste the **DNS Secret**. Grab it on M1 with `sudo elchi-stack show-secret gslb` — the plugin signs its `/dns/snapshot` poll to the backend with it, and the values MUST match.
 5. Click **Update Configuration**. Within one `--gslb-sync-interval` (default 1 min) every node's CoreDNS plugin pulls the fresh snapshot and starts answering queries.
 
-Verify after activation: `dig @<node-ip> <zone> SOA +short` on any node should return the SOA record. If it doesn't, `journalctl -u elchi-coredns -n 50` will say why (auth failure / snapshot poll error). Note that `8053` is the plugin's **webhook** listener (bound on `0.0.0.0:8053`, `X-Elchi-Secret`-authenticated) that the backend pushes record-change notifications to — it is not a health endpoint.
+Verify after activation: `dig @<node-ip> <zone> SOA +short` on any node should return the SOA record. If it doesn't, `journalctl -u elchi-coredns -n 50` will say why (auth failure / snapshot poll error). Note that `8053` is the plugin's **webhook** listener (bound on `0.0.0.0:8053`, authenticated with the zone secret) that the backend pushes record-change notifications to — it is not a health endpoint.
 :::
 
 :::info[Variants & replicas]

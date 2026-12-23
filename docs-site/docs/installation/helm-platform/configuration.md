@@ -33,6 +33,7 @@ The chart does not create or select a Kubernetes namespace — choose one at ins
 | `global.elchiBackend.controllerDefaultReplicas` | Replica count for controller services. Production: 3 or more. | `1` |
 | `envoy.replicas` / `elchi.replicas` / `elchi-collector.replicaCount` | Replica counts of the gateway Envoy, the UI and the collector. Production: 2 or more. | `1` |
 | `global.cors.allowedOrigins` | CORS allowed origins. Comma-separated, or `*` for all. | `"*"` |
+| `global.outboundLoopbackPorts` | Ports of the controller's own host (its pod) it may connect to for an address from the settings. See [Outbound connections](/administration/configuration-reference#outbound-connections). | `""` |
 
 ## Choosing mainAddress
 

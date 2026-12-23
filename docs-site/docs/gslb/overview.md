@@ -25,7 +25,7 @@ GSLB has three moving parts:
   UI / REST ───────────────► Controller ◄───────── health checker
                              (MongoDB)                 │
                                  │ GET /dns/snapshot?zone=…            
-                                 │ (X-Elchi-Secret)                   
+                                 │ (signed with the zone secret)      
                                  ▼                                    
                            elchi-coredns  ──► DNS answers (:53) ──► clients
                           (per edge node)
@@ -42,7 +42,7 @@ elchi-coredns consumes two endpoints on the Controller:
 | `GET /dns/snapshot?zone=<zone>&node_ip=<ip>` | Full set of records for a zone. |
 | `GET /dns/changes?zone=<zone>&since=<version_hash>&node_ip=<ip>` | Incremental poll — returns `304 Not Modified` when nothing changed, otherwise the full snapshot. |
 
-Both are authenticated by a **shared secret**, not a JWT. The plugin sends it in the `X-Elchi-Secret` header, and the Controller validates it against the zone's configured `dns_secret`. This is the same secret you set under **Settings → GSLB** (or `--gslb-secret` at install time). Every response carries a `version_hash` (a SHA-256 of the sorted records) that the plugin echoes back as `since=` so polls are cheap when nothing has changed.
+Both are authenticated by a **shared secret**, not a JWT. The plugin and the Controller sign their requests and answers with it, so it is not sent; the Controller checks the signature against the zone's configured `dns_secret` (see [Authentication](/gslb/nodes-coredns#authentication)). This is the same secret you set under **Settings → GSLB** (or `--gslb-secret` at install time). Every response carries a `version_hash` (a SHA-256 of the sorted records) that the plugin echoes back as `since=` so polls are cheap when nothing has changed.
 
 See [Nodes & CoreDNS](/gslb/nodes-coredns) for the full API and node lifecycle.
 

@@ -35,6 +35,37 @@ Change a value through the installer's flag or the chart value where one exists,
 | `ELCHI_NAMESPACE` | The Kubernetes namespace, used to name the controllers' services on Kubernetes. | none | Docker, standalone: `elchi-stack`. Helm: the release namespace. |
 | `ELCHI_CORS_ALLOWED_ORIGINS` | Origins allowed to call the API from a browser. | `*` | Docker, standalone: `*`. Helm: `global.cors.allowedOrigins` (`*`). |
 
+## Outbound connections {#outbound-connections}
+
+The controller connects to addresses people enter: an OpenStack auth URL, an LDAP or syslog server, an LLM provider, a GSLB node, a probed service. It resolves the name and refuses the connection when the address is its own host (loopback), link-local, a cloud metadata service, unspecified or multicast. Private networks are allowed.
+
+| Key | What it does | Default | Installers |
+|---|---|---|---|
+| `ELCHI_OUTBOUND_LOOPBACK_PORTS` | Ports on the controller's own host it may connect to all the same, comma separated (`8389,5000`). Needed only when such a service runs beside the controller on another than its standard port: LDAP (`389`, `636`, `3268`, `3269`), syslog (`514`, `601`, `1514`, `5140`, `5514`, `6514`) and a GSLB node (`8053`) work without it. A refused connection names this key. | none | Docker, standalone: `--outbound-loopback-ports`. Helm: `global.outboundLoopbackPorts`. |
+| `ELCHI_TRUSTED_PROXIES` | The other direction: whose `X-Forwarded-For` is taken for a client's address, in the audit log and for the sign-in delays. `auto` is the front Envoy of the installation. With a load balancer before it, add its address (`auto,203.0.113.7`), or every client has the load balancer's address. `none` trusts nobody. | `auto` | Docker, standalone: `--trusted-proxies`; the nodes' own addresses are added. Helm: `global.trustedProxies`. |
+| `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` | Environment variables of the controller process: its HTTP requests to these addresses go through that proxy. LDAP, syslog and health probes do not. | none | Not set by an installer. |
+
+With a proxy, the controller first resolves the name itself and refuses the addresses above; a name it cannot resolve is refused too. An allowed service on its own host is asked directly, never through the proxy. The proxy then resolves the name again, and may get another answer. **Make the proxy refuse** loopback, link-local (`169.254.0.0/16`, `fe80::/10`) and your cloud's metadata addresses as destinations, after it resolved the name.
+
+## Who may connect
+
+| Key | What it does | Default | Installers |
+|---|---|---|---|
+| `ELCHI_SERVICE_AUTH`, `ELCHI_AGENT_AUTH`, `ELCHI_XDS_AUTH` | Whether a service, an edge agent or an Envoy that does not prove who it is gets in: `observe`, `warn` or `enforce`. See [Component Identity](./component-identity.md). | `observe` | Docker, standalone: `--service-auth`, `--agent-auth`, `--proxy-auth`. Helm: `global.auth.*`. |
+| `ELCHI_JWT_SECRET_PREVIOUS` | The secret before a rotation, for the services' calls alone, while they are restarted one after another. Remove it afterwards. | none | Docker, standalone: set by the rotation. |
+| `CONTROLLER_GRPC_LISTEN` | The addresses the agents' gRPC server listens on (`<IP>:<port>`, comma separated). It has no TLS of its own; the front Envoy has. | every interface | Docker, standalone: narrowed with `--no-direct-agents`. |
+
+## Stored secrets {#stored-secrets}
+
+Secrets Elchi has to read back (cloud, LDAP, DNS and syslog credentials, two-factor secrets, registration and discovery tokens) are sealed in MongoDB with `ELCHI_JWT_SECRET`. Sessions are stored as digests. Sealing starts by itself 10 minutes after the last controller of an older version is gone.
+
+| When | Run on a node, with the backend's config file |
+|---|---|
+| You change `ELCHI_JWT_SECRET` | `elchi-backend elchi-reencrypt`, before you restart with the new secret. Without it the sealed values are lost. |
+| You go back to an older version, once values are sealed | `elchi-backend elchi-unseal`, then start the older version within its hold time. Everybody signs in once more. |
+| An Owner lost the second factor and the backup codes | `elchi-backend elchi-account --username <name> --remove-otp` |
+| An account is held off after wrong passwords | `elchi-backend elchi-account --username <name>`, or wait: there is no permanent lock. |
+
 ## Ports, identities and the registry
 
 | Key | What it does | Default | Installers |

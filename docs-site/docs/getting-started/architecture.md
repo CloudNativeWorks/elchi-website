@@ -100,8 +100,8 @@ The table below is the exhaustive reference for the same connections. Ports are 
 | OTLP gRPC/HTTP | `4317` / `4318` | Envoy stats-sink, elchi-shield → OTel Collector | internal | Metrics push |
 | HTTP | `8428` | OTel Collector → VictoriaMetrics | internal | Metrics remote-write |
 | HTTP | `8428` | Controller → VictoriaMetrics | internal (`VICTORIAMETRICS_URL`) | Read only: the AI assistant's [fault triage](../administration/ai-assistant.md#fault-triage-why-did-5xx-rise) reads the proxies' Envoy stats (a service's errors per minute) |
-| HTTP | `8053` | Controller → GSLB nodes (CoreDNS) | `X-Elchi-Secret` | Notify-on-change (push) |
-| HTTPS | `8099` (`/dns/snapshot`) | GSLB node (CoreDNS) → Controller | `X-Elchi-Secret` header (not JWT) | Zone DNS record snapshot (poll) |
+| HTTP | `8053` | Controller → GSLB nodes (CoreDNS) | Signed with the zone secret | Notify-on-change (push) |
+| HTTPS | `8099` (`/dns/snapshot`) | GSLB node (CoreDNS) → Controller | Signed with the zone secret (not JWT) | Zone DNS record snapshot (poll) |
 | DNS UDP/TCP | `53` | Resolvers/clients → GSLB nodes (CoreDNS) | none (public authoritative) | GSLB DNS answers |
 | HTTPS | `8099` (`/api/discovery`) | Discovery agent → Controller | Per-project **discovery token** | K8s cluster + endpoint sync |
 
@@ -178,7 +178,7 @@ In parallel, Envoy consults Shield over the ext_proc socket **before** the route
 
 ```mermaid
 flowchart LR
-  CD[CoreDNS node] -->|poll GET /dns/snapshot<br/>X-Elchi-Secret| C[Controller]
+  CD[CoreDNS node] -->|poll GET /dns/snapshot<br/>signed| C[Controller]
   C -->|zone records| CD
   Res[Client resolver] -->|DNS :53| CD
   C -.->|record change → notify :8053| CD

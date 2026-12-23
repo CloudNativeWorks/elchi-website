@@ -28,12 +28,31 @@ Two endpoints serve the plugin. Both are rooted at `/dns` (not under `/api/v3`) 
 
 ### Authentication
 
-The plugin sends the zone's shared secret in the `X-Elchi-Secret` header; the Controller validates it against the zone's configured `dns_secret`. This is the value you set under **Settings → GSLB** or via `--gslb-secret`.
+The plugin and the Controller share the zone's secret (`dns_secret`): the value you set under **Settings → GSLB** or via `--gslb-secret`. Neither sends it. Each signs with it (HMAC-SHA256), in both directions, and the node takes records only from a signed answer:
 
-```bash
+```http
 GET /dns/snapshot?zone=global.example.com&node_ip=10.0.0.5
-X-Elchi-Secret: my-super-secret-key-xyz
+X-Elchi-Time: <unix seconds>
+X-Elchi-Nonce: <random>
+X-Elchi-Signature: <HMAC over method, path, query, node, time, nonce and body>
 ```
+
+A signature holds for 5 minutes. The records themselves are readable on plain HTTP; use HTTPS where that matters.
+
+#### Moving from versions that send the secret {#moving-to-signatures}
+
+Older versions send the secret itself, in the `X-Elchi-Secret` header, and signing versions still work with them:
+
+- A node sends the header only to a Controller that refuses its signature and does not say that it reads one, and stops for good after the first signed answer. The Controller sends it only to a node that has not signed yet.
+- Until that first signed answer, somebody on the path between them can pretend to be an older Controller and make a node send the header. Restarting a node starts this over. Only `require_signing` in the node's Corefile rules it out on the node's side.
+
+So, to finish the move:
+
+1. Upgrade every Controller, then every node.
+2. Set `require_signing` in each node's `elchi` block: it never sends the secret itself, and does not accept it.
+3. Change the zone's secret, in **Settings → GSLB** and on every node: the old one crossed the network.
+
+**Setting the Controller back to an older version** needs a step on the nodes. A node with an `https://` endpoint whose certificate it verifies (no `tls_skip_verify`) goes back to the header by itself. Any other node does not, because it cannot tell an older Controller from somebody in its place: it keeps answering with its last records but gets no changes, its health turns `degraded`, and `/health` and its log say so. Restart CoreDNS on those nodes. A node with `require_signing` needs that line removed first.
 
 ### Full snapshot
 
@@ -99,7 +118,7 @@ The Controller can reach into a tracked node's control webhook (port 8053) on yo
 
 ### Health
 
-`GET /api/v3/gslb/nodes/:id/health` proxies a health check to the node and returns its status, zone, `records_count`, `version_hash`, `last_sync`, and `last_sync_status`. If the node is unreachable you get `502 Bad Gateway`.
+`GET /api/v3/gslb/nodes/:id/health` proxies a health check to the node and returns its `status`, `zone`, `records_count`, `version_hash`, `last_sync` (the last attempt), `last_sync_status`, `last_success`, and the `error` of a failed attempt. The status is `degraded` when no poll has succeeded for two sync intervals: the node still answers DNS, from its last records. If the node is unreachable you get `502 Bad Gateway`.
 
 ### Records
 
