@@ -133,7 +133,6 @@ Each command `type` maps to a registered processor on the controller. The verifi
 | `UPDATE_BOOTSTRAP` | Push an updated Envoy [bootstrap](/envoy-configuration/resources/bootstrap) to the client. |
 | `PROXY` | Proxy/admin operations against the running Envoy (read vs. write distinguished by path). |
 | `ENVOY_VERSION` | Manage the Envoy binary version on the host. |
-| `UPGRADE_LISTENER` | Perform a listener upgrade on the deployment. |
 | `NETWORK` | Host networking — netplan apply/get/rollback, routes, policies, tables (via sub-types). |
 | `FRR` | FRR/BGP routing management. |
 | `CLIENT_LOGS` | Fetch host/agent logs from the node. |
@@ -141,8 +140,10 @@ Each command `type` maps to a registered processor on the controller. The verifi
 | `CLIENT_STATS` | Collect live host statistics (CPU, memory, …). |
 | `FILEBEAT` | Manage Filebeat config/status on the node. |
 | `RSYSLOG` | Manage rsyslog config/status on the node. |
-| `SHIELD` | Get/update the client's [elchi-shield](/shield/deployment) config and read its status. |
+| `SHIELD` | Read the client's [elchi-shield](/shield/deployment) config and status. |
 | `HA` | [HA pair](/ha-pairs/overview) commands on a pair member — configure/unconfigure, failover, maintenance, resend GARP, clear a suspension, start alone, status. Pairs themselves are managed through the [HA Pairs API](/ha-pairs/api). |
+
+What elchi keeps for a client itself is not accepted here and answers `403`, whoever asks: the client's component, shield and AI gateway configuration, component and CRS versions, listener upgrades, and removing a client's HA configuration. Change these on their own pages; the controller then sends them.
 
 Many commands carry a **sub-type** to select the exact operation — for example the network command uses sub-types such as netplan apply/get/rollback and route/policy/table management, and the service command uses start/stop/restart/status. BGP operations are a large family of FRR sub-types.
 

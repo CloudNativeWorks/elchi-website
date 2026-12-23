@@ -92,7 +92,13 @@ Two test buttons validate the setup before rollout:
 - **Test Connection** (`POST /setting/ldap-config/test`) — dials the server and (optionally) binds the service account; no user credentials involved.
 - **Test Authentication** (`POST /setting/ldap-config/test-auth`) — you enter a real username/password; Elchi searches for the user and re-binds as them to prove a credential actually authenticates.
 
-**How LDAP users map to roles/projects.** On first login, an unknown username is authenticated against the first LDAP-enabled project and **just-in-time provisioned**: the new user gets auth type `ldap`, the **Viewer** role by default (read-only), the LDAP-enabled project as its base project, and is added to that project's members. No password is stored locally; the username is escaped before the directory search to prevent injection. Existing LDAP users re-authenticate against the directory on every login, and can't change email/password through the profile page. Promote an LDAP user or move them between projects the same way as any user — via an Owner/Admin user update.
+**Which server is asked.** An LDAP server decides only about the users of its own project. An existing LDAP user signs in through the LDAP server enabled in their **base project**, on every login, and through no other. An **Owner** never signs in through LDAP: Owners always have a local password, and an LDAP user cannot be made an Owner without one.
+
+**New users.** An unknown username is looked up in LDAP only when **exactly one** project of the installation has LDAP enabled; with two or more, unknown usernames are refused (an Owner or Admin can create them a local account). Whoever the directory accepts is **just-in-time provisioned**: auth type `ldap`, the **Viewer** role (read-only) and the LDAP-enabled project as base project. If that project enforces 2FA, it applies from the first sign-in. No password is stored locally, the username is escaped before the directory search to prevent injection, and LDAP users can't change their email or password through the profile page.
+
+**Changing them.** An Owner, or an Admin of the user's projects, promotes an LDAP user like any other user. Moving one to another base project also moves their sign-in to that project's LDAP server.
+
+**When an LDAP account can no longer sign in** (LDAP was disabled in its base project, it has no base project, or it is an Owner), the controller names it in one warning in its log at startup. Set a password on the user's page: the account becomes a **local** one, the password is temporary, and its open sessions end. An Owner can do this for every account, an Admin for the accounts they may change.
 
 ## Passwords
 
@@ -107,7 +113,7 @@ Signing in with a temporary password opens only the **Choose your password** pag
 
 - Resetting someone's password also ends their open sessions.
 - Changing your own password under **Profile** is not temporary.
-- LDAP users have no local password, so none of this applies to them.
+- LDAP users have no local password, so none of this applies to them until an Owner or Admin sets one, which makes the account a local one.
 
 The change is recorded in the audit log as `PASSWORD_CHANGE`.
 
