@@ -24,10 +24,12 @@ Some things are deliberately **not** in a backup:
 - **Shared/global resources** (those with no project) and, unless you opt in, **default resources** are excluded.
 - **API Discovery / collector data** (`api_inventory`, `api_collector_config`, threat-intel and baseline collections) is never exported — that inventory is rebuilt from live traffic, not restored.
 - **Incidents, attacks and the attack tracker's settings** are not exported. After a restore into another installation, set the thresholds again in **Threats → Settings**.
-- **User session tokens** (JWT access/refresh tokens) are stripped from exported user records; password hashes are retained.
+- **User sessions and two-factor secrets** are stripped from every exported user record.
+- **Password hashes** are only in a backup an **Owner** exports. In an Admin's backup, the users come without them: after a restore, their accounts exist but local users cannot sign in until an admin sets a new password. LDAP users are not affected. The file's `metadata.password_hashes` says which kind it is (`true` or `false`); a file without the field is from an older version and does carry the hashes.
+- **Platform credentials** — the discovery token, API and client tokens, cloud credential secrets, the LDAP bind password, the GSLB DNS secret, and the syslog client key — are stripped. Enter them again after a restore into another installation.
 
 :::warning[Backups contain secrets]
-A backup file carries sensitive material — cloud credentials, LDAP bind passwords, ACME DNS credentials, TLS material, and API tokens. Treat the downloaded JSON as a secret: store it encrypted and restrict who can read it.
+A backup file still carries sensitive material: the project's full configuration, TLS private keys, ACME accounts and DNS credentials (encrypted with the installation's key), and, when an Owner exported it, password hashes. Treat the downloaded JSON as a secret: store it encrypted and restrict who can read it.
 :::
 
 ## Exporting a backup
@@ -68,7 +70,7 @@ In the UI you don't call these directly — selecting a file for import runs val
 
 ## Restoring (importing) a backup
 
-Import re-homes every resource in the file into a **target project** you specify, and is **destructive**: a resource whose ID already exists in the target is **fully replaced**; new ones are inserted.
+Import re-homes every resource in the file into a **target project** you specify, and is **destructive**: a resource or service whose ID already exists in the target is **fully replaced**; new ones are inserted. What makes the project run (its settings, clients, users, and WAF configuration) is only added where it is missing, never replaced.
 
 Key behaviors and safeguards:
 
@@ -76,14 +78,20 @@ Key behaviors and safeguards:
 - **Validation runs first.** A structurally invalid backup is rejected before any write.
 - **Dry-run preview.** With `dry_run: true`, no data is written — you get a preview of how many resources would be created, updated, skipped, and failed.
 - **Resource permissions are cleared** on import (imported resources come in with empty user/group ACLs, for safety) — re-grant access afterward.
+- **User accounts are never replaced.** A user whose username or ID already exists on the installation is skipped and reported as a warning.
+- **Project settings are never replaced.** A target project that already has a settings document keeps it whole, even if it only holds a token. The import warning names the parts of the file's settings that were not restored (for example the CRS pin, the Shield defaults, or an edge configuration): set them again by hand.
+- **Clients are never replaced.** A client ID that is already registered on the installation keeps its record and is reported as a warning.
+- **A project has one WAF (Shield) configuration and one AI gateway configuration.** If the target has a Shield configuration, it is kept and the file's is skipped. The same goes for an AI gateway configuration, unless it is the one the backup was taken from: that one is restored over itself. An AI gateway configuration in the file is restored whole or not at all; a document of a kind this Elchi version does not know is left out and named.
+- **Unknown fields are dropped.** Fields a document has that this Elchi version does not know (a file from a newer version) are left out and named in a warning. A document whose known fields do not have the expected form is not restored.
+- **Work in progress is not restored.** Job references, the state of a CRS rollout, a CRS trial that was still installing, and steps an HA pair was still waiting for are left out. A certificate whose renewal or verification was running comes back as failed, with a note: start it again on its page.
 - **Default/system resources are skipped**, and every project reference is remapped to the target project.
 - **Name conflicts are non-fatal.** A resource that collides on name/version but has a different ID is left as-is and reported as a warning.
 
 **UI flow — Import backup** (imports into the current project):
 
-1. Click **Select backup file** and pick the `.json` file. Elchi auto-validates its structure and runs a **dry-run**, then shows an **Import Preview (Dry Run)** modal (**Total Resources**, **Will Create** / **Will Update** / **Will Skip** / **Will Fail** counts, plus any errors).
+1. Click **Select backup file** and pick the `.json` file. Elchi auto-validates its structure and runs a **dry-run**, then shows an **Import Preview (Dry Run)** modal (**Total Resources**, **Will Create** / **Will Update** / **Will Skip** / **Will Fail** counts, plus any errors and warnings).
 2. The **Import backup** button appears only when the dry-run reports **zero failures**.
-3. Click it, confirm with **Yes, Import Now**, and the real import runs. The result modal breaks down created/updated/skipped/failed per resource type.
+3. Click it, confirm with **Yes, Import Now**, and the real import runs. The result modal breaks down created/updated/skipped/failed per resource type and lists the warnings, users first.
 
 **API:**
 

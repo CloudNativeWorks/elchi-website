@@ -42,7 +42,7 @@ This is a **control-plane-only** stack, exactly like the bare-metal installer. I
 - the **elchi-client** agent, and
 - the **elchi-shield** WAF sidecar.
 
-Those install separately on each edge node — see [Edge Client](/installation/client/overview). If shield's audit sink is pointed at this stack's ClickHouse (`--shield-audit-dsn=…` on the edge), make port `9000` reachable from the edge hosts and grant the DSN user `CREATE`/`INSERT`; shield auto-creates its `elchi_shield_audit` table.
+Those install separately on each edge node — see [Edge Client](/installation/client/overview). If shield's audit sink is pointed at this stack's ClickHouse (`--shield-audit-dsn=…` on the edge), make its native port `9000` reachable from the edge hosts (the stack publishes only the front door and, with GSLB, `53`) and grant the DSN user `CREATE`/`INSERT`; shield auto-creates its `elchi_shield_audit` table.
 
 ## Container images
 

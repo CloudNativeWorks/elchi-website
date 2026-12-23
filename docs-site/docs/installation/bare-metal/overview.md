@@ -10,7 +10,7 @@ The standalone installer brings the entire Elchi stack up as **systemd services*
 | Component | Where it runs | Default port |
 |---|---|---|
 | **Envoy** (front-door) | Every node | 0.0.0.0:443 (TLS), 127.0.0.1:8080, 127.0.0.1:9901 (admin) |
-| **nginx** (UI) | Every node | 127.0.0.1:8081 |
+| **nginx** (UI) | Every node | :8081 |
 | **elchi-registry** | Every node (HA peer set, gRPC HC pins to leader) | :1870 gRPC, :9091 metrics |
 | **elchi-controller** | Every node (singleton) | :1960 gRPC, :1980 REST |
 | **elchi-control-plane** | Every node (one per backend variant) | :1990 (per variant) |
@@ -19,5 +19,5 @@ The standalone installer brings the entire Elchi stack up as **systemd services*
 | **MongoDB** | 1–2 VM: M1 standalone · 3+ VM: M1+M2+M3 RS · 4+: no extra members | :27017 |
 | **ClickHouse** | 1–2 VM: standalone · 3+ VM: clustered with embedded Keeper on each member (Replicated engine, replicated tables) | :9000 native, :8123 HTTP, :9009 interserver (3+), :9181/:9234 Keeper (3+) |
 | **VictoriaMetrics** | M1 only (or external via `--vm=external`) | :8428 |
-| **Grafana** | M1 only (proxied at `/grafana/`) | 127.0.0.1:3000 |
+| **Grafana** | M1 only (proxied at `/grafana/`) | :3000 |
 | **CoreDNS GSLB** | Every node (default-on, zone defaults to `elchi.local`; opt out with `--no-gslb`) | :53 tcp+udp, :8053 webhook |

@@ -21,6 +21,7 @@ Work top to bottom. Each item links to the page with the actual how-to; this is 
 - [ ] **CORS locked down.** `global.cors.allowedOrigins` defaults to `"*"`. Set it to your actual UI origin(s) for production.
 - [ ] **RBAC roles assigned.** Confirm real users have the least-privilege roles they need — see [Auth & Access](/administration/auth-and-access).
 - [ ] **Edge hardening applied.** Loopback-only binds, systemd sandboxing, and file permissions on each edge — see [Bare-Metal Hardening](/installation/bare-metal/hardening).
+- [ ] **Internal ports closed.** Standalone: an active firewalld/ufw managed by the installer, or your own rules for the [cluster ports](/installation/bare-metal/port-atlas#host-firewall); after upgrading an older install, [narrow its rules](/installation/bare-metal/upgrade-sh#narrow-the-firewall). Helm: run the [second upgrade](/installation/helm-platform/security#internal-grpc) that closes `/bridge.*`.
 
 ### High availability & data durability
 

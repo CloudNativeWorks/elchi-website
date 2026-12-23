@@ -63,6 +63,22 @@ curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/elchi-archive/main
       --envoy-version=v1.40.2
 ```
 
+## Narrow the firewall of an older install {#narrow-the-firewall}
+
+Older installers opened the cluster ports (27017, 1870, 1960, 1980, 1990+, 9009, 9181, 9234) to every address. An upgrade adds rules for the nodes but keeps the old ones, because it cannot tell them from yours; it lists the ports. Remove them once:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/elchi-archive/main/deploy/standalone/get.sh \
+  | sudo bash -s -- --upgrade --firewall
+```
+
+- It removes only the `<port>/tcp` rules of those ports. A rule you add back later stays.
+- `443`, `9000`, `19000`, `53` and the SSH port are not touched.
+- If a host outside the cluster is connected to the controller (`1960`) or a control plane (`1990`+) directly, that port stays open and the installer prints the address. Point the host at `:443`, or add it with `--cluster-sources`; the next upgrade tries again.
+- The run ends by naming every node and port that still has such a rule, also on a node whose firewall is switched off. Until none is left, each upgrade goes on with it; you do not need to repeat `--firewall`.
+
+To manage the firewall yourself, pass `--no-firewall` instead.
+
 ## Upgrade flags
 
 | Flag | Description |
@@ -76,11 +92,17 @@ curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/elchi-archive/main
 | `--grafana-user / --grafana-password` | Rotate Grafana admin login. |
 | `--prune-version=<tag>` | Remove this specific variant after install. Repeatable / csv. Mutually exclusive with `--prune-missing`. Note: any variant simply omitted from `--backend-version` is also auto-pruned by install.sh — this flag is for making the intent visible in the plan banner. |
 | `--prune-missing` | Declarative — remove every CURRENT variant that isn't in the new `--backend-version` list. Same effect as just dropping them; redundant in practice but kept for explicitness. |
+| `--firewall / --no-firewall` | Who manages the hosts' firewall from now on. Omit to keep the current choice. See [Narrow the firewall](#narrow-the-firewall). |
+| `--cluster-sources=<csv>` | Extra IPs / CIDRs that may reach the cluster ports. `none` clears the list. |
 | `--upgrade-os` | Apply OS security patches as part of this upgrade. Default OFF — most upgrade reruns just refresh elchi-stack code, not the host OS. Security-only when enabled (`unattended-upgrade` on debian, `dnf upgrade-minimal --security` on rhel). |
 | `--no-upgrade-os` | Explicit opt-out (matches the default). |
 | `--skip-health-gate` | Bypass post-upgrade `verify::deep_health`. Faster but unsafer; only use when verify itself is the problem. |
 | `--ssh-user / --ssh-key / --ssh-port` | Override persisted SSH credentials. |
 | `-h \| --help` | Usage Banner. |
+
+:::info[First upgrade that closes `/bridge.*`]
+The backends of older installers call each other over the public port. The first upgrade moves them to the node's internal listener, restarts registry, controller, control planes and Envoy on every node, and then restarts each Envoy once more to refuse [`/bridge.*`](/getting-started/network-access#internal-grpc) on the public port. Proxies and agents reconnect after an Envoy restart, and proxies keep serving with the configuration they have. If the upgrade stops half-way, `/bridge.*` stays open: run it again.
+:::
 
 :::info[Health gate & rollback]
 After install.sh finishes, every node runs `verify::deep_health`: systemd state + journalctl registration log + Envoy admin `/listeners` bind check. A failure triggers per-binary rollback on the failed nodes (`.prev` snapshot → restart). Healthy nodes keep the new version; the operator retries against the bad node. **install.sh also auto-prunes** any variant left on disk but not in the active set, so a partial / aborted upgrade self-heals on the next run.

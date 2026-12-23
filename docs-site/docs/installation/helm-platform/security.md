@@ -57,7 +57,30 @@ Access and refresh tokens last `1h` and `5h` by default (`global.jwt.accessToken
 - **CORS.** `global.cors.allowedOrigins` defaults to `*`. Set it to the origins your UI is served from (comma-separated).
 - **Envoy admin.** The gateway's admin interface (port 9901) can stop the gateway, so it is not part of the gateway Service unless you set `global.envoy.service.exposeAdmin: true` or `adminNodePort`. Leave it closed and use `kubectl port-forward deploy/envoy 9901` when you need it.
 - **Metrics.** The gateway forwards only VictoriaMetrics query endpoints; import and delete are not reachable from outside.
-- **The front door.** Clients, Envoy proxies and browsers reach Elchi only through the gateway at `global.mainAddress`. Expose that one Service (NodePort, LoadBalancer or ingress) and nothing else.
+- **The front door.** Clients, Envoy proxies and browsers reach Elchi only through the gateway at `global.mainAddress`. Expose that one Service (`envoy-service`: NodePort, LoadBalancer or ingress) and nothing else. `envoy-internal` is a ClusterIP Service for the backends only.
+
+### Internal gRPC {#internal-grpc}
+
+The backends call each other over gRPC paths that start with `/bridge.`. These calls carry no credential, so the gateway's public ports answer them with 403. The backends use the ClusterIP Service `envoy-internal` (port 8080) instead. `global.internalCommunication` is no longer read.
+
+A release installed by a chart without `envoy-internal` closes `/bridge.*` in two steps. The install notes say after each upgrade whether it is still public:
+
+1. The **first** `helm upgrade` adds the Service and restarts the backends and the gateway. `/bridge.*` stays open on the public ports while the old backends are replaced.
+2. The next `helm upgrade` **after every controller, control plane and registry is rolled out** closes it. Only the gateway restarts, and no value has to change. If a pod is still old or not ready, that upgrade leaves it open too: run it again later.
+
+Once closed it stays closed, also while a backend is down. New installs are closed from the start.
+
+The service that takes over, `envoy-internal`, has no pod behind it until the first new gateway pod is ready. The new backends wait and retry in that time; during the first upgrade, expect live configuration updates to pause until the gateway is up.
+
+:::note[Restricted permissions]
+In step 2, Helm must be allowed to `list` StatefulSets in the release namespace. Without it the upgrade stops before it changes anything and names the missing permission. Grant it, or set `global.envoy.publicBridge` to `closed` or `open`; then nothing is looked up.
+:::
+
+:::note[GitOps]
+**Argo CD and `helm template`** cannot see the cluster, so they render `/bridge.*` closed. For the first sync from an older chart set `global.envoy.publicBridge: open`, and remove it once the backends have rolled. Without it, the old backends cannot call each other until they are replaced.
+
+**Flux** (`HelmRelease`) does see the cluster, so the first sync leaves `/bridge.*` open as above. Flux upgrades only when the release changes, so it stays open until the next change. Set `global.envoy.publicBridge: closed` once the first sync has rolled out; that change closes it.
+:::
 
 ## MongoDB and other datastores
 
@@ -65,7 +88,7 @@ The bundled MongoDB starts listening on its Service only after it is running wit
 
 ## NetworkPolicies
 
-The chart does not create NetworkPolicy objects, so by default every pod can reach every other pod. If your CNI enforces NetworkPolicies, write your own for the release namespace: allow ingress from outside only to the gateway Envoy, and allow traffic to MongoDB, ClickHouse and VictoriaMetrics only from Elchi's own pods. Test a policy in a staging install first; the controller, control plane, collector and gateway all need to reach each other.
+The chart does not create NetworkPolicy objects, so by default every pod can reach every other pod. If your CNI enforces NetworkPolicies, write your own for the release namespace: allow ingress from outside only to the gateway Envoy, and allow traffic to MongoDB, ClickHouse and VictoriaMetrics only from Elchi's own pods. Test a policy in a staging install first; the controller, control plane, collector and gateway all need to reach each other. Allow the gateway's port `1988` (`envoy-internal`) only from the backend pods.
 
 ## Container hardening
 

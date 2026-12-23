@@ -5,7 +5,7 @@ description: Non-destructive uninstall by default, cluster-wide fan-out from M1,
 sidebar_position: 6
 ---
 
-Default uninstall is non-destructive: services stop, unit files / binaries / installer payload / nginx vhost / journald drop-in / firewall ports / managed `/etc/hosts` block all go. Mongo, VictoriaMetrics, Grafana data + secrets + TLS material are preserved unless you opt in via the matching `--purge*` flag.
+Default uninstall is non-destructive: services stop, unit files / binaries / installer payload / nginx vhost / journald drop-in / firewall ports (not with `--no-firewall`) / managed `/etc/hosts` block all go. Mongo, VictoriaMetrics, Grafana data + secrets + TLS material are preserved unless you opt in via the matching `--purge*` flag.
 
 ## Single node (this machine only)
 

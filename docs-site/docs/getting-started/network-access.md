@@ -33,6 +33,12 @@ Use it to size egress allow-lists, plan NAT/proxy rules, or harden a network pol
 
 The key design fact: **in every production install path (bare-metal standalone, Docker Swarm, Helm), all client-facing traffic — browser UI, REST API, elchi-client command stream, Envoy xDS/ADS, and Envoy access-log streaming — enters through a single port on a front Envoy: TLS `443` on bare metal and Docker Swarm, the gateway NodePort (the install prints it) or your load balancer on Kubernetes.** The registry's `ext_proc` filter inspects each request and sets an `x-target-cluster` header that routes it to the right internal process. You do not expose the controller, control-plane, or registry ports directly.
 
+### What the front door refuses {#internal-grpc}
+
+- **`/bridge.*`**, the gRPC the controller, control plane and registry speak among themselves. It carries no credential, so the public port answers 403; the backends use an internal listener. (The REST paths under `/api/v3/bridge/` are the controller's API and need a login as before.)
+- **VictoriaMetrics** beyond `/api/v1/query` and `/api/v1/query_range`.
+- A caller's own **`x-target-cluster`** header: it is dropped, and only the registry chooses the instance.
+
 ## Inbound — platform servers
 
 ### On Kubernetes (Helm chart)
@@ -42,21 +48,26 @@ The Helm chart has the same single front door, the gateway Envoy, exposed as a N
 - **The http NodePort**: `30000` when it was free at install, otherwise the next free one (the install prints it; `global.envoy.service.httpNodePort` fixes it). Plain HTTP. Carries the UI, the REST API, the `elchi-client` stream, Envoy xDS/ADS and the access-log streams. Allow it from operator networks **and** every edge-host subnet.
 - **The https NodePort** (`global.envoy.service.httpsNodePort`, picked by Kubernetes unless you set it): the same routes over TLS.
 
+The Service `envoy-internal` is ClusterIP: the backends use it to call each other, and it must not be exposed.
+
 With `global.envoy.service.type=LoadBalancer` the load balancer listens on `8080` (and `8443` for TLS) instead. Envoy admin (`9901`) is not exposed by the chart.
 
-### Single-node (standalone) install: one port
+### Standalone install: ports open to everyone
 
-The bare-metal standalone installer opens exactly one port in the host firewall on a single-node install:
+The bare-metal installer opens these in an active firewalld or ufw:
 
 - **`:443` TCP** — Front Envoy TLS listener. Carries the browser UI, REST API, `elchi-client` gRPC command stream, Envoy xDS/ADS subscriptions, and Envoy access-log (ALS) streams. Allow from operator networks **and** every edge-host subnet.
-- **`:53` TCP + UDP** — CoreDNS GSLB authoritative DNS. Only opened when the platform is installed with `--gslb`. Allow from your DNS resolvers.
-- **`:19000` TCP** — Front Envoy's plain TCP proxy to ClickHouse, for `elchi-shield`'s audit sink on the edge hosts (ClickHouse itself stays on loopback). Opened by the installer whenever ClickHouse is local; allow it from the edge-host subnets only if you use shield audit. Not TLS.
+- **`:53` TCP + UDP** — CoreDNS GSLB authoritative DNS. Only opened when GSLB is installed (the default; `--no-gslb` leaves it out). Allow from your DNS resolvers.
+- **`:19000` TCP** — Front Envoy's plain TCP proxy to ClickHouse, for `elchi-shield`'s audit sink on the edge hosts (ClickHouse itself stays on loopback). Opened by the installer whenever ClickHouse is local; allow it from the edge-host subnets if you use shield audit or the AI gateway's usage and request log. Not TLS.
+- **`:9000` TCP** — ClickHouse itself, on 2+ nodes with the collector. Edges may write to it directly; it asks for a password. Not TLS.
 
-Everything else (controller, control-plane, registry, MongoDB, Grafana, VictoriaMetrics, ClickHouse, OTel, collector) binds loopback or stays firewall-blocked on a single node.
+Everything else is for the platform only. Several of those ports listen on all interfaces, so on a host **without** an active firewalld or ufw your own network rules must block them. See the [port atlas](/installation/bare-metal/port-atlas#host-firewall).
+
+Pass `--no-firewall` to manage the host firewall yourself; upgrades keep that choice until `--firewall`.
 
 ### Multi-node (cluster) install: inter-node ports
 
-When the standalone installer runs with 2+ nodes, these ports are additionally opened **between cluster nodes only** — they never need to be reachable from operators or edge hosts:
+When the standalone installer runs with 2+ nodes, these ports are additionally opened **between cluster nodes only** — they never need to be reachable from operators or edge hosts. (An install from an older installer has them open to every address until you [narrow it](/installation/bare-metal/upgrade-sh#narrow-the-firewall).)
 
 | Port | Proto | Purpose | When |
 |------|-------|---------|------|
@@ -65,8 +76,9 @@ When the standalone installer runs with 2+ nodes, these ports are additionally o
 | 1960 | TCP | Controller gRPC (client command server) | 2+ nodes |
 | 1980 | TCP | Controller REST API | 2+ nodes |
 | 1990, 1991, … | TCP | Control-plane xDS — one port per installed Envoy version variant | 2+ nodes |
-| 9000 | TCP | ClickHouse native protocol (collector → ClickHouse cross-node) | 2+ nodes, collector enabled |
-| 9009 / 9181 / 9234 | TCP | ClickHouse interserver / Keeper client / Keeper Raft | 3+ nodes |
+| 8081 / 3000 / 8428 | TCP | UI / Grafana / VictoriaMetrics, reached by every node's Envoy | 2+ nodes |
+| 8053 | TCP | CoreDNS notify: any controller tells every node about a changed DNS record | 2+ nodes, GSLB enabled |
+| 9009 / 9181 / 9234 | TCP | ClickHouse interserver / Keeper client / Keeper Raft | 3+ nodes, collector enabled |
 
 Docker Swarm deployments use the same logical ports and additionally require the standard Swarm mesh ports between nodes: **2377/tcp, 7946/tcp+udp, 4789/udp**.
 
@@ -74,9 +86,9 @@ Docker Swarm deployments use the same logical ports and additionally require the
 The processes have different built-in defaults, used as-is by the Helm charts inside the cluster network: controller REST `:8099`, controller gRPC `:50051`, control-plane xDS `:18000`, registry gRPC `:9090`, registry Prometheus metrics `:9091` (hardcoded). The bare-metal installer remaps these to the 18xx/19xx range shown above. In both cases they are internal — the front Envoy on `:443` is the only public entry point.
 :::
 
-### Internal-only ports (never open these)
+### Internal-only ports (never open these to operators or edges)
 
-For completeness — these bind on platform nodes but are loopback-only or intentionally firewall-blocked: front Envoy internal plaintext listener `:8080`, Envoy admin `:9901`, nginx UI `:8081`, Grafana `:3000` (proxied at `/grafana`), VictoriaMetrics `:8428`, OTel Collector `:4317`/`:4318`, elchi-collector ALS `:18090` + health `:18091`, ClickHouse HTTP `:8123`, registry metrics `:9091`, CoreDNS webhook `:8053`.
+For completeness — these bind on platform nodes, on loopback or behind the host firewall: front Envoy internal plaintext listener `:8080`, Envoy admin `:9901`, nginx UI `:8081`, Grafana `:3000` (proxied at `/grafana`), VictoriaMetrics `:8428`, OTel Collector `:4317`/`:4318`, elchi-collector ALS `:18090` + health `:18091`, ClickHouse HTTP `:8123`, registry metrics `:9091`, CoreDNS webhook `:8053`.
 
 ## Inbound — edge hosts (elchi-client, Envoy, elchi-shield)
 
@@ -105,7 +117,7 @@ The platform will not boot or stay healthy without these.
 ### Internal (standalone install pulls these in locally)
 
 - **ClickHouse** (native TCP 9000) — Controller reads shield audit events and traffic inventory; elchi-collector writes Envoy access logs. Local on standalone; a cross-node flow in clusters. Endpoints return 503 if `CLICKHOUSE_URI` is unset.
-- **GSLB nodes** (HTTP 8053) — Controller pushes DNS record changes and queries health/records on the GSLB node instances (`X-Elchi-Secret` header). Only when GSLB is enabled.
+- **GSLB nodes** (HTTP 8053) — Controller pushes DNS record changes and queries health/records on the GSLB node instances (`X-Elchi-Secret` header). Only when GSLB is enabled. The installer opens it between the cluster's nodes. For a GSLB node outside the cluster, allow it on that node from every controller's address; the node itself needs only the front door (`:443`) for its polls. Without `8053` it still gets every change, at its next poll.
 
 ### Feature-gated
 
@@ -139,18 +151,20 @@ What every machine running `elchi-client` must be able to reach:
 
 Optional, only when configured at shield install:
 
-- **ClickHouse** (native TCP) — `elchi-shield` audit-event sink (`--shield-audit-dsn`), batched and best-effort. Against the standalone install this is the platform's **`:19000`** proxy on any node (`clickhouse://elchi:<password>@<node>:19000/elchi`); against your own ClickHouse, its native port (9000 by default).
+- **ClickHouse** (native TCP) — `elchi-shield` audit-event sink (`--shield-audit-dsn`), batched and best-effort. Against the standalone install this is the platform's **`:19000`** proxy on any node (`clickhouse://elchi:<password>@<node>:19000/elchi`), or `:9000` of a ClickHouse node on 2+ nodes; against your own ClickHouse, its native port (9000 by default).
 - **OTel Collector** (OTLP gRPC 4317 / OTLP HTTP 4318) — `elchi-shield` metrics push and/or audit-event alternative. On the standalone install the collector is also reachable through the front door: `<node>:443` (the `/opentelemetry` route, TLS — the edge must trust the platform certificate).
 - **JWKS endpoints** (HTTPS) — Only if a shield JWT policy uses a remote `url:` instead of a local key file; fetched at config load and refreshed in the background.
 
 ## Quick reference — firewall snippets
 
-### Platform server (standalone, single node)
+### Platform server (standalone)
 
 ```text
 # Ingress
 443/tcp    from operators + edge-host subnets   # UI, API, client gRPC, xDS, ALS
-53/tcp+udp from DNS resolvers                   # only with --gslb
+19000/tcp  from edge-host subnets               # Shield audit, AI gateway usage → ClickHouse
+9000/tcp   from edge-host subnets               # 2+ nodes, only if edges use ClickHouse directly
+53/tcp+udp from DNS resolvers                   # only with GSLB
 
 # Egress — always
 archive.elchi.io:443                            # version metadata + artifacts

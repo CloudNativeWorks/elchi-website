@@ -128,7 +128,7 @@ The collector + ClickHouse feature is **default ON** (mirroring the Helm chart's
 
 | Flag | Description | Default |
 |---|---|---|
-| `--internal-communication=true\|false` | Use internal addresses for inter-service traffic. | false |
+| `--internal-communication=true\|false` | Accepted for older command lines, no longer used: the backends always call each other through the node's internal Envoy listener. | — |
 | `--cors-origins=<csv>` | Backend CORS allow-list. | * |
 | `--jwt-access-duration=<dur>` | Access token lifetime. | 1h |
 | `--jwt-refresh-duration=<dur>` | Refresh token lifetime. | 5h |
@@ -141,7 +141,9 @@ The collector + ClickHouse feature is **default ON** (mirroring the Helm chart's
 | Flag | Description |
 |---|---|
 | `--non-interactive` | Never prompt; fail if a confirmation would be required. |
-| `--no-firewall` | Skip firewalld/ufw port opening. |
+| `--no-firewall` | Never touch firewalld/ufw. Upgrades, `add-node` and uninstall keep this choice. |
+| `--firewall` | Let the installer manage firewalld/ufw (the default for a new install). Also takes an install back from `--no-firewall`, and [narrows an older one](/installation/bare-metal/upgrade-sh#narrow-the-firewall). |
+| `--cluster-sources=<csv>` | Extra IPs / CIDRs that may reach the [cluster ports](/installation/bare-metal/port-atlas#host-firewall). The nodes' own addresses are detected; needed when nodes reach each other through NAT. Kept across upgrades; `none` clears it. |
 | `--upgrade-os` | Opt-in: apply OS security advisories before the elchi-stack install (`unattended-upgrade` on debian, `dnf upgrade-minimal --security` on rhel). Security-only — never a full dist-upgrade. Default off so reruns don't churn the host OS unexpectedly. |
 | `--no-upgrade-os` | Explicit opt-out (matches the default; provided for symmetry / scripting). |
 | `--dry-run` | Render configs to `/tmp/elchi-dryrun-*`; skip every side-effect. |

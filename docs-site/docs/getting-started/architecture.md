@@ -82,7 +82,7 @@ flowchart LR
   C -. fault triage reads stats .-> VM
 ```
 
-**One public front door.** Externally, the whole central platform is reached through a single front Envoy TLS listener on `:443`. That one port carries the UI, the REST API, each edge client's `CommandStream` gRPC, Envoy xDS/ADS, and ALS; the registry's **ext_proc** filter inspects each incoming stream and sets the `x-target-cluster` header, which routes it to the right internal service (Controller `8099`/`50051`, Control-Plane `18000`, collector `18090`). The internal ports in the diagram and table below are therefore never internet-exposed themselves.
+**One public front door.** Externally, the whole central platform is reached through a single front Envoy TLS listener on `:443`. That one port carries the UI, the REST API, each edge client's `CommandStream` gRPC, Envoy xDS/ADS, and ALS; the registry's **ext_proc** filter inspects each incoming stream and sets the `x-target-cluster` header, which routes it to the right internal service (Controller `8099`/`50051`, Control-Plane `18000`, collector `18090`). The internal ports in the diagram and table below are therefore never internet-exposed themselves. The backends' own gRPC (`/bridge.*`) is [refused on that port](/getting-started/network-access#internal-grpc).
 
 The table below is the exhaustive reference for the same connections. Ports are process defaults (a bare-metal systemd install remaps some). "Exposure": **loopback** (same host only), **internal** (trusted platform/edge network), **external** (client-facing).
 
@@ -100,7 +100,7 @@ The table below is the exhaustive reference for the same connections. Ports are 
 | OTLP gRPC/HTTP | `4317` / `4318` | Envoy stats-sink, elchi-shield → OTel Collector | internal | Metrics push |
 | HTTP | `8428` | OTel Collector → VictoriaMetrics | internal | Metrics remote-write |
 | HTTP | `8428` | Controller → VictoriaMetrics | internal (`VICTORIAMETRICS_URL`) | Read only: the AI assistant's [fault triage](../administration/ai-assistant.md#fault-triage-why-did-5xx-rise) reads the proxies' Envoy stats (a service's errors per minute) |
-| HTTPS | `8053` | Controller → GSLB nodes (CoreDNS) | `X-Elchi-Secret` | Notify-on-change (push) |
+| HTTP | `8053` | Controller → GSLB nodes (CoreDNS) | `X-Elchi-Secret` | Notify-on-change (push) |
 | HTTPS | `8099` (`/dns/snapshot`) | GSLB node (CoreDNS) → Controller | `X-Elchi-Secret` header (not JWT) | Zone DNS record snapshot (poll) |
 | DNS UDP/TCP | `53` | Resolvers/clients → GSLB nodes (CoreDNS) | none (public authoritative) | GSLB DNS answers |
 | HTTPS | `8099` (`/api/discovery`) | Discovery agent → Controller | Per-project **discovery token** | K8s cluster + endpoint sync |

@@ -59,7 +59,6 @@ not reproduced — set your own for every secret and address.
 | `global.installClickhouse` | `true` | default `true` | default `true` | default `true` | default `true` |
 | `global.installCollector` | `true` | default `true` | default `true` | default `true` | default `true` |
 | `global.installGslb` | `false` | default `false` | `true` | `true` | default `false` |
-| `global.internalCommunication` | `true` | `false` | `false` | `false` | `false` |
 | Envoy versions | 1 | 1 | **2** | 1 | 1 |
 | `global.storageClass` | `""` | inherits base `""` | `local-path` | `""` | inherits base `""` |
 | Controller / control-plane replicas | 1 / 1 | 2 / 2 | 4 / 4 | 1 / 1 | 2 / 2 |

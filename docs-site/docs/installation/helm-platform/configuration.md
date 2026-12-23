@@ -21,11 +21,11 @@ The chart does not create or select a Kubernetes namespace — choose one at ins
 | `global.installClickhouse` | Use the bundled ClickHouse (raw API-events store). | `true` |
 | `global.installCollector` | Deploy the bundled elchi-collector (API discovery). | `true` |
 | `global.installGslb` | Deploy the GSLB DNS component. | `false` |
-| `global.internalCommunication` | Controller → control-plane calls stay inside the cluster (through `envoy-service:8080`) instead of going out to `mainAddress:port` and back. | `true` |
 | `global.versions` | List of Elchi backend versions to deploy, one tag per Envoy version, in the form `v<backend>-v0.15.0-envoy<Envoy version>` (Envoy 1.39.4 and 1.40.2 are supported). See [Versions & Upgrades](/envoy-configuration/versions-and-upgrades) for how the current set is resolved. | `[v1.10.9-v0.15.0-envoy1.40.2]` |
 | `global.envoy.service.type` | Gateway Service type: `NodePort`, `LoadBalancer` or `ClusterIP`. | `NodePort` |
 | `global.envoy.service.httpNodePort` | Gateway NodePort (30000–32767). Empty = the first free one from 30000 up, kept on upgrades (needs cluster-wide Service read; set it for GitOps / `helm template`). | `null` (auto) |
 | `global.envoy.service.exposeAdmin` | Add the Envoy admin interface (9901) to the gateway Service. It can stop the gateway, so it stays off; use `kubectl port-forward deploy/envoy 9901` instead. Setting `adminNodePort` also exposes it. | `false` |
+| `global.envoy.publicBridge` | Whether the public ports serve the backends' own gRPC (`/bridge.*`): `auto`, `closed` or `open`. See [Internal gRPC](/installation/helm-platform/security#internal-grpc). | `auto` |
 | `global.jwt.secret` | JWT signing secret. Leave empty and the chart generates one; an explicit value needs 32+ characters. See [Credentials](#credentials). | `""` (generated) |
 | `global.jwt.accessTokenDuration` | Access token lifetime. | `"1h"` |
 | `global.jwt.refreshTokenDuration` | Refresh token lifetime. | `"5h"` |

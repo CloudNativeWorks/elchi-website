@@ -12,7 +12,7 @@ Installed at `/usr/local/bin/elchi-stack` on every node. M1 is the orchestrator 
 | `elchi-stack status` | Cluster-wide service summary (each node's `systemctl is-active` for every elchi-* unit). |
 | `elchi-stack logs <unit> [-f]` | Tail journalctl for the named unit on every node. `-f` follows; per-line `[host]` prefixing keeps streams readable, Ctrl+C exits cleanly. |
 | `elchi-stack reload-envoy` | Re-render Envoy bootstrap + restart Envoy on every node (after a topology change). |
-| `elchi-stack add-node <ip>` | Extend the cluster: provision the new node with the existing bundle, recompute topology, push updated `/etc/hosts` + Envoy bootstrap to all peers. |
+| `elchi-stack add-node <ip>` | Extend the cluster: provision the new node with the existing bundle, recompute topology, push updated `/etc/hosts` + Envoy bootstrap to all peers, and let it in on every node's firewall. |
 | `elchi-stack init-replica-set` | Run `rs.initiate()` on M1 (idempotent — checks `rs.status()` first). |
 | `elchi-stack mongo-status` | M1-only: `rs.status()` snapshot — PRIMARY identification, per-member state / health / uptime / replication lag / lastHeartbeatMessage. Recovery hint surfaces when `NotYetInitialized` (gate dropped between phase 1 and `rs.initiate()`). |
 | `elchi-stack clickhouse-status` | Local ClickHouse + Keeper diagnostics: version, uptime, Keeper quorum reachability, `system.clusters` member health, `elchi` database engine (`Replicated` in cluster mode), replicated tables. |

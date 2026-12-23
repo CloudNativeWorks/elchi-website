@@ -30,8 +30,8 @@ Change a value through the installer's flag or the chart value where one exists,
 | `ELCHI_PORT` | The public port at that address. | none | Docker, standalone: `--port` (443). Helm: `global.port`, else derived from the gateway Service. |
 | `ELCHI_TLS_ENABLED` | `"true"` when the public port serves TLS. The controller then dials the control plane over TLS, and the seeded `elchi-control-plane` cluster uses TLS. | `false` | Docker, standalone: `true` (Docker: `false` on port 80). Helm: `global.tlsEnabled` (`false`). |
 | `ELCHI_VERSIONS` | The Envoy versions this installation serves, as a list (`['v1.39.4', 'v1.40.2']`). A new project gets its default resources in each. | none | Docker, standalone: one entry per backend variant. Helm: the `envoyX.Y.Z` part of each `global.versions[].tag`. |
-| `ELCHI_INTERNAL_COMMUNICATION` | `"true"`: the controller reaches the control plane at `ELCHI_INTERNAL_ADDRESS_PORT` in plain text, instead of going out to `ELCHI_ADDRESS:ELCHI_PORT` and back. | `false` | Docker, standalone: `false`. Helm: `global.internalCommunication` (`true`). |
-| `ELCHI_INTERNAL_ADDRESS_PORT` | That internal address. | none | Standalone: `127.0.0.1:8080`. Docker: `elchi-envoy:8080`. Helm: `envoy-service.<namespace>:8080`. |
+| `ELCHI_INTERNAL_COMMUNICATION` | `"true"`: the backends call each other at `ELCHI_INTERNAL_ADDRESS_PORT` in plain text, instead of going out to `ELCHI_ADDRESS:ELCHI_PORT` and back. Keep it `"true"`: the public port refuses these calls ([`/bridge.*`](/getting-started/network-access#internal-grpc)). | `false` | All: `true`, whatever `--internal-communication` or `global.internalCommunication` says. |
+| `ELCHI_INTERNAL_ADDRESS_PORT` | That internal address. | none | Standalone: `127.0.0.1:8080`. Docker: `elchi-envoy:8080`. Helm: `envoy-internal.<namespace>:8080`. |
 | `ELCHI_NAMESPACE` | The Kubernetes namespace, used to name the controllers' services on Kubernetes. | none | Docker, standalone: `elchi-stack`. Helm: the release namespace. |
 | `ELCHI_CORS_ALLOWED_ORIGINS` | Origins allowed to call the API from a browser. | `*` | Docker, standalone: `*`. Helm: `global.cors.allowedOrigins` (`*`). |
 
@@ -42,9 +42,9 @@ Change a value through the installer's flag or the chart value where one exists,
 | `CONTROLLER_PORT` | The controller's REST port. | `8099` | Set per node by Docker and standalone. Helm: default. |
 | `CONTROLLER_GRPC_PORT` | The controller's gRPC port for clients. | `50051` | As above. |
 | `CONTROL_PLANE_PORT` | The control plane's xDS port. | `18000` | Set per variant by Docker and standalone. Helm: default. |
-| `REGISTRY_ADDRESS` | Where the controller and control plane reach the registry. | none | Standalone: the main address (through the front Envoy). Docker: `elchi-envoy`. Helm: `elchi-registry.<namespace>.svc.<clusterDomain>`. |
-| `REGISTRY_PORT` | The registry's port, and the port the others dial it on. | `9090` | Standalone: the front Envoy's public port. Docker: the front Envoy's internal listener (`8080`). Helm: the registry Service port. |
-| `REGISTRY_TLS_ENABLED` | Dial the registry with TLS (system trust store). It does not make the registry listen on TLS. | `false` | Standalone: `true`. Docker: `false`. Helm: default. |
+| `REGISTRY_ADDRESS` | Where the controller and control plane reach the registry. | none | Standalone: `127.0.0.1` (the node's own front Envoy). Docker: `elchi-envoy`. Helm: `elchi-registry.<namespace>.svc.<clusterDomain>`. |
+| `REGISTRY_PORT` | The registry's port, and the port the others dial it on. | `9090` | Docker, standalone: the front Envoy's internal listener (`8080`). Helm: the registry Service port. |
+| `REGISTRY_TLS_ENABLED` | Dial the registry with TLS (system trust store). It does not make the registry listen on TLS. | `false` | Docker, standalone: `false`. Helm: default. |
 | `CONTROLLER_ID`, `CONTROL_PLANE_ID` | Override the identity a controller or control plane registers with. Needed only for several of them on one host. | Kubernetes: the pod name. Elsewhere: `<hostname>-controller`, `<hostname>-controlplane-<envoy version>` | Left empty. |
 | `REGISTRY_LEADER_LOCK_TTL`, `REGISTRY_LEADER_RENEWAL_INTERVAL`, `REGISTRY_SNAPSHOT_INTERVAL`, `REGISTRY_SNAPSHOT_POLL_INTERVAL` | Registry leader election and state snapshots. See [Registry & HA](./registry-and-ha.md). | `30s`, `10s`, `5m`, `30s` | Left empty. |
 

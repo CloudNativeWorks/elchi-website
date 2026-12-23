@@ -18,6 +18,8 @@ elchi-coredns is authoritative for your GSLB zone and answers real DNS queries o
                                    └──────push POST :8053/notify◄──────────┘
 ```
 
+Port 8053 is for the controllers only. The bare-metal installer opens it between the cluster's nodes. On a node you run outside the cluster, allow it from every controller's address yourself; if it is blocked, the node still gets every change at its next poll.
+
 The plugin, the zone, and the shared secret are provisioned by the bare-metal installer (default-on). Relevant install flags: `--gslb-zone`, `--gslb-secret`, `--gslb-sync-interval` (default `1m`), `--gslb-ttl`, `--gslb-regions`, `--gslb-nameservers`. See the [bare-metal overview](/installation/bare-metal/overview) for the full list. Zone defaults are also editable at runtime under **Settings → GSLB**.
 
 ## The DNS snapshot API

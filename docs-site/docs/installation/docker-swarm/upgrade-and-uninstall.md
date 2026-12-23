@@ -27,6 +27,10 @@ curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/elchi-archive/main
   | sudo bash -s -- --upgrade --main-address=elchi.example.com --ui-version=v1.9.4
 ```
 
+:::note[First upgrade that closes `/bridge.*`]
+The published port no longer serves the backends' own gRPC ([`/bridge.*`](/getting-started/network-access#internal-grpc)); they use Envoy's internal listener on the overlay. That upgrade restarts Envoy and all backends. Until both run the new configuration, their calls to each other are refused: a publish in that window can fail and has to be repeated.
+:::
+
 ## Editing live configs
 
 The bind-mounted files under `/etc/elchi` are the live source of truth. Edit a file, then force the service to pick it up:
