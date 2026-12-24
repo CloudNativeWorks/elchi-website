@@ -4,7 +4,7 @@ import { getLocale, locHref } from './i18n.js';
 import { Nav, Footer } from './shared.jsx';
 import { PRODUCTS } from './products-data.js';
 import { startTransition } from 'react';
-import { HeroBoard, heroSource } from './hero-board.jsx';
+import { HeroStack } from './hero-stack.jsx';
 import { Band, BandHead, Tick, Dash, Half, Arrow } from './relief.jsx';
 import { ScreenGallery } from './screens.jsx';
 
@@ -370,9 +370,8 @@ function Hero() {
             <a href={locHref('contact')} className="rl-go">{t.heroBtnDemo}<Arrow /></a>
             <a href={`${locHref('plans')}#install`} className="rl-pill">{t.heroBtnStart}</a>
           </div>
-          <p className="rl-source">{heroSource(locale)}</p>
         </div>
-        <HeroBoard locale={locale} />
+        <HeroStack locale={locale} />
         <div className="rl-facts">
           {t.heroFacts.map(([k, v]) => (
             <div key={k} className="rl-fact"><b>{k}</b><span>{v}</span></div>

@@ -1,11 +1,11 @@
 /* ==========================================================
    Home page only (imported by home.jsx, so the other pages do not load it):
-   hero (its board: hero-board.css), comparison table, architecture lake, guides, closing band.
+   hero (its plates: hero-stack.css), comparison table, architecture lake, guides, closing band.
    Shared relief-map atoms stay in relief.css.
    ========================================================== */
 
 /* ---------- hero ---------- */
-.rl-hero { padding: 24px 16px 0; background: url('/relief/contours.svg') center top / cover no-repeat; }
+.rl-hero { overflow-x: clip; padding: 24px 16px 0; background: url('/relief/contours.svg') center top / cover no-repeat; }
 .rl-hero-grid {
   max-width: 1408px; margin: 0 auto; padding: 0 24px;
   display: grid; grid-template-columns: minmax(0, 4.5fr) minmax(0, 7.5fr); gap: 28px 64px; align-items: center;
@@ -16,8 +16,6 @@
 .rl-hero .rl-actions { margin-top: 30px; }
 .rl-hero-p a { font-weight: 600; color: var(--lake); text-decoration: underline; text-decoration-color: rgba(23, 50, 74, .28); text-decoration-thickness: 1.5px; text-underline-offset: 5px; transition: text-decoration-color .2s ease; }
 .rl-hero-p a:hover { text-decoration-color: currentColor; }
-/* where the board's numbers come from */
-.rl .rl-source { margin-top: 20px; font-size: 14.5px; line-height: 1.5; color: var(--lake-3); max-width: 36em; }
 
 /* "What is Elchi?": the one-paragraph definition, right under the hero */
 .rl-whatis { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 4.5fr) minmax(0, 7.5fr); gap: 12px 48px; align-items: baseline; padding: 40px 22px 8px; }

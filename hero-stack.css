@@ -1,0 +1,46 @@
+/* The hero's picture (hero-stack.jsx): plates standing on the page, their names beside them. */
+.hs { container-type: inline-size; position: relative; min-width: 0; font-family: var(--font-sans); }
+/* as tall as the window leaves room for, so the whole stack is seen at once */
+.hs canvas, .hs-poster { display: block; width: 100%; height: clamp(600px, calc(100svh - 130px), 800px); }
+.hs canvas { position: relative; width: calc(100% + 80px); margin: 0 -40px; touch-action: manipulation; }
+.hs-poster { position: absolute; top: 0; left: 0; }
+.hs-poster text { font: 600 15px/1 var(--font-sans); fill: var(--lake-3); }
+.hs-poster.is-narrow, .hs.is-live .hs-poster { display: none; }
+
+.hs ul { list-style: none; margin: 0; padding: 0; }
+/* a plate's name, at its corner: hero-stack.jsx places it (--x, --y) and opens it (--open, 0..1) */
+.hs li { --open: 0; position: absolute; top: 0; left: 0; width: 256px; visibility: hidden; transform: translate(var(--x), var(--y)); pointer-events: none; }
+.hs.is-live li { visibility: visible; }
+.hs li > button {
+  position: absolute; left: -6px; top: -14px; height: 28px; padding: 0 6px; border: 0; border-radius: 8px; background: none; cursor: pointer; pointer-events: auto;
+  color: color-mix(in srgb, var(--lake) calc(var(--open) * 100%), var(--lake-3)); font: 600 15px/28px var(--font-sans); white-space: nowrap;
+  transform: translateY(calc(var(--open) * -1 * var(--rise))) scale(calc(1 + var(--open) * .5)); transform-origin: 6px 50%;
+}
+.hs li.is-over > button { color: var(--lake); }
+.hs :is(button, a):focus-visible { outline: 3px solid var(--flow); outline-offset: 2px; }
+.hs-about { position: absolute; left: 0; top: calc(var(--rise) * -1 + 22px); opacity: calc(var(--open) * 6 - 5); visibility: hidden; pointer-events: none; }
+.hs.is-live .is-open .hs-about { visibility: visible; pointer-events: auto; }
+.rl .hs-about p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--lake-2); }
+.hs-about a { display: inline-block; padding: 8px 0; font: 600 15px/1.2 var(--font-sans); color: var(--ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+
+.hs-ctl { position: absolute; left: 0; bottom: 8px; display: flex; gap: 8px; }
+.hs-ctl button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .78); color: var(--lake); cursor: pointer; transition: background .2s ease; }
+.hs-ctl button:hover { background: #fff; }
+.hs-ctl .hs-step { display: none; }
+.hs-ctl svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* its names reach the nav's right edge */
+@media (min-width: 1181px) { .hs { margin-right: -24px; } }
+
+/* narrow (NARROW in hero-stack.jsx): the open plate's name and text under the plates, with steps */
+@container (max-width: 699.9px) {
+  .hs canvas, .hs-poster { height: min(147cqw, 700px); }
+  .hs canvas { width: calc(100% + 16px); margin: 0 -8px; }
+  .hs-poster.is-wide { display: none; } .hs:not(.is-live) .hs-poster.is-narrow { display: block; }
+  .hs ul { min-height: 138px; padding: 12px 8px 0; }
+  .hs li { display: none; position: static; width: auto; transform: none; pointer-events: auto; }
+  .hs li.is-open { display: block; }
+  .hs li > button { position: static; height: auto; padding: 0; font-size: 22px; transform: none; color: var(--lake); }
+  .hs-about { position: static; margin-top: 4px; opacity: 1; }
+  .hs-ctl { position: static; padding: 0 8px; } .hs-ctl .hs-step { display: grid; }
+}
