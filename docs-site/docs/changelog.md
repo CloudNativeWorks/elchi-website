@@ -41,6 +41,50 @@ Short summaries of notable feature releases, with links into the docs. The
 component release notes above remain the authoritative list of versions,
 fixes and upgrade steps.
 
+### Security hardening — December 2026
+
+Spans **elchi-backend**, the **elchi** UI, **elchi-client**, **elchi-gslb** and
+the installers and Helm chart; check each component's release notes for the
+exact versions.
+
+- **Who connects.** Services, edge agents and Envoys prove who they are. After
+  the upgrade Elchi only watches and lists who is not ready; you turn
+  enforcement on — see [Component Identity](/administration/component-identity).
+- **Stored secrets.** Tokens and passwords Elchi keeps are sealed in the
+  database — see [Stored secrets](/administration/configuration-reference#stored-secrets).
+- **Projects.** Every request is held to the caller's own projects, and
+  commands to an edge are refused unless they are on the list of allowed ones.
+- **Outbound calls and DNS nodes.** The controller no longer calls addresses on
+  its own host unless you allow the port — see
+  [Outbound connections](/administration/configuration-reference#outbound-connections).
+  It signs its calls to GSLB nodes instead of sending the zone's secret.
+
+**When you upgrade**
+
+1. If controllers of different versions run side by side for a while, the oldest
+   must be v1.6.17 or later. Do not edit edge settings until all are upgraded.
+2. A Docker Swarm installation without a saved settings file needs all its
+   options once more at the first upgrade. The installer warns about it.
+3. Everybody signs in once more. Too many wrong passwords are answered with 429
+   and a wait.
+4. The first deployment or renewal of a listener changes its bootstrap, and its
+   Envoy hot-restarts once.
+5. Publish existing AI listeners once. The AI Gateway page names them.
+6. Update the agents and the DNS nodes, then turn enforcement on in this order:
+   services, agents, Envoys. **Until you do, a caller that knows a listener's
+   name still gets its configuration, TLS keys included.**
+7. On the DNS nodes turn on `require_signing`, then change the zone's secret —
+   see [DNS nodes](/gslb/nodes-coredns).
+
+**Before you go back to an older version**
+
+- Set the three identity settings back to `observe` and turn enforcement off in
+  every project.
+- Secrets are sealed ten minutes after every controller runs the new version.
+  After that, run `elchi-unseal` first.
+- Change `ELCHI_JWT_SECRET` only with
+  [`elchi-reencrypt`](/administration/configuration-reference#rotate-the-jwt-secret).
+
 ### Attack tracking and the incident room — December 2026
 
 Spans **elchi-backend** and the **elchi** UI; check each component's release
