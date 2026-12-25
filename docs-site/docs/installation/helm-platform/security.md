@@ -60,7 +60,7 @@ Access and refresh tokens last `1h` and `5h` by default (`global.jwt.accessToken
 
 - **CORS.** `global.cors.allowedOrigins` defaults to `*`. Set it to the origins your UI is served from (comma-separated).
 - **Envoy admin.** The gateway's admin interface (port 9901) can stop the gateway, so it is not part of the gateway Service unless you set `global.envoy.service.exposeAdmin: true` or `adminNodePort`. Leave it closed and use `kubectl port-forward deploy/envoy 9901` when you need it.
-- **Metrics.** The gateway forwards only the two metric query paths; import and delete are not reachable from outside. The queries go to the controller, which asks for a login, once every controller runs v2.0.8 or later; the install notes say whether they do. After the first upgrade to it, one more `helm upgrade` closes them.
+- **Metrics.** The gateway forwards only the two metric query paths; import and delete are not reachable from outside. The queries go to the controller, which asks for a login, once every controller runs v2.1.0 or later; the install notes say whether they do. After the first upgrade to it, one more `helm upgrade` closes them.
 - **The front door.** Clients, Envoy proxies and browsers reach Elchi only through the gateway at `global.mainAddress`. Expose that one Service (`envoy-service`: NodePort, LoadBalancer or ingress) and nothing else. `envoy-internal` is a ClusterIP Service for the backends only.
 
 ### Internal gRPC {#internal-grpc}
