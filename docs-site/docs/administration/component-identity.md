@@ -74,7 +74,7 @@ The installers set `enforce` last, after they saw that every node runs the new v
 
 ## Verifying Elchi's certificate {#verify-elchi}
 
-The other direction is separate: do agents and Envoys check that they talk to *your* Elchi? With a self-signed certificate they did not. The controller now gives them its CA, but a check starts only when you ask for it, per client or per project, under **Settings → Projects**. The page names the clients that do not verify, and why.
+The other direction is separate: do agents and Envoys check that they talk to *your* Elchi? With a self-signed certificate they did not. The controller now gives them its CA, but a check starts only when you ask for it, per client or per project, under **Settings → Projects** (Owner) or, for Admins too, on the **Clients** page. It names the clients that do not verify, and why.
 
 | Key | What it does |
 |---|---|

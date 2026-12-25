@@ -33,7 +33,7 @@ Change a value through the installer's flag or the chart value where one exists,
 | `ELCHI_INTERNAL_COMMUNICATION` | `"true"`: the backends call each other at `ELCHI_INTERNAL_ADDRESS_PORT` in plain text, instead of going out to `ELCHI_ADDRESS:ELCHI_PORT` and back. Keep it `"true"`: the public port refuses these calls ([`/bridge.*`](/getting-started/network-access#internal-grpc)). | `false` | All: `true`, whatever `--internal-communication` or `global.internalCommunication` says. |
 | `ELCHI_INTERNAL_ADDRESS_PORT` | That internal address. | none | Standalone: `127.0.0.1:8080`. Docker: `elchi-envoy:8080`. Helm: `envoy-internal.<namespace>:8080`. |
 | `ELCHI_NAMESPACE` | The Kubernetes namespace, used to name the controllers' services on Kubernetes. | none | Docker, standalone: `elchi-stack`. Helm: the release namespace. |
-| `ELCHI_CORS_ALLOWED_ORIGINS` | Origins allowed to call the API from a browser. | `*` | Docker, standalone: `*`. Helm: `global.cors.allowedOrigins` (`*`). |
+| `ELCHI_CORS_ALLOWED_ORIGINS` | Origins allowed to call the API from a browser. If the UI is served from another origin than the API, set the UI's origin here: with `*` a browser does not send the sign-in's cookies, so the protections that recognise a known browser do not work. Both must be on the same site (`ui.example.com` and `api.example.com`). | `*` | Docker, standalone: `*`. Helm: `global.cors.allowedOrigins` (`*`). |
 
 ## Outbound connections {#outbound-connections}
 

@@ -57,7 +57,7 @@ Rules enforced at creation:
 - `domains`, `secret_name`, `acme_account_id`, and a non-empty `versions` array are all required.
 - The referenced ACME account must be **registered/active**, and the certificate's `environment` must match the account's environment (if `environment` is omitted it defaults to the account's).
 - `secret_name` must be unique within the project — you cannot create two certificates with the same name. To grow an existing certificate onto a new version, **duplicate** it (below) rather than creating a second one.
-- Creating certificates requires **Editor+** (Viewers cannot).
+- The API lets **Editors** create certificates too (Viewers cannot). In the UI the certificate pages are for **Admins** and the **Owner**.
 
 ## Adding a certificate for a new Envoy version
 
@@ -72,7 +72,7 @@ Content-Type: application/json
 }
 ```
 
-After duplicating, the certificate's `secret_versions` includes the new version, and a `TLSCertificate` secret named `secret_name` now exists for it. Duplicating requires **Editor+**.
+After duplicating, the certificate's `secret_versions` includes the new version, and a `TLSCertificate` secret named `secret_name` now exists for it. Through the API, Editors may duplicate; the UI offers it to Admins and the Owner.
 
 :::tip[Add the version before you cut over]
 Duplicate the certificate onto the target Envoy version **before** you point that version's listeners at it, so the secret is already present when the new config is deployed. Then the renewal scheduler keeps all versions — old and new — refreshed together.

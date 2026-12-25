@@ -43,7 +43,7 @@ The response lists each domain's `fqdn` (e.g. `_acme-challenge.example.com`), `t
 POST /api/v3/acme/certificates/{cert_id}/verify?project=<project-id>
 ```
 
-Elchi asks the CA to validate the existing order and, on success, downloads the certificate and stores it as Envoy secret(s); the certificate becomes `active`. Verifying requires **Editor+**.
+Elchi asks the CA to validate the existing order and, on success, downloads the certificate and stores it as Envoy secret(s); the certificate becomes `active`. Through the API, Editors may verify; the UI offers it to Admins and the Owner.
 
 :::tip
 After adding TXT records, wait a few minutes for propagation before verifying. If verification fails but the records are correct, wait 5–10 minutes and retry. If it keeps failing for an hour, re-fetch with `refresh=true` to get new challenge values (the old order may have gone stale).
@@ -57,7 +57,7 @@ For **automatic** (DNS-credential) certificates stuck in `pending_verification` 
 POST /api/v3/acme/certificates/{cert_id}/retry-verification?project=<project-id>
 ```
 
-This refreshes the temporary issuance key and enqueues a fresh verification job. It only applies to certificates created with automatic DNS — for manual certificates use the verify endpoint above. Requires **Editor+**.
+This refreshes the temporary issuance key and enqueues a fresh verification job. It only applies to certificates created with automatic DNS — for manual certificates use the verify endpoint above. Through the API, Editors may do this; the UI offers it to Admins and the Owner.
 
 ## Renewing
 
