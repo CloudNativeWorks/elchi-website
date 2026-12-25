@@ -73,7 +73,10 @@ exact versions.
 6. Update the agents and the DNS nodes, then turn enforcement on in this order:
    services, agents, Envoys. **Until you do, a caller that knows a listener's
    name still gets its configuration, TLS keys included.**
-7. On the DNS nodes turn on `require_signing`, then change the zone's secret —
+7. Argo CD and `helm template`: name a certificate Secret in
+   `global.envoy.tls.secretName` first, see
+   [TLS](/installation/helm-platform/security#tls). Without it the render stops.
+8. On the DNS nodes turn on `require_signing`, then change the zone's secret —
    see [DNS nodes](/gslb/nodes-coredns).
 
 **Before you go back to an older version**

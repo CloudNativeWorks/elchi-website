@@ -80,6 +80,11 @@ sudo bash elchi-install.sh \
 | `--shield-audit-dsn=DSN` | Send shield audit events to central ClickHouse (else off). | no |
 | `--shield-metrics-otlp=H:P` | Push shield metrics to an OTel Collector (OTLP/gRPC). | no |
 | `--shield-metrics-insecure` | Use plaintext gRPC to the shield metrics collector. | no |
+| `--ca-file=PEM` | The CA of the control plane's certificate, with `--tls=true`: the agent checks it from the first connection on. A CA that does not fit is refused. | no |
+
+On an installed machine, `elchi-client trust set --ca-file ca.pem` starts the same
+check, `elchi-client trust check` tests it and `elchi-client trust reset` ends it.
+See [Verifying Elchi's certificate](/administration/component-identity#verify-elchi).
 
 :::info[Shield installs by default]
 The installer also brings up the **elchi-shield** ext_proc WAF sidecar in the same run. Use

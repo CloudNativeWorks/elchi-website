@@ -107,6 +107,8 @@ of locking you out of your own MongoDB volume.
 nothing when the manifests are rendered outside it — every run would then invent new
 credentials. For Argo CD, Flux or any rendered pipeline, set `global.secrets.autoGenerate:
 false` and supply all six values explicitly (from your own secret store).
+Argo CD and rendered pipelines also need `global.envoy.tls.secretName`, see
+[TLS](/installation/helm-platform/security#tls).
 
 **Upgrading a release installed before 2.0.0.** Those chart versions had built-in default
 passwords and no shared Secret, so the chart cannot know what your datastores are using and

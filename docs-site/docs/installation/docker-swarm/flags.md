@@ -37,7 +37,19 @@ Component image tags. `versions.env` holds the defaults; these flags override pe
 | `--tls=self-signed\|provided` | `self-signed` | Certificate mode. Self-signed is a 10-year ECDSA-P256 cert. |
 | `--cert=<path>` | — | Certificate file for `--tls=provided`. |
 | `--key=<path>` | — | Private key file for `--tls=provided`. |
+| `--ca=<path>` | — | With `--tls=provided`: the CA that signed the certificate. Agents and proxies can then check it; you turn that on in the UI. |
 | `--tls-san=<csv>` | — | Extra SAN names/IPs for the self-signed cert. `--main-address` and all `--nodes` are included automatically. |
+
+## Who may talk to the backend
+
+Kept for the next runs.
+
+| Flag | Default | Purpose |
+|---|---|---|
+| `--service-auth=`, `--agent-auth=`, `--proxy-auth=` `observe\|warn\|enforce` | `observe` | Whether a service, an edge agent or an Envoy that does not prove who it is gets in. Set `enforce` last: [Component Identity](/administration/component-identity). |
+| `--trusted-proxies=<csv>` | `auto` | The proxies before the front door (a load balancer), whose word is taken for a client's address. |
+| `--outbound-loopback-ports=<csv>` | none | Ports of the controller's own host it may connect to ([outbound connections](/administration/configuration-reference#outbound-connections)). |
+| `--rotate-jwt`, `--rotate-jwt-finish` | — | [Change `ELCHI_JWT_SECRET`](/administration/configuration-reference#rotate-the-jwt-secret), and stop accepting the old one. |
 
 ## Features / external services
 

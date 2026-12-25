@@ -52,8 +52,8 @@ With a proxy, the controller first resolves the name itself and refuses the addr
 | Key | What it does | Default | Installers |
 |---|---|---|---|
 | `ELCHI_SERVICE_AUTH`, `ELCHI_AGENT_AUTH`, `ELCHI_XDS_AUTH` | Whether a service, an edge agent or an Envoy that does not prove who it is gets in: `observe`, `warn` or `enforce`. See [Component Identity](./component-identity.md). | `observe` | Docker, standalone: `--service-auth`, `--agent-auth`, `--proxy-auth`. Helm: `global.auth.*`. |
-| `ELCHI_JWT_SECRET_PREVIOUS` | The secret before a rotation, for the services' calls alone, while they are restarted one after another. Remove it afterwards. | none | Docker, standalone: set by the rotation. |
-| `CONTROLLER_GRPC_LISTEN` | The addresses the agents' gRPC server listens on (`<IP>:<port>`, comma separated). It has no TLS of its own; the front Envoy has. | every interface | Docker, standalone: narrowed with `--no-direct-agents`. |
+| `ELCHI_JWT_SECRET_PREVIOUS` | The secret before a rotation, for the services' calls alone, while they are restarted one after another. Remove it afterwards. | none | Docker, standalone: set by the rotation, removed by its [last step](#rotate-the-jwt-secret). Helm: `global.jwt.previousSecret`. |
+| `CONTROLLER_GRPC_LISTEN` | The addresses the agents' gRPC server listens on (`<IP>:<port>`, comma separated). It has no TLS of its own; the front Envoy has. | every interface | Standalone: narrowed with `--no-direct-agents`. Docker, Helm: every interface of the container; the port is not published. |
 
 ## Stored secrets {#stored-secrets}
 
@@ -101,7 +101,15 @@ ELCHI_REENCRYPT_OLD_SECRET=<old> ELCHI_REENCRYPT_NEW_SECRET=<new> \
 - `--dry-run` reports what would change; `--check` reports what the config's secret can read. Neither writes.
 - Exit status `0`: done. `1`: failed, or a write did not go through (run it again). `2`: some values open with neither secret; they were already unreadable and stay as they are.
 
-Then put the new secret in the configuration and restart every backend process. On the standalone installer, `elchi-stack rotate-secret jwt` does all of it: it re-encrypts first and changes the secret only when that succeeded (see the [elchi-stack helper](../installation/bare-metal/elchi-stack-helper.md)). With Helm, run the command against the stack's MongoDB before you `helm upgrade` with the new `global.jwt.secret`.
+Then put the new secret in `ELCHI_JWT_SECRET` and the old one in `ELCHI_JWT_SECRET_PREVIOUS`, restart every backend process, and remove the old one when all of them are up again. **Until you do, the services still accept calls made with the old secret**, so a leaked one stays useful.
+
+| Installer | Rotate | When every service is up again |
+|---|---|---|
+| Standalone | `elchi-stack rotate-secret jwt` | `elchi-stack rotate-secret jwt-finish` |
+| Docker Swarm | `install.sh --rotate-jwt` | `install.sh --rotate-jwt-finish` |
+| Helm | re-encrypt in a controller pod (`./elchi-backend elchi-reencrypt`), then `helm upgrade` with `global.jwt.secret` (new) and `global.jwt.previousSecret` (old) | `helm upgrade` with `global.jwt.previousSecret: ""` |
+
+The first two re-encrypt by themselves and change the secret only when that succeeded.
 
 ## MongoDB
 

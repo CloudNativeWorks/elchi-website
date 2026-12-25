@@ -131,6 +131,9 @@ The collector + ClickHouse feature is **default ON** (mirroring the Helm chart's
 | `--internal-communication=true\|false` | Accepted for older command lines, no longer used: the backends always call each other through the node's internal Envoy listener. | — |
 | `--cors-origins=<csv>` | Backend CORS allow-list. | * |
 | `--outbound-loopback-ports=<csv>` | Ports of the controller's own host it may connect to for an address from the settings. See [Outbound connections](/administration/configuration-reference#outbound-connections). | — |
+| `--trusted-proxies=<csv>` | The proxies before the front door (a load balancer), whose word is taken for a client's address; `none` trusts nobody. | auto |
+| `--service-auth=`, `--agent-auth=`, `--proxy-auth=` `observe\|warn\|enforce` | Whether a service, an edge agent or an Envoy that does not prove who it is gets in. Set `enforce` last: [Component Identity](/administration/component-identity). | observe |
+| `--no-direct-agents` | Close the controller's gRPC port (1960) to the other machines: every agent connects through the front door. | — |
 | `--jwt-access-duration=<dur>` | Access token lifetime. | 1h |
 | `--jwt-refresh-duration=<dur>` | Refresh token lifetime. | 5h |
 | `--enable-demo` | Backend demo mode (read-only sample data). | — |

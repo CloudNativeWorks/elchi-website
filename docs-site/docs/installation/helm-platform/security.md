@@ -35,11 +35,15 @@ kubectl -n <namespace> get secret elchi-stack-secrets \
   -o jsonpath='{.data.ELCHI_JWT_SECRET}' | base64 -d
 ```
 
-For GitOps renderers (Argo CD, Flux, `helm template`), the chart cannot see the existing Secret, so set `global.secrets.autoGenerate: false` and provide all six values from your own secret store (SOPS, helm-secrets, an external secrets operator). MongoDB and ClickHouse passwords must be URL-safe (`[A-Za-z0-9._~-]`).
+For GitOps renderers (Argo CD, Flux, `helm template`), the chart cannot see the existing Secret, so set `global.secrets.autoGenerate: false` and provide all six values from your own secret store (SOPS, helm-secrets, an external secrets operator). Argo CD and `helm template` also need [a certificate Secret](#tls), or the render stops. MongoDB and ClickHouse passwords must be URL-safe (`[A-Za-z0-9._~-]`).
 
 ## TLS
 
-The gateway Envoy terminates TLS itself on its `https` port; `global.envoy.tls.enabled` is `true` by default. Without your own certificate, the chart generates a **self-signed** certificate for `global.mainAddress` once and keeps it in the Secret `elchi-gateway-tls`. For production:
+The gateway Envoy terminates TLS itself on its `https` port; `global.envoy.tls.enabled` is `true` by default. Without your own certificate, the chart makes a **CA of its own** once (Secret `elchi-gateway-ca`: back it up) and signs a certificate for `global.mainAddress` with it (`elchi-gateway-tls`). A release from before has a self-signed certificate, which stays until you set `global.envoy.tls.ownCA: true`.
+
+**Argo CD and `helm template`** cannot see that CA and would make another one on every sync, so the render stops without `global.envoy.tls.secretName`. Create the Secret yourself. With the CA in its `ca.crt`, also set `global.envoy.tls.caInSecret: true`: agents and proxies can then be told to check the certificate.
+
+For production:
 
 1. Put a certificate for your Elchi DNS name in a `kubernetes.io/tls` Secret (`tls.crt`, `tls.key`) in the release namespace and name it in `global.envoy.tls.secretName`. Alternatively, terminate TLS at your own load balancer or ingress.
 2. Set `global.tlsEnabled: true` so the platform generates `https://` URLs for the UI, the API and the address clients use.
@@ -56,7 +60,7 @@ Access and refresh tokens last `1h` and `5h` by default (`global.jwt.accessToken
 
 - **CORS.** `global.cors.allowedOrigins` defaults to `*`. Set it to the origins your UI is served from (comma-separated).
 - **Envoy admin.** The gateway's admin interface (port 9901) can stop the gateway, so it is not part of the gateway Service unless you set `global.envoy.service.exposeAdmin: true` or `adminNodePort`. Leave it closed and use `kubectl port-forward deploy/envoy 9901` when you need it.
-- **Metrics.** The gateway forwards only VictoriaMetrics query endpoints; import and delete are not reachable from outside.
+- **Metrics.** The gateway forwards only the two metric query paths; import and delete are not reachable from outside. The queries go to the controller, which asks for a login, once every controller runs v2.0.8 or later; the install notes say whether they do. After the first upgrade to it, one more `helm upgrade` closes them.
 - **The front door.** Clients, Envoy proxies and browsers reach Elchi only through the gateway at `global.mainAddress`. Expose that one Service (`envoy-service`: NodePort, LoadBalancer or ingress) and nothing else. `envoy-internal` is a ClusterIP Service for the backends only.
 
 ### Internal gRPC {#internal-grpc}
