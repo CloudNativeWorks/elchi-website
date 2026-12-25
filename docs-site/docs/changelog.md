@@ -83,6 +83,12 @@ exact versions.
 
 - Set the three identity settings back to `observe` and turn enforcement off in
   every project.
+- Standalone: go back with the **current** installer and an older
+  `--backend-version`. An older installer replaces the certificate with one the
+  installation's CA did not sign, and every client and proxy that checks it
+  loses the connection. Before you run one, turn the certificate check off for
+  every client and project, or run `sudo touch /etc/elchi/tls/.provided` on the
+  first node. Keep `/etc/elchi/tls/elchi-ca.*`.
 - Secrets are sealed ten minutes after every controller runs the new version.
   After that, run `elchi-unseal` first.
 - Change `ELCHI_JWT_SECRET` only with

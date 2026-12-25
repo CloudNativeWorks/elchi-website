@@ -49,7 +49,7 @@ Older versions send the secret itself, in the `X-Elchi-Secret` header, and signi
 So, to finish the move:
 
 1. Upgrade every Controller, then every node.
-2. Set `require_signing` in each node's `elchi` block: it never sends the secret itself, and does not accept it.
+2. Set `require_signing` in each node's `elchi` block: it never sends the secret itself, and does not accept it. The installers do it with `--gslb-auth=enforce`, Helm with `global.gslb.auth: enforce`; a line written into the Corefile by hand is gone after the next run.
 3. Change the zone's secret, in **Settings → GSLB** and on every node: the old one crossed the network.
 
 **Setting the Controller back to an older version** needs a step on the nodes. A node with an `https://` endpoint whose certificate it verifies (no `tls_skip_verify`) goes back to the header by itself. Any other node does not, because it cannot tell an older Controller from somebody in its place: it keeps answering with its last records but gets no changes, its health turns `degraded`, and `/health` and its log say so. Restart CoreDNS on those nodes. A node with `require_signing` needs that line removed first.

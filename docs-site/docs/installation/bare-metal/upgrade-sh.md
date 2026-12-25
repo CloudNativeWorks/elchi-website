@@ -81,7 +81,7 @@ To manage the firewall yourself, pass `--no-firewall` instead.
 
 ## Settings an upgrade can change
 
-An upgrade keeps every setting. Give one of these to change it: `--service-auth=`, `--agent-auth=`, `--proxy-auth=` or `--no-direct-agents`; for any other, run `install.sh` again with the flag. [install.sh](/installation/bare-metal/install-sh#backend-behavior--jwt) describes them.
+An upgrade keeps every setting. Give one of these to change it: `--service-auth=`, `--agent-auth=`, `--proxy-auth=`, `--gslb-auth=` or `--no-direct-agents`; for any other, run `install.sh` again with the flag. [install.sh](/installation/bare-metal/install-sh#backend-behavior--jwt) describes them.
 
 ## Upgrade flags
 

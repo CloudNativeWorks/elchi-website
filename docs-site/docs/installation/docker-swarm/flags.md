@@ -58,6 +58,7 @@ Kept for the next runs.
 | `--no-gslb` | GSLB on | Disable the CoreDNS GSLB service. |
 | `--gslb-zone=<domain>` | `elchi.local` | GSLB authoritative zone. |
 | `--gslb-publish` | off | Publish CoreDNS `:53` on the host (off by default to avoid clashing with the host resolver). |
+| `--gslb-auth=observe\|enforce` | `observe` | `enforce`: the DNS nodes never send the zone's secret itself and accept only signed calls. The last step of an update, with a CoreDNS newer than v0.1.4: [DNS nodes](/gslb/nodes-coredns). |
 | `--no-collector` | collector on | Disable elchi-collector **and** ClickHouse. |
 | `--enable-demo` | off | Enable UI demo mode. |
 
@@ -119,7 +120,7 @@ Run the installer **once on M1** (the first `--nodes` host); it fans out over SS
 
 | Flag | Default | Purpose |
 |---|---|---|
-| `--stack-name=<name>` | `elchi` | Swarm stack name. |
+| `--stack-name=<name>` | `elchi` | Swarm stack name; kept for the next runs. |
 | `--state-dir=<path>` | `~/.elchi-docker` | Where the generated `stack.yml` lives (`<state-dir>/gen`). |
 | `--etc-dir=<path>` | `/etc/elchi` | Root of the bind-mounted, editable config/secrets/TLS tree. |
 | `--dry-run` | off | Render config + stack file only; no deploy, no root, no daemon. Inspect `~/.elchi-docker/gen/`. |

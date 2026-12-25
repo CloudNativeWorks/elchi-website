@@ -122,6 +122,7 @@ The collector + ClickHouse feature is **default ON** (mirroring the Helm chart's
 | `--gslb-timeout=<dur>` | Snapshot HTTP timeout. | 4s |
 | `--gslb-static-records=<csv>` | Inline static A/AAAA/CNAME records. | — |
 | `--gslb-secret=<value>` | Override the auto-generated secret the nodes and the controller share. | auto |
+| `--gslb-auth=observe\|enforce` | `enforce`: the DNS nodes never send the zone's secret itself and accept only signed calls. The last step of an update, with a CoreDNS newer than v0.1.4: [DNS nodes](/gslb/nodes-coredns). | observe |
 | `--gslb-forwarders=<csv>` | Recursive resolvers for non-zone queries. | 8.8.8.8,8.8.4.4 |
 
 ## Backend behavior & JWT
