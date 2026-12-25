@@ -78,6 +78,10 @@ exact versions.
    [TLS](/installation/helm-platform/security#tls). Without it the render stops.
 8. On the DNS nodes turn on `require_signing`, then change the zone's secret —
    see [DNS nodes](/gslb/nodes-coredns).
+9. Shield policies in a form that is not accepted any more (a JSON object with
+   the same key twice, a policy file given as an address to fetch) keep running
+   and can be deployed. Correct them before the next activation: nothing can be
+   activated in the project until then. The controller's start-up log names them.
 
 **Before you go back to an older version**
 
