@@ -102,7 +102,7 @@ Two test buttons validate the setup before rollout:
 
 ## Passwords
 
-Every local password needs **at least 12 characters** with an **uppercase letter**, a **lowercase letter**, a **number** and a **symbol** (any printable character that is not a letter, a digit or a space, such as `! # $ % & * ? ~`). Very common passwords are refused. The rule applies wherever a password is set: creating a user, resetting one, and changing your own under **Profile**. The new password must differ from the current one.
+Every local password needs **at least 12 characters** with an **uppercase letter**, a **lowercase letter**, a **number** and a **symbol** (any printable character that is not a letter, a digit or a space, such as `! # $ % & * ? ~`). Very common passwords are refused, also with numbers and symbols around them (`Password123!`). The rule applies wherever a password is set: creating a user, resetting one, and changing your own under **Profile**. The new password must differ from the current one.
 
 **Temporary passwords.** These must be replaced at the next sign-in:
 

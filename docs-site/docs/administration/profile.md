@@ -43,6 +43,8 @@ strength policy — a password must:
 - contain at least one **number**, and
 - contain at least one **special character** (any of `` !@#$%^&*()_+-=[]{}|;:,.<>? ``).
 
+A common word with numbers and symbols around it, such as `Password123!`, is refused.
+
 As with email, password changes apply to local accounts; LDAP passwords are
 managed by the directory.
 

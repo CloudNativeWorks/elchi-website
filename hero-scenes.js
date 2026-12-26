@@ -265,38 +265,90 @@ const gslb = (pen, t) => {
 
 // ---- TLS certificates: one runs out and is renewed before it does ----
 
-const LOCKS = [{ u: 0.22, left: 0.8 }, { u: 0.5, left: 0.42 }, { u: 0.8, left: 0.62 }];
+const LOCKS = [{ u: 0.2, left: 0.8 }, { u: 0.5, left: 0.42 }, { u: 0.8, left: 0.62 }];
 const LOCK_V = 0.5, RENEWS = 2.0;
+const UPRIGHT = 0.635; // a height that looks as long as the same length along u
+const TUBE = ['#3f5b69', '#7393a0', '#a5bfc8', '#d6e4e6', '#fafdfc']; // the shackle's steel, from its edge to its shine
+
+const mix = (a, b, k) => `#${[1, 3, 5].map((i) => {
+  const x = parseInt(a.slice(i, i + 2), 16), y = parseInt(b.slice(i, i + 2), 16);
+  return Math.round(x + (y - x) * clamp(k)).toString(16).padStart(2, '0');
+}).join('')}`;
+
+/** a padlock standing on the plate; `open` (0..1) lifts its shackle and turns it on its left leg */
+const padlock = (pen, u, v, open, tone) => {
+  const wide = 0.19, deep = 0.09, high = 0.125, round = 0.026, reach = 0.056;
+  const near = v + deep / 2, far = v - deep / 2;
+  if (pen.shade) { pen.box(u, v, wide, deep, high, BLUE); return; }
+  // the body: a rounded front, carried back
+  const rim = [[1, 1], [1, 0], [0, 0], [0, 1]].flatMap(([right, up], c) => Array.from({ length: 7 }, (_, k) => {
+    const a = Math.PI / 2 * (1 - c - k / 6), nx = Math.cos(a), nz = Math.sin(a);
+    return { nx, nz, x: u + (right ? 1 : -1) * (wide / 2 - round) + round * nx, z: (up ? high - round * UPRIGHT : round * UPRIGHT) + round * UPRIGHT * nz };
+  }));
+  rim.forEach((p, i) => {
+    const q = rim[(i + 1) % rim.length], nx = (p.nx + q.nx) / 2, nz = (p.nz + q.nz) / 2;
+    if (nx * UPRIGHT + nz * SLOPE <= 0) return;
+    const color = mix(tone(2), tone(0), nz <= 0 ? 0 : nz ** 1.5), side = [[p.x, near, p.z], [q.x, near, q.z], [q.x, far, q.z], [p.x, far, p.z]];
+    pen.face(side, color);
+    pen.line([...side, side[0]], color, 0.6);
+  });
+  const front = rim.map((p) => [p.x, near, p.z]);
+  pen.face(front, tone(1));
+  pen.line(front.slice(14).concat(front.slice(0, 7)), 'rgba(255,255,255,0.38)', Math.max(0.6, pen.w * 0.0022));
+  // the keyhole in its plate
+  const disc = (r, z) => Array.from({ length: 24 }, (_, k) => [u + r * Math.cos(Math.PI * k / 12), near, z + r * UPRIGHT * Math.sin(Math.PI * k / 12)]);
+  pen.face(disc(0.036, high * 0.47), mix(tone(1), tone(2), 0.75));
+  pen.line(disc(0.036, high * 0.47).slice(12), 'rgba(255,255,255,0.3)', Math.max(0.5, pen.w * 0.0018));
+  pen.face(disc(0.0125, high * 0.53), '#0a1a26');
+  pen.face([[u - 0.005, near, high * 0.52], [u + 0.005, near, high * 0.52], [u + 0.009, near, high * 0.34], [u - 0.009, near, high * 0.34]], '#0a1a26');
+  // the shackle, out of its two holes
+  const { g } = pen, thick = pen.w * 0.022, lift = 0.04 * open, turn = -0.6 * open; // away from us, so the gap shows
+  const foot = (x, y, z, r, color) => {
+    const [sx, sy] = pen.at(x, y, z);
+    g.beginPath(); g.ellipse(sx, sy, r, r * SLOPE, 0, 0, 7); g.fillStyle = color; g.fill();
+  };
+  const on = (d) => [u - reach + d * Math.cos(turn), v + d * Math.sin(turn)];
+  [u - reach, u + reach].forEach((x) => foot(x, v, high, thick * 0.78, mix(tone(2), '#0a1a26', 0.55)));
+  const bend = high + 0.044 + lift, free = Math.max(high, high + lift - 0.012);
+  const bow = [[...on(0), high], ...Array.from({ length: 25 }, (_, k) => {
+    const a = Math.PI * k / 24;
+    return [...on(reach * (1 - Math.cos(a))), bend + reach * UPRIGHT * Math.sin(a)];
+  }), [...on(2 * reach), free]];
+  foot(...on(0), high, thick / 2, TUBE[0]);
+  foot(...on(2 * reach), free, thick / 2, TUBE[0]);
+  g.save();
+  g.lineJoin = 'round';
+  TUBE.forEach((color, i) => {
+    if (i) g.translate(-thick * 0.045, -thick * 0.03);
+    pen.line(bow, color, thick * (1 - i * 0.215));
+  });
+  g.restore();
+};
+
 const certificates = (pen, t) => {
   const still = t === SETTLED;
-  LOCKS.forEach((lock, i) => {
+  const states = LOCKS.map((lock, i) => {
     const due = i === 1 && !still, fresh = due && t > RENEWS, age = t - RENEWS;
     const left = still ? lock.left : due ? (fresh ? out(age / 0.7) : lock.left * (1 - 0.8 * span(t, 0.3, RENEWS))) : lock.left - 0.01 * t;
-    const late = due && !fresh && left < 0.24;
-    // the time it has left, round its foot
-    const [x, y] = pen.at(lock.u, LOCK_V + 0.02), r = pen.w * 0.115;
-    if (!pen.shade) for (const [part, color] of [[1, 'rgba(124,196,220,0.2)'], [left, late ? C.amber : C.light]]) {
-        pen.g.beginPath();
-        pen.g.ellipse(x, y, r, r * SLOPE, 0, Math.PI / 2, Math.PI / 2 + Math.PI * 2 * part);
-        pen.g.strokeStyle = color;
-        pen.g.lineWidth = Math.max(2, pen.w * 0.009);
-        pen.g.stroke();
-      }
-    // the padlock; its shackle lifts while the new certificate goes in
-    const lift = due ? 0.05 * ease(span(t, RENEWS - 0.35, RENEWS)) * (1 - ease(span(t, RENEWS + 0.35, RENEWS + 0.7))) : 0;
-    const arch = Array.from({ length: 13 }, (_, k) => { const a = Math.PI * k / 12; return [lock.u - 0.042 * Math.cos(a), LOCK_V, 0.16 + lift + 0.06 * Math.sin(a)]; });
-    const bow = [[lock.u - 0.042, LOCK_V, 0.1 + lift], ...arch, [lock.u + 0.042, LOCK_V, 0.1 + lift]];
-    pen.line(bow, late ? '#c07d1e' : '#7f9ba8', Math.max(3, pen.w * 0.022));
-    pen.line(bow, late ? '#f2b866' : '#eef5f3', Math.max(1.5, pen.w * 0.011));
-    pen.box(lock.u, LOCK_V, 0.135, 0.07, 0.12, late ? AMBER : fresh && age < 1.2 ? STEEL : BLUE);
-    if (pen.shade) return;
-    const [kx, ky] = pen.at(lock.u, LOCK_V + 0.035, 0.065);
-    pen.g.beginPath();
-    pen.g.ellipse(kx, ky, pen.w * 0.011, pen.w * 0.014 * pen.lift, 0, 0, 7);
-    pen.g.fillStyle = '#17324a';
-    pen.g.fill();
-    if (fresh && age < 1) pen.ring(lock.u, LOCK_V + 0.02, 0.16 + 0.16 * age, `rgba(255,255,255,${1 - age})`, 2);
+    return { u: lock.u, due, fresh, age, left, late: due && !fresh ? clamp((0.27 - left) / 0.05) : 0 };
   });
+  // the time each has left, round its foot
+  if (!pen.shade) states.forEach(({ u, left, late, fresh, age }) => {
+    const [x, y] = pen.at(u, LOCK_V), r = pen.w * 0.096;
+    for (const [part, color] of [[1, 'rgba(124,196,220,0.2)'], [left, mix(C.light, C.amber, late)]]) {
+      pen.g.beginPath();
+      pen.g.ellipse(x, y, r, r * SLOPE, 0, Math.PI / 2, Math.PI / 2 + Math.PI * 2 * part);
+      pen.g.strokeStyle = color; pen.g.lineWidth = Math.max(1.5, pen.w * 0.007); pen.g.stroke();
+    }
+    if (fresh && age < 1) pen.ring(u, LOCK_V, 0.137 + 0.16 * age, `rgba(255,255,255,${1 - age})`, 2);
+  });
+  // the padlocks; one opens while its new certificate goes in, and shines for a moment
+  states.forEach(({ u, due, fresh, age, late }) => {
+    const open = due ? ease(span(t, RENEWS - 0.35, RENEWS)) * (1 - ease(span(t, RENEWS + 0.4, RENEWS + 0.75))) : 0;
+    const [to, k] = fresh ? [STEEL, 0.4 * (1 - span(age, 0.5, 1.4))] : [AMBER, late];
+    padlock(pen, u, LOCK_V, open, (face) => mix(BLUE[face], to[face], k));
+  });
+  if (pen.shade) return;
   if (still) return;
   LOCKS.forEach((lock, i) => {
     if (i !== 1) for (let k = 0; k < 4; k++)

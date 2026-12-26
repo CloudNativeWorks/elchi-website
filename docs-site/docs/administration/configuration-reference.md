@@ -37,7 +37,7 @@ Change a value through the installer's flag or the chart value where one exists,
 
 ## Outbound connections {#outbound-connections}
 
-The controller connects to addresses people enter: an OpenStack auth URL, an LDAP or syslog server, an AI gateway's own address, a GSLB node, a probed service. It resolves the name and refuses the connection when the address is its own host (loopback), link-local, a cloud metadata service, unspecified or multicast. Private networks are allowed.
+The controller connects to addresses people enter: an OpenStack auth URL, an LDAP or syslog server, an AI gateway's own address, a GSLB node, a probed service. It resolves the name and refuses the connection when the address is its own host (loopback), link-local, a cloud metadata service, unspecified or multicast. On the host's own network addresses it refuses the ports of elchi's own services, MongoDB, ClickHouse and VictoriaMetrics; the others there, such as the gateway on 443, are allowed. Private networks are allowed.
 
 | Key | What it does | Default | Installers |
 |---|---|---|---|
